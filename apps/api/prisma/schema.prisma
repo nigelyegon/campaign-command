@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CampaignPosition {
+  MCA
+  MP
+  WOMAN_REPRESENTATIVE
+  SENATOR
+  GOVERNOR
+  PRESIDENT
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  COMPLETED
+  ARCHIVED
+}
+
+model Organization {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String     @unique
+  status    String     @default("ACTIVE")
+  campaigns Campaign[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Campaign {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  name           String
+  positionType   CampaignPosition
+  status         CampaignStatus   @default(DRAFT)
+  countryCode    String           @default("KE")
+  electionYear   Int?
+  organization   Organization     @relation(fields: [organizationId], references: [id])
+  memberships    Membership[]
+  personnel      Personnel[]
+  activities     Activity[]
+  budgets        Budget[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([organizationId, status])
+}
+
+model User {
+  id          String       @id @default(uuid()) @db.Uuid
+  email       String       @unique
+  name        String
+  memberships Membership[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Membership {
+  id         String   @id @default(uuid()) @db.Uuid
+  campaignId String   @db.Uuid
+  userId     String   @db.Uuid
+  role       String
+  status     String   @default("ACTIVE")
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([campaignId, userId])
+  @@index([userId])
+}
+
+model Personnel {
+  id         String   @id @default(uuid()) @db.Uuid
+  campaignId String   @db.Uuid
+  fullName   String
+  phone      String?
+  status     String   @default("ACTIVE")
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([campaignId, status])
+}
+
+model Activity {
+  id          String   @id @default(uuid()) @db.Uuid
+  campaignId  String   @db.Uuid
+  title       String
+  description String?
+  status      String   @default("PLANNED")
+  startsAt    DateTime?
+  endsAt      DateTime?
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([campaignId, status])
+}
+
+model Budget {
+  id          String   @id @default(uuid()) @db.Uuid
+  campaignId  String   @db.Uuid
+  name        String
+  totalAmount Decimal  @db.Decimal(15, 2)
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([campaignId])
+}

@@ -1,0 +1,23 @@
+{
+  "name": "campaign-command",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "dev:web": "npm --workspace=@campaign-command/web run dev",
+    "dev:api": "npm --workspace=@campaign-command/api run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "npm --workspace=@campaign-command/api run prisma:generate",
+    "db:migrate": "npm --workspace=@campaign-command/api run prisma:migrate"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.7.0"
+  }
+}
