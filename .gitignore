@@ -16,3 +16,31 @@ build/
 .vscode/
 .DS_Store
 *.log
+
+/backups/
+
+# Generated TypeScript and application build files
+*.tsbuildinfo
+*.js.map
+apps/api/dist/
+apps/web/.next/
+
+# Accidental temporary files
+,
+div
+span
+strong
+
+# Generated Prisma output and import reports
+apps/api/prisma/seed.js
+apps/api/prisma/reports/
+
+# Temporary backup copies
+*.backup
+*.backup-*
+
+# Duplicate root-level Prisma directory
+/prisma/
+
+# Local code snapshots and pre-refactor copies
+*.before-*

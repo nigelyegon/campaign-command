@@ -1,7 +1,28 @@
 import { Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+
+import { PrismaModule } from "./prisma/prisma.module";
+import { AuthModule } from "./auth/auth.module";
 import { HealthController } from "./health.controller";
+import { CampaignModule } from "./campaign/campaign.module";
+import { GeographyModule } from "./geography/geography.module";
+import { PersonnelModule } from "./personnel/personnel.module";
+import { ActivityModule } from './activity/activity.module';
 
 @Module({
-  controllers: [HealthController]
+  imports: [
+    PrismaModule,
+    AuthModule,
+    CampaignModule,
+    GeographyModule,
+    PersonnelModule,
+    ActivityModule,
+    ThrottlerModule.forRoot([
+      { name: "default", ttl: 60_000, limit: 100 }
+    ])
+  ],
+  controllers: [HealthController],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }]
 })
 export class AppModule {}

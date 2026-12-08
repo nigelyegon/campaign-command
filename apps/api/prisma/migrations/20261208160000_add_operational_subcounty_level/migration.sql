@@ -1,0 +1,2 @@
+ALTER TYPE "GeographicBoundaryLevel"
+ADD VALUE 'OPERATIONAL_SUBCOUNTY';

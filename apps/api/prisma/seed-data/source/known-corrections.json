@@ -1,0 +1,20 @@
+{
+  "source": "IEBC Gazette Notice 4491",
+  "sourceSha256": "9b52e205cb6e7741d19fad8b0d82eb3cf12bf374d74cd739bd398b86e71080bc",
+  "corrections": [
+    {
+      "level": "WARD",
+      "countyCode": "019",
+      "constituencyCode": "099",
+      "wardName": "KAMAKWA/MUKARO",
+      "sourceCode": "0493",
+      "correctedCode": "0495",
+      "reason": "The 2026 Gazette contains one inconsistent registration-centre row. IEBC's 2022 publication and earlier Gazette records identify Kamakwa/Mukaro as 0495.",
+      "verificationSources": [
+        "IEBC 2022 Gazette",
+        "IEBC 2022 election publication",
+        "Kenya Gazette 2016"
+      ]
+    }
+  ]
+}

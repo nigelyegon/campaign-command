@@ -3,9 +3,14 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
+
+// --------------------------------------
+// ENUMS
+// --------------------------------------
 
 enum CampaignPosition {
   MCA
@@ -24,6 +29,36 @@ enum CampaignStatus {
   ARCHIVED
 }
 
+enum AttendanceStatus {
+  PENDING
+  PRESENT
+  ABSENT
+  EXCUSED
+}
+
+enum GeographicBoundaryLevel {
+  COUNTY
+  CONSTITUENCY
+  WARD
+  OPERATIONAL_SUBCOUNTY
+}
+
+enum OperationalZoneStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum PlatformRole {
+  USER
+  GEOGRAPHY_ADMIN
+  SUPER_ADMIN
+}
+
+// --------------------------------------
+// CORE & TENANCY
+// --------------------------------------
+
 model Organization {
   id        String     @id @default(uuid()) @db.Uuid
   name      String
@@ -34,6 +69,39 @@ model Organization {
   updatedAt DateTime   @updatedAt
 }
 
+model User {
+  id              String         @id @default(uuid()) @db.Uuid
+  email           String         @unique
+  name            String
+  passwordHash    String
+  isActive        Boolean        @default(true)
+  platformRole    PlatformRole   @default(USER)
+  emailVerifiedAt DateTime?
+  memberships     Membership[]
+  refreshTokens   RefreshToken[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique
+  familyId  String    @db.Uuid
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId, revokedAt])
+}
+
+// --------------------------------------
+// CAMPAIGNS
+// --------------------------------------
+
 model Campaign {
   id             String           @id @default(uuid()) @db.Uuid
   organizationId String           @db.Uuid
@@ -42,24 +110,24 @@ model Campaign {
   status         CampaignStatus   @default(DRAFT)
   countryCode    String           @default("KE")
   electionYear   Int?
-  organization   Organization     @relation(fields: [organizationId], references: [id])
-  memberships    Membership[]
-  personnel      Personnel[]
-  activities     Activity[]
-  budgets        Budget[]
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+
+  // Geographic scope
+  constituencyId String? @db.Uuid
+  wardId         String? @db.Uuid
+
+  organization     Organization      @relation(fields: [organizationId], references: [id])
+  constituency     Constituency?     @relation("CampaignConstituency", fields: [constituencyId], references: [id])
+  ward             Ward?             @relation("CampaignWard", fields: [wardId], references: [id])
+  memberships      Membership[]
+  personnel        Personnel[]
+  activities       Activity[]
+  budgets          Budget[]
+  operationalZones OperationalZone[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([organizationId, status])
-}
-
-model User {
-  id          String       @id @default(uuid()) @db.Uuid
-  email       String       @unique
-  name        String
-  memberships Membership[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
 }
 
 model Membership {
@@ -76,29 +144,97 @@ model Membership {
   @@index([userId])
 }
 
+// --------------------------------------
+// GEOGRAPHIC HIERARCHY
+// Global administrative dictionary
+// --------------------------------------
+
+model County {
+  id             String               @id @default(uuid()) @db.Uuid
+  code           String               @unique
+  name           String
+  constituencies Constituency[]
+  boundaries     GeographicBoundary[] @relation("CountyBoundaries")
+}
+
+model Constituency {
+  id           String  @id @default(uuid()) @db.Uuid
+  code         String  @unique
+  officialCode String? @unique
+  name         String
+  countyId     String  @db.Uuid
+
+  county     County               @relation(fields: [countyId], references: [id])
+  wards      Ward[]
+  campaigns  Campaign[]           @relation("CampaignConstituency")
+  boundaries GeographicBoundary[] @relation("ConstituencyBoundaries")
+}
+
+model Ward {
+  id             String  @id @default(uuid()) @db.Uuid
+  code           String  @unique
+  officialCode   String? @unique
+  name           String
+  constituencyId String  @db.Uuid
+
+  constituency   Constituency         @relation(fields: [constituencyId], references: [id])
+  pollingCentres PollingCentre[]
+  personnel      Personnel[]
+  campaigns      Campaign[]           @relation("CampaignWard")
+  boundaries     GeographicBoundary[] @relation("WardBoundaries")
+}
+
+model PollingCentre {
+  id     String @id @default(uuid()) @db.Uuid
+  code   String @unique
+  name   String
+  wardId String @db.Uuid
+
+  // PostGIS geography point, accessed through raw SQL.
+  location Unsupported("geography(Point, 4326)")?
+
+  ward       Ward            @relation(fields: [wardId], references: [id])
+  streams    PollingStream[]
+  activities Activity[]
+}
+
+// --------------------------------------
+// OPERATIONS
+// --------------------------------------
+
 model Personnel {
-  id         String   @id @default(uuid()) @db.Uuid
-  campaignId String   @db.Uuid
+  id         String  @id @default(uuid()) @db.Uuid
+  campaignId String  @db.Uuid
   fullName   String
   phone      String?
-  status     String   @default("ACTIVE")
-  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
+  status     String  @default("ACTIVE")
+  wardId     String? @db.Uuid
+
+  campaign    Campaign             @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  ward        Ward?                @relation(fields: [wardId], references: [id])
+  assignments ActivityAssignment[]
+
+  createdAt DateTime @default(now())
 
   @@index([campaignId, status])
 }
 
 model Activity {
-  id          String   @id @default(uuid()) @db.Uuid
-  campaignId  String   @db.Uuid
-  title       String
-  description String?
-  status      String   @default("PLANNED")
-  startsAt    DateTime?
-  endsAt      DateTime?
-  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String    @id @default(uuid()) @db.Uuid
+  campaignId      String    @db.Uuid
+  title           String
+  description     String?
+  status          String    @default("PLANNED")
+  startsAt        DateTime?
+  endsAt          DateTime?
+  pollingCentreId String?   @db.Uuid
+
+  campaign      Campaign             @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  pollingCentre PollingCentre?       @relation(fields: [pollingCentreId], references: [id])
+  assignments   ActivityAssignment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([campaignId, status])
 }
@@ -112,4 +248,141 @@ model Budget {
   createdAt   DateTime @default(now())
 
   @@index([campaignId])
+}
+
+model ActivityAssignment {
+  id          String   @id @default(uuid()) @db.Uuid
+  activityId  String   @db.Uuid
+  personnelId String   @db.Uuid
+  createdAt   DateTime @default(now())
+
+  activity   Activity    @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  personnel  Personnel   @relation(fields: [personnelId], references: [id], onDelete: Cascade)
+  attendance Attendance?
+
+  @@unique([activityId, personnelId])
+  @@index([activityId])
+  @@index([personnelId])
+}
+
+model Attendance {
+  id           String           @id @default(uuid()) @db.Uuid
+  assignmentId String           @unique @db.Uuid
+  status       AttendanceStatus @default(PENDING)
+  checkedInAt  DateTime?
+  notes        String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  assignment ActivityAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+}
+
+// --------------------------------------
+// GEOGRAPHIC DATASETS & BOUNDARIES
+// --------------------------------------
+
+model GeographicDataset {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  publisher   String
+  sourceName  String
+  sourceUrl   String?
+  licence     String?
+  version     String
+  publishedAt DateTime?
+  retrievedAt DateTime  @default(now())
+  importedAt  DateTime?
+  checksum    String?
+  metadata    Json?
+
+  boundaries       GeographicBoundary[]
+  pollingRegisters PollingRegister[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([publisher, sourceName, version])
+  @@index([publisher])
+}
+
+model GeographicBoundary {
+  id              String                                      @id @default(uuid()) @db.Uuid
+  datasetId       String                                      @db.Uuid
+  level           GeographicBoundaryLevel
+  countyId        String?                                     @db.Uuid
+  constituencyId  String?                                     @db.Uuid
+  wardId          String?                                     @db.Uuid
+  sourceFeatureId String?
+  properties      Json?
+  geometry        Unsupported("geometry(MultiPolygon, 4326)")
+
+  dataset      GeographicDataset @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+  county       County?           @relation("CountyBoundaries", fields: [countyId], references: [id], onDelete: Restrict)
+  constituency Constituency?     @relation("ConstituencyBoundaries", fields: [constituencyId], references: [id], onDelete: Restrict)
+  ward         Ward?             @relation("WardBoundaries", fields: [wardId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@unique([datasetId, sourceFeatureId])
+  @@index([datasetId, level])
+  @@index([countyId])
+  @@index([constituencyId])
+  @@index([wardId])
+}
+
+// --------------------------------------
+// POLLING STREAMS
+// --------------------------------------
+
+model PollingStream {
+  id              String  @id @default(uuid()) @db.Uuid
+  pollingCentreId String  @db.Uuid
+  code            String
+  name            String?
+  sourceCode      String? @unique
+  isActive        Boolean @default(true)
+
+  pollingCentre   PollingCentre     @relation(fields: [pollingCentreId], references: [id], onDelete: Cascade)
+  registerEntries PollingRegister[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([pollingCentreId, code])
+  @@index([pollingCentreId, isActive])
+}
+
+model PollingRegister {
+  id               String @id @default(uuid()) @db.Uuid
+  datasetId        String @db.Uuid
+  pollingStreamId  String @db.Uuid
+  electionYear     Int
+  registeredVoters Int
+
+  dataset       GeographicDataset @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+  pollingStream PollingStream     @relation(fields: [pollingStreamId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@unique([datasetId, pollingStreamId])
+  @@index([electionYear])
+}
+
+// --------------------------------------
+// CAMPAIGN OPERATIONAL ZONES
+// --------------------------------------
+
+model OperationalZone {
+  id          String                                      @id @default(uuid()) @db.Uuid
+  campaignId  String                                      @db.Uuid
+  name        String
+  description String?
+  status      OperationalZoneStatus                       @default(DRAFT)
+  geometry    Unsupported("geometry(MultiPolygon, 4326)")
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campaignId, status])
 }
