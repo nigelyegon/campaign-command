@@ -1,9 +1,19 @@
 
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import * as maplibregl from "maplibre-gl";
-import type { Feature, FeatureCollection, Geometry } from "geojson";
+import type {
+  Feature,
+  FeatureCollection,
+  Geometry,
+} from "geojson";
+
 import { apiClient } from "@/lib/api-client";
 import { useGeographySelection } from "./geography-selection-provider";
 
@@ -14,47 +24,47 @@ maplibregl.setWorkerUrl(
   ).toString(),
 );
 
+// -----------------------------------------------------------------------------
+// Types
+// -----------------------------------------------------------------------------
+
 type BoundaryLevel =
   | "COUNTY"
   | "CONSTITUENCY"
   | "WARD"
   | "OPERATIONAL_SUBCOUNTY";
 
+type AdministrativeUnit = {
+  id: string;
+  name: string;
+  code: string;
+  officialCode?: string | null;
+};
+
+type DatasetMetadata = {
+  id: string;
+  name: string;
+  publisher: string;
+  sourceName: string;
+  sourceUrl: string | null;
+  licence: string | null;
+  version: string;
+  status?: string | null;
+  checksum?: string | null;
+  publishedAt?: string | null;
+  retrievedAt: string;
+  importedAt: string | null;
+};
+
 type BoundaryProperties = {
   boundaryId: string;
   level: BoundaryLevel;
   sourceFeatureId: string | null;
-  county: {
-    id: string;
-    name: string;
-    code: string;
-  } | null;
-  constituency: {
-    id: string;
-    name: string;
-    code: string;
-    officialCode: string | null;
-  } | null;
-  ward: {
-    id: string;
-    name: string;
-    code: string;
-    officialCode: string | null;
-  } | null;
+  county: AdministrativeUnit | null;
+  constituency: AdministrativeUnit | null;
+  ward: AdministrativeUnit | null;
   sourceProperties: Record<string, unknown> | null;
-  dataset: {
-    id: string;
-    name: string;
-    publisher: string;
-    sourceName: string;
-    sourceUrl: string | null;
-    licence: string | null;
-    version: string;
-    checksum?: string | null;
-    publishedAt?: string | null;
-    retrievedAt: string;
-    importedAt: string | null;
-  };
+  dataset: DatasetMetadata;
 };
 
 type BoundaryFeature = Feature<Geometry, BoundaryProperties>;
@@ -64,6 +74,20 @@ type BoundaryCollection = FeatureCollection<
   BoundaryProperties
 >;
 
+type BoundaryViewportResponse = {
+  features: BoundaryFeature[];
+  pagination: {
+    total: number;
+    limit: number;
+    offset: number;
+    hasMore: boolean;
+  };
+};
+
+// -----------------------------------------------------------------------------
+// Map configuration
+// -----------------------------------------------------------------------------
+
 const EMPTY_COLLECTION: BoundaryCollection = {
   type: "FeatureCollection",
   features: [],
@@ -72,38 +96,54 @@ const EMPTY_COLLECTION: BoundaryCollection = {
 const MAP_STYLE = "https://demotiles.maplibre.org/style.json";
 
 const MAP_COLORS = {
-  // County
   countyFill: "#348456",
   countyOutline: "#1d4b37",
 
-  // Operational subcounty
-  subcountyFill: "#a6b58a",
-  subcountyOutline: "#748078",
+  subcountyFill: "#d8a34c",
+  subcountyOutline: "#bd8432",
 
-  // Constituency
-  constituencyFill: "#6d9f7a",
-  constituencyOutline: "#286347",
+  constituencyFill: "#4f83bd",
+  constituencyOutline: "#4779b5",
 
-  // Selected constituency
-  selectedFill: "#b18a45",
-  selectedOutline: "#8c672d",
+  wardFill: "#8b75b5",
+  wardOutline: "#66518f",
+
+  selectedFill: "#e1a53b",
+  selectedOutline: "#e5a02c",
 } as const;
 
-const LAYER_IDS = [
-  "county-fill",
-  "county-outline",
-  "subcounty-fill",
-  "subcounty-outline",
-  "constituency-fill",
-  "constituency-outline",
-  "selected-constituency-fill",
-  "selected-constituency-outline",
-];
+const LAYERS = {
+  countyFill: "county-fill",
+  countyOutline: "county-outline",
+
+  subcountyFill: "subcounty-fill",
+  subcountyOutline: "subcounty-outline",
+
+  constituencyFill: "constituency-fill",
+  constituencyOutline: "constituency-outline",
+
+  wardFill: "ward-fill",
+  wardOutline: "ward-outline",
+
+  selectedFill: "selected-constituency-fill",
+  selectedOutline: "selected-constituency-outline",
+} as const;
+
+const CLICKABLE_LAYERS = [
+  LAYERS.countyFill,
+  LAYERS.subcountyFill,
+  LAYERS.constituencyFill,
+  LAYERS.wardFill,
+] as const;
+
+// -----------------------------------------------------------------------------
+// Geometry helpers
+// -----------------------------------------------------------------------------
 
 function extendBounds(
   bounds: maplibregl.LngLatBounds,
   coordinates: unknown,
-) {
+): void {
   if (!Array.isArray(coordinates)) return;
 
   if (
@@ -129,8 +169,8 @@ function getGeometryBounds(
   const bounds = new maplibregl.LngLatBounds();
 
   if (geometry.type === "GeometryCollection") {
-    for (const childGeometry of geometry.geometries) {
-      const childBounds = getGeometryBounds(childGeometry);
+    for (const child of geometry.geometries) {
+      const childBounds = getGeometryBounds(child);
 
       if (childBounds && !childBounds.isEmpty()) {
         bounds.extend(childBounds);
@@ -143,16 +183,21 @@ function getGeometryBounds(
   return bounds.isEmpty() ? null : bounds;
 }
 
+// -----------------------------------------------------------------------------
+// Component
+// -----------------------------------------------------------------------------
+
 export function GeographyMap() {
   const mapContainer = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+
   const requestRef = useRef<AbortController | null>(null);
-  const selectedIdRef = useRef<string | null>(null);
-  const selectedBoundaryIdRef = useRef<string | null>(null);
   const constituencyRequestRef = useRef<AbortController | null>(null);
 
+  const selectedIdRef = useRef<string | null>(null);
+  const selectedBoundaryIdRef = useRef<string | null>(null);
+
   const {
-    selectedCountyId,
     selectedConstituencyId,
     selectedBoundaryId,
     selectedBoundaryLevel,
@@ -162,10 +207,13 @@ export function GeographyMap() {
     selectBoundary,
   } = useGeographySelection();
 
+  // Layer visibility
   const [showCounties, setShowCounties] = useState(true);
   const [showSubcounties, setShowSubcounties] = useState(true);
   const [showConstituencies, setShowConstituencies] = useState(true);
+  const [showWards, setShowWards] = useState(true);
 
+  // Map state
   const [selected, setSelected] =
     useState<BoundaryProperties | null>(null);
 
@@ -173,34 +221,45 @@ export function GeographyMap() {
   const [error, setError] = useState<string | null>(null);
   const [featureCount, setFeatureCount] = useState(0);
 
+  // ---------------------------------------------------------------------------
+  // Selected boundary highlighting
+  // ---------------------------------------------------------------------------
+
   const applySelectedBoundary = useCallback(
-    (map: maplibregl.Map, boundaryId: string | null) => {
+    (
+      map: maplibregl.Map,
+      boundaryId: string | null,
+    ) => {
       selectedBoundaryIdRef.current = boundaryId;
 
-      if (!map.getLayer("selected-constituency-fill")) return;
-
-      map.setFilter("selected-constituency-fill", [
+      const filter: maplibregl.FilterSpecification = [
         "all",
-        ["==", ["get", "level"], "CONSTITUENCY"],
+        [
+          "any",
+          ["==", ["get", "level"], "CONSTITUENCY"],
+          ["==", ["get", "level"], "WARD"],
+        ],
         [
           "==",
           ["get", "boundaryId"],
           boundaryId ?? "",
         ],
-      ]);
+      ];
 
-      map.setFilter("selected-constituency-outline", [
-        "all",
-        ["==", ["get", "level"], "CONSTITUENCY"],
-        [
-          "==",
-          ["get", "boundaryId"],
-          boundaryId ?? "",
-        ],
-      ]);
+      if (map.getLayer(LAYERS.selectedFill)) {
+        map.setFilter(LAYERS.selectedFill, filter);
+      }
+
+      if (map.getLayer(LAYERS.selectedOutline)) {
+        map.setFilter(LAYERS.selectedOutline, filter);
+      }
     },
     [],
   );
+
+  // ---------------------------------------------------------------------------
+  // Map navigation
+  // ---------------------------------------------------------------------------
 
   const zoomToFeature = useCallback(
     (
@@ -218,12 +277,16 @@ export function GeographyMap() {
           left: 80,
           right: 80,
         },
-        maxZoom: 10,
+        maxZoom: 12,
         duration: 900,
       });
     },
     [],
   );
+
+  // ---------------------------------------------------------------------------
+  // Load boundaries for the current viewport
+  // ---------------------------------------------------------------------------
 
   const loadViewport = useCallback(
     async (map: maplibregl.Map) => {
@@ -247,6 +310,7 @@ export function GeographyMap() {
         });
 
         const features: BoundaryFeature[] = [];
+
         let offset = 0;
         let hasMore = true;
 
@@ -267,18 +331,19 @@ export function GeographyMap() {
             );
           }
 
-          const result = (await response.json()) as {
-            features: BoundaryFeature[];
-            pagination: {
-              total: number;
-              limit: number;
-              offset: number;
-              hasMore: boolean;
-            };
-          };
+          const result =
+            (await response.json()) as BoundaryViewportResponse;
 
           features.push(...result.features);
+
           hasMore = result.pagination.hasMore;
+
+          if (result.pagination.limit <= 0) {
+            throw new Error(
+              "The boundary API returned an invalid pagination limit.",
+            );
+          }
+
           offset += result.pagination.limit;
 
           if (controller.signal.aborted) return;
@@ -300,7 +365,6 @@ export function GeographyMap() {
         setFeatureCount(features.length);
         setLoading(false);
 
-        // Reapply the selected polygon filter after viewport refresh.
         applySelectedBoundary(
           map,
           selectedBoundaryIdRef.current,
@@ -309,6 +373,7 @@ export function GeographyMap() {
         if (controller.signal.aborted) return;
 
         setLoading(false);
+
         setError(
           err instanceof Error
             ? err.message
@@ -319,7 +384,10 @@ export function GeographyMap() {
     [applySelectedBoundary],
   );
 
-  // Initialise the map and its layers.
+  // ---------------------------------------------------------------------------
+  // Initialise MapLibre
+  // ---------------------------------------------------------------------------
+
   useEffect(() => {
     if (!mapContainer.current || mapRef.current) return;
 
@@ -349,25 +417,30 @@ export function GeographyMap() {
       "bottom-left",
     );
 
+    // -------------------------------------------------------------------------
+    // Add map layers
+    // -------------------------------------------------------------------------
+
     map.on("load", () => {
       map.addSource("geography-boundaries", {
         type: "geojson",
         data: EMPTY_COLLECTION as GeoJSON.FeatureCollection,
       });
 
+      // Counties
       map.addLayer({
-        id: "county-fill",
+        id: LAYERS.countyFill,
         type: "fill",
         source: "geography-boundaries",
         filter: ["==", ["get", "level"], "COUNTY"],
         paint: {
           "fill-color": MAP_COLORS.countyFill,
           "fill-opacity": 0.10,
-        }
+        },
       });
 
       map.addLayer({
-        id: "county-outline",
+        id: LAYERS.countyOutline,
         type: "line",
         source: "geography-boundaries",
         filter: ["==", ["get", "level"], "COUNTY"],
@@ -375,11 +448,12 @@ export function GeographyMap() {
           "line-color": MAP_COLORS.countyOutline,
           "line-width": 1.5,
           "line-opacity": 0.9,
-        }
+        },
       });
 
+      // Operational sub-counties
       map.addLayer({
-        id: "subcounty-fill",
+        id: LAYERS.subcountyFill,
         type: "fill",
         source: "geography-boundaries",
         filter: [
@@ -388,13 +462,13 @@ export function GeographyMap() {
           "OPERATIONAL_SUBCOUNTY",
         ],
         paint: {
-          "fill-color": "#d8a34c",
+          "fill-color": MAP_COLORS.subcountyFill,
           "fill-opacity": 0.06,
         },
       });
 
       map.addLayer({
-        id: "subcounty-outline",
+        id: LAYERS.subcountyOutline,
         type: "line",
         source: "geography-boundaries",
         filter: [
@@ -403,14 +477,15 @@ export function GeographyMap() {
           "OPERATIONAL_SUBCOUNTY",
         ],
         paint: {
-          "line-color": "#bd8432",
-          "line-width": 1.0,
+          "line-color": MAP_COLORS.subcountyOutline,
+          "line-width": 1,
           "line-opacity": 0.85,
         },
       });
 
+      // Constituencies
       map.addLayer({
-        id: "constituency-fill",
+        id: LAYERS.constituencyFill,
         type: "fill",
         source: "geography-boundaries",
         filter: [
@@ -419,13 +494,13 @@ export function GeographyMap() {
           "CONSTITUENCY",
         ],
         paint: {
-          "fill-color": "#4f83bd",
+          "fill-color": MAP_COLORS.constituencyFill,
           "fill-opacity": 0.045,
         },
       });
 
       map.addLayer({
-        id: "constituency-outline",
+        id: LAYERS.constituencyOutline,
         type: "line",
         source: "geography-boundaries",
         filter: [
@@ -434,38 +509,79 @@ export function GeographyMap() {
           "CONSTITUENCY",
         ],
         paint: {
-          "line-color": "#4779b5",
+          "line-color": MAP_COLORS.constituencyOutline,
           "line-width": 0.75,
           "line-opacity": 0.8,
         },
       });
 
+      // Wards
       map.addLayer({
-        id: "selected-constituency-fill",
+        id: LAYERS.wardFill,
+        type: "fill",
+        source: "geography-boundaries",
+        filter: [
+          "==",
+          ["get", "level"],
+          "WARD",
+        ],
+        paint: {
+          "fill-color": MAP_COLORS.wardFill,
+          "fill-opacity": 0.035,
+        },
+      });
+
+      map.addLayer({
+        id: LAYERS.wardOutline,
+        type: "line",
+        source: "geography-boundaries",
+        filter: [
+          "==",
+          ["get", "level"],
+          "WARD",
+        ],
+        paint: {
+          "line-color": MAP_COLORS.wardOutline,
+          "line-width": 0.65,
+          "line-opacity": 0.8,
+        },
+      });
+
+      // Selected constituency or ward
+      map.addLayer({
+        id: LAYERS.selectedFill,
         type: "fill",
         source: "geography-boundaries",
         filter: [
           "all",
-          ["==", ["get", "level"], "CONSTITUENCY"],
+          [
+            "any",
+            ["==", ["get", "level"], "CONSTITUENCY"],
+            ["==", ["get", "level"], "WARD"],
+          ],
           ["==", ["get", "boundaryId"], ""],
         ],
         paint: {
-          "fill-color": "#e1a53b",
+          "fill-color": MAP_COLORS.selectedFill,
           "fill-opacity": 0.30,
         },
       });
 
       map.addLayer({
-        id: "selected-constituency-outline",
+        id: LAYERS.selectedOutline,
         type: "line",
         source: "geography-boundaries",
         filter: [
           "all",
-          ["==", ["get", "level"], "CONSTITUENCY"],
+          [
+            "any",
+            ["==", ["get", "level"], "CONSTITUENCY"],
+            ["==", ["get", "level"], "WARD"],
+          ],
           ["==", ["get", "boundaryId"], ""],
         ],
         paint: {
-          "line-color": "#e5a02c",
+          "line-color": MAP_COLORS.selectedOutline,
           "line-width": 2.5,
           "line-opacity": 1,
         },
@@ -479,11 +595,19 @@ export function GeographyMap() {
       void loadViewport(map);
     });
 
+    // -------------------------------------------------------------------------
+    // Viewport refresh
+    // -------------------------------------------------------------------------
+
     const refresh = () => {
       void loadViewport(map);
     };
 
     map.on("moveend", refresh);
+
+    // -------------------------------------------------------------------------
+    // Boundary selection
+    // -------------------------------------------------------------------------
 
     const handleBoundaryClick = async (
       event: maplibregl.MapMouseEvent & {
@@ -514,14 +638,18 @@ export function GeographyMap() {
           );
         }
 
-        const detail = (await response.json()) as BoundaryFeature;
+        const detail =
+          (await response.json()) as BoundaryFeature;
 
         if (selectedIdRef.current !== boundaryId) return;
 
-        setSelected(detail.properties);
+        const boundary = detail.properties;
 
-        if (detail.properties.level === "COUNTY") {
-          const countyId = detail.properties.county?.id;
+        setSelected(boundary);
+
+        // County selection
+        if (boundary.level === "COUNTY") {
+          const countyId = boundary.county?.id;
 
           if (countyId) {
             selectCounty(countyId, "map");
@@ -531,19 +659,19 @@ export function GeographyMap() {
           return;
         }
 
+        // Constituency selection
         if (
-          detail.properties.level === "CONSTITUENCY" &&
-          detail.properties.constituency
+          boundary.level === "CONSTITUENCY" &&
+          boundary.constituency
         ) {
-          const constituency = detail.properties.constituency;
-          const countyId = detail.properties.county?.id;
+          const countyId = boundary.county?.id;
 
           if (countyId) {
             selectCounty(countyId, "map");
           }
 
           selectConstituency(
-            constituency.id,
+            boundary.constituency.id,
             "map",
             boundaryId,
           );
@@ -553,14 +681,18 @@ export function GeographyMap() {
           return;
         }
 
-        // Operational sub-counties and wards remain distinct
-        // from constituency selections.
+        // Ward and operational sub-county selection
         selectBoundary(
           boundaryId,
-          detail.properties.level,
+          boundary.level,
         );
 
-        applySelectedBoundary(map, null);
+        if (boundary.level === "WARD") {
+          applySelectedBoundary(map, boundaryId);
+          zoomToFeature(map, detail);
+        } else {
+          applySelectedBoundary(map, null);
+        }
       } catch (err) {
         setError(
           err instanceof Error
@@ -570,11 +702,7 @@ export function GeographyMap() {
       }
     };
 
-    for (const layer of [
-      "county-fill",
-      "subcounty-fill",
-      "constituency-fill",
-    ]) {
+    for (const layer of CLICKABLE_LAYERS) {
       map.on("click", layer, handleBoundaryClick);
 
       map.on("mouseenter", layer, () => {
@@ -585,6 +713,10 @@ export function GeographyMap() {
         map.getCanvas().style.cursor = "";
       });
     }
+
+    // -------------------------------------------------------------------------
+    // Cleanup
+    // -------------------------------------------------------------------------
 
     return () => {
       requestRef.current?.abort();
@@ -602,7 +734,10 @@ export function GeographyMap() {
     zoomToFeature,
   ]);
 
-  // Update layer visibility.
+  // ---------------------------------------------------------------------------
+  // Layer visibility
+  // ---------------------------------------------------------------------------
+
   useEffect(() => {
     const map = mapRef.current;
 
@@ -612,42 +747,57 @@ export function GeographyMap() {
       string,
       maplibregl.VisibilitySpecification
     > = {
-      "county-fill": showCounties ? "visible" : "none",
-      "county-outline": showCounties ? "visible" : "none",
-      "subcounty-fill": showSubcounties ? "visible" : "none",
-      "subcounty-outline": showSubcounties ? "visible" : "none",
-      "constituency-fill": showConstituencies ? "visible" : "none",
-      "constituency-outline": showConstituencies ? "visible" : "none",
+      [LAYERS.countyFill]: showCounties ? "visible" : "none",
+      [LAYERS.countyOutline]: showCounties ? "visible" : "none",
+
+      [LAYERS.subcountyFill]: showSubcounties ? "visible" : "none",
+      [LAYERS.subcountyOutline]: showSubcounties ? "visible" : "none",
+
+      [LAYERS.constituencyFill]: showConstituencies
+        ? "visible"
+        : "none",
+      [LAYERS.constituencyOutline]: showConstituencies
+        ? "visible"
+        : "none",
+
+      [LAYERS.wardFill]: showWards ? "visible" : "none",
+      [LAYERS.wardOutline]: showWards ? "visible" : "none",
     };
 
     for (const [layer, value] of Object.entries(visibility)) {
       if (map.getLayer(layer)) {
-        map.setLayoutProperty(layer, "visibility", value);
+        map.setLayoutProperty(
+          layer,
+          "visibility",
+          value,
+        );
       }
     }
 
-    // Keep the selected polygon visible even if the base
-    // constituency layer is toggled off.
-    if (map.getLayer("selected-constituency-fill")) {
-      map.setLayoutProperty(
-        "selected-constituency-fill",
-        "visibility",
-        "visible",
-      );
+    // Keep a selected constituency or ward visible.
+    for (const layer of [
+      LAYERS.selectedFill,
+      LAYERS.selectedOutline,
+    ]) {
+      if (map.getLayer(layer)) {
+        map.setLayoutProperty(
+          layer,
+          "visibility",
+          "visible",
+        );
+      }
     }
+  }, [
+    showCounties,
+    showSubcounties,
+    showConstituencies,
+    showWards,
+  ]);
 
-    if (map.getLayer("selected-constituency-outline")) {
-      map.setLayoutProperty(
-        "selected-constituency-outline",
-        "visibility",
-        "visible",
-      );
-    }
-  }, [showCounties, showSubcounties, showConstituencies]);
+  // ---------------------------------------------------------------------------
+  // Explorer -> map constituency selection
+  // ---------------------------------------------------------------------------
 
-  // Explorer -> map.
-  // Fetch the boundary by constituency ID instead of assuming the
-  // boundary record ID is the same as the constituency ID.
   useEffect(() => {
     const map = mapRef.current;
 
@@ -664,7 +814,7 @@ export function GeographyMap() {
       return;
     }
 
-    // A map click has already supplied the boundary ID.
+    // A map click already supplied the boundary ID.
     if (
       selectionSource === "map" &&
       selectedBoundaryLevel === "CONSTITUENCY" &&
@@ -700,20 +850,21 @@ export function GeographyMap() {
           );
         }
 
-        const feature = (await response.json()) as BoundaryFeature;
+        const feature =
+          (await response.json()) as BoundaryFeature;
 
         if (controller.signal.aborted) return;
 
         if (
           feature.properties.level !== "CONSTITUENCY" ||
-          feature.properties.constituency?.id !== selectedConstituencyId
+          feature.properties.constituency?.id !==
+            selectedConstituencyId
         ) {
           throw new Error(
             "The returned boundary does not match the selected constituency.",
           );
         }
 
-        // Update the map detail panel as well as the highlight.
         setSelected(feature.properties);
 
         applySelectedBoundary(
@@ -745,13 +896,36 @@ export function GeographyMap() {
     zoomToFeature,
   ]);
 
+  // ---------------------------------------------------------------------------
+  // Detail panel helpers
+  // ---------------------------------------------------------------------------
+
   const closeDetails = () => {
     selectedIdRef.current = null;
     setSelected(null);
   };
 
+  const selectedTitle =
+    selected?.ward?.name ??
+    selected?.constituency?.name ??
+    selected?.county?.name ??
+    "Geographic boundary";
+
+  const isProvisionalArcDataset =
+    selected?.dataset.publisher === "American Red Cross" &&
+    selected?.dataset.sourceName === "Kenya Wards";
+
+  const datasetStatus =
+    selected?.dataset.status ??
+    (isProvisionalArcDataset ? "PROVISIONAL" : null);
+
+  // ---------------------------------------------------------------------------
+  // Render
+  // ---------------------------------------------------------------------------
+
   return (
     <section className="geography-workspace">
+      {/* Map toolbar */}
       <div className="geography-map-toolbar">
         <div className="geography-layer-controls">
           <span className="geography-toolbar-label">
@@ -793,6 +967,18 @@ export function GeographyMap() {
             <span className="layer-swatch constituency-swatch" />
             Constituencies
           </label>
+
+          <label className="geography-layer-option">
+            <input
+              type="checkbox"
+              checked={showWards}
+              onChange={(event) =>
+                setShowWards(event.target.checked)
+              }
+            />
+            <span className="layer-swatch ward-swatch" />
+            Wards
+          </label>
         </div>
 
         <div className="geography-map-status">
@@ -808,6 +994,7 @@ export function GeographyMap() {
         </div>
       </div>
 
+      {/* Map */}
       <div className="geography-map-frame">
         <div
           ref={mapContainer}
@@ -815,10 +1002,15 @@ export function GeographyMap() {
           aria-label="Interactive map of Kenya administrative boundaries"
         />
 
+        {/* Map error */}
         {error && (
-          <div className="geography-map-error" role="alert">
+          <div
+            className="geography-map-error"
+            role="alert"
+          >
             <strong>Map data unavailable</strong>
             <span>{error}</span>
+
             <button
               type="button"
               onClick={() => {
@@ -832,6 +1024,7 @@ export function GeographyMap() {
           </div>
         )}
 
+        {/* Boundary details */}
         {selected && (
           <aside className="geography-detail-panel">
             <div className="geography-detail-heading">
@@ -840,11 +1033,7 @@ export function GeographyMap() {
                   BOUNDARY DETAILS
                 </span>
 
-                <h3>
-                  {selected.constituency?.name ??
-                    selected.county?.name ??
-                    "Geographic boundary"}
-                </h3>
+                <h3>{selectedTitle}</h3>
 
                 <p>
                   {selected.level === "COUNTY"
@@ -855,6 +1044,18 @@ export function GeographyMap() {
                         ? "Ward boundary"
                         : "Operational sub-county boundary"}
                 </p>
+
+                {datasetStatus && (
+                  <span
+                    className={
+                      datasetStatus.toUpperCase() === "PROVISIONAL"
+                        ? "geography-status-provisional"
+                        : "geography-status-label"
+                    }
+                  >
+                    {datasetStatus}
+                  </span>
+                )}
               </div>
 
               <button
@@ -868,8 +1069,32 @@ export function GeographyMap() {
             </div>
 
             <dl className="geography-detail-list">
+              {/* Ward information */}
+              {selected.ward && (
+                <>
+                  <div>
+                    <dt>Ward</dt>
+                    <dd>{selected.ward.name}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Ward code</dt>
+                    <dd>
+                      {selected.ward.officialCode ??
+                        selected.ward.code}
+                    </dd>
+                  </div>
+                </>
+              )}
+
+              {/* Constituency information */}
               {selected.constituency && (
                 <>
+                  <div>
+                    <dt>Constituency</dt>
+                    <dd>{selected.constituency.name}</dd>
+                  </div>
+
                   <div>
                     <dt>Constituency code</dt>
                     <dd>
@@ -877,20 +1102,19 @@ export function GeographyMap() {
                         selected.constituency.code}
                     </dd>
                   </div>
-
-                  <div>
-                    <dt>County</dt>
-                    <dd>
-                      {selected.county?.name ?? "Not available"}
-                    </dd>
-                  </div>
                 </>
               )}
 
+              {/* County information */}
               {selected.county && (
                 <div>
-                  <dt>County code</dt>
-                  <dd>{selected.county.code}</dd>
+                  <dt>County</dt>
+                  <dd>
+                    {selected.county.name}
+                    {selected.county.code
+                      ? ` (${selected.county.code})`
+                      : ""}
+                  </dd>
                 </div>
               )}
 
@@ -928,8 +1152,8 @@ export function GeographyMap() {
                 <dd>
                   {selected.dataset.importedAt
                     ? new Date(
-                      selected.dataset.importedAt,
-                    ).toLocaleDateString()
+                        selected.dataset.importedAt,
+                      ).toLocaleDateString()
                     : "Not imported"}
                 </dd>
               </div>
@@ -948,26 +1172,30 @@ export function GeographyMap() {
 
             <p className="geography-detail-note">
               {selected.level === "CONSTITUENCY"
-                ? "Historical 2012 reference geometry. This is not a current authoritative IEBC boundary determination. Dataset licensing has not been verified."
+                ? "Historical 2012 reference geometry. This is not a current authoritative IEBC boundary determination."
                 : selected.level === "OPERATIONAL_SUBCOUNTY"
                   ? "This is an OCHA operational sub-county classification. It is not an IEBC constituency boundary."
                   : selected.level === "WARD"
-                    ? "This ward geometry is a separate geographic classification and should not be assumed to represent a current authoritative IEBC boundary."
-                    : "This county geometry is sourced from the OCHA operational administrative boundaries dataset. It is not presented as a legal boundary determination."}
+                    ? isProvisionalArcDataset
+                      ? "Provisional ward geometry sourced from the American Red Cross Kenya Wards dataset. The ward associations are provisional and should not be treated as an authoritative IEBC boundary determination."
+                      : "This ward geometry is a separate geographic classification and should not be assumed to represent a current authoritative IEBC boundary."
+                    : "This county geometry is sourced from the relevant administrative boundaries dataset. It is not presented as a legal boundary determination."}
             </p>
           </aside>
         )}
       </div>
 
+      {/* Map footer */}
       <div className="geography-map-footer">
         <span>
-          <strong>Data note:</strong> Constituency polygons are
-          historical 2012 reference geometries. County and
-          operational sub-county layers retain their separate
+          <strong>Data note:</strong>{" "}
+          Constituency polygons are historical 2012 reference
+          geometries. The ARC ward layer is provisional. County
+          and operational sub-county layers retain their separate
           source records and classifications.
         </span>
 
-        <span>Map tiles: MapLibre demo tiles</span>
+        <span>Map tiles: MapLibre tiles</span>
       </div>
     </section>
   );

@@ -3,8 +3,17 @@
 
 import { useAuth } from "@/providers/auth-provider";
 import { apiClient } from "@/lib/api-client";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
+
+// -----------------------------------------------------------------------------
+// Types
+// -----------------------------------------------------------------------------
 
 type Campaign = {
   id: string;
@@ -31,6 +40,28 @@ type CreateCampaignPayload = {
   wardIds?: string[];
 };
 
+type MetricCardProps = {
+  label: string;
+  value: string | number;
+  caption: string;
+  icon: string;
+  accent?: boolean;
+};
+
+type WardSelectorProps = {
+  wards: GeoItem[];
+  selectedWardIds: string[];
+  loading: boolean;
+  constituencySelected: boolean;
+  onToggle: (wardId: string) => void;
+  onSelectAll: () => void;
+  onClear: () => void;
+};
+
+// -----------------------------------------------------------------------------
+// Constants and utilities
+// -----------------------------------------------------------------------------
+
 const POSITION_OPTIONS = [
   { value: "MCA", label: "Member of County Assembly (MCA)" },
   { value: "MP", label: "Member of Parliament (MP)" },
@@ -49,34 +80,343 @@ const formatLabel = (value: string) =>
 const getErrorMessage = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;
 
+const readArrayResponse = async <T,>(response: Response): Promise<T[]> => {
+  if (!response.ok) {
+    throw new Error("The requested information could not be loaded.");
+  }
+
+  const data: unknown = await response.json();
+  return Array.isArray(data) ? (data as T[]) : [];
+};
+
+// -----------------------------------------------------------------------------
+// Reusable components
+// -----------------------------------------------------------------------------
+
+function MetricCard({
+  label,
+  value,
+  caption,
+  icon,
+  accent = false,
+}: MetricCardProps) {
+  return (
+    <article className="campaign-summary-card">
+      <div className="campaign-summary-top">
+        <span>{label}</span>
+        <span
+          className={`campaign-summary-icon ${
+            accent ? "campaign-icon-green" : ""
+          }`}
+          aria-hidden="true"
+        >
+          {icon}
+        </span>
+      </div>
+
+      <strong>{value}</strong>
+
+      <span className="campaign-summary-caption">{caption}</span>
+    </article>
+  );
+}
+
+function SectionHeading({
+  step,
+  title,
+  description,
+}: {
+  step: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="campaign-form-section-heading">
+      <span className="campaign-step-number">{step}</span>
+      <div>
+        <h3>{title}</h3>
+        <p>{description}</p>
+      </div>
+    </div>
+  );
+}
+
+function WardSelector({
+  wards,
+  selectedWardIds,
+  loading,
+  constituencySelected,
+  onToggle,
+  onSelectAll,
+  onClear,
+}: WardSelectorProps) {
+  const [search, setSearch] = useState("");
+
+  const selectedWards = useMemo(
+    () => wards.filter((ward) => selectedWardIds.includes(ward.id)),
+    [wards, selectedWardIds]
+  );
+
+  const filteredWards = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    if (!query) return wards;
+
+    return wards.filter(
+      (ward) =>
+        ward.name.toLowerCase().includes(query) ||
+        ward.code.toLowerCase().includes(query)
+    );
+  }, [wards, search]);
+
+  const allSelected =
+    wards.length > 0 && selectedWardIds.length === wards.length;
+
+  useEffect(() => {
+    if (!constituencySelected) {
+      setSearch("");
+    }
+  }, [constituencySelected]);
+
+  return (
+    <div className="campaign-field campaign-ward-field">
+      <div className="campaign-ward-heading">
+        <label htmlFor="campaign-ward-search">Target wards</label>
+
+        <span className="campaign-ward-count">
+          {selectedWardIds.length} selected
+        </span>
+      </div>
+
+      {!constituencySelected ? (
+        <div className="campaign-ward-empty">
+          <span className="campaign-ward-empty-icon" aria-hidden="true">
+            ◫
+          </span>
+          <div>
+            <strong>Choose a constituency first</strong>
+            <p>Available wards will appear here.</p>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="campaign-ward-toolbar">
+            <div className="campaign-ward-search">
+              <span aria-hidden="true">⌕</span>
+              <input
+                id="campaign-ward-search"
+                type="search"
+                placeholder="Search wards by name or code..."
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                disabled={loading || wards.length === 0}
+              />
+            </div>
+
+            <div className="campaign-ward-actions">
+              <button
+                type="button"
+                onClick={onSelectAll}
+                disabled={loading || wards.length === 0 || allSelected}
+              >
+                Select all
+              </button>
+
+              <button
+                type="button"
+                onClick={onClear}
+                disabled={selectedWardIds.length === 0}
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div className="campaign-ward-panel">
+            {loading ? (
+              <div className="campaign-ward-message" role="status">
+                <span className="campaign-loading-indicator" />
+                <span>Loading wards...</span>
+              </div>
+            ) : wards.length === 0 ? (
+              <div className="campaign-ward-message">
+                No wards are available for this constituency.
+              </div>
+            ) : filteredWards.length === 0 ? (
+              <div className="campaign-ward-message">
+                No wards match “{search}”.
+              </div>
+            ) : (
+              <div className="campaign-ward-list">
+                {filteredWards.map((ward) => {
+                  const checked = selectedWardIds.includes(ward.id);
+
+                  return (
+                    <label
+                      key={ward.id}
+                      className={`campaign-ward-option ${
+                        checked ? "campaign-ward-option-selected" : ""
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => onToggle(ward.id)}
+                      />
+
+                      <span className="campaign-ward-checkbox" aria-hidden="true">
+                        {checked ? "✓" : ""}
+                      </span>
+
+                      <span className="campaign-ward-option-name">
+                        {ward.name}
+                      </span>
+
+                      <span className="campaign-ward-code">{ward.code}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {selectedWards.length > 0 && (
+            <div className="campaign-selected-wards">
+              <div className="campaign-selected-wards-heading">
+                <span>Selected coverage</span>
+                <span>{selectedWards.length} wards</span>
+              </div>
+
+              <div className="campaign-selected-wards-list">
+                {selectedWards.map((ward) => (
+                  <span key={ward.id} className="campaign-ward-chip">
+                    {ward.name}
+
+                    <button
+                      type="button"
+                      onClick={() => onToggle(ward.id)}
+                      aria-label={`Remove ${ward.name}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function CampaignCard({
+  campaign,
+  onOpen,
+}: {
+  campaign: Campaign;
+  onOpen: (id: string) => void;
+}) {
+  const personnelCount = campaign._count?.personnel ?? 0;
+  const activityCount = campaign._count?.activities ?? 0;
+  const isActive = campaign.status === "ACTIVE";
+
+  return (
+    <button
+      type="button"
+      className="campaign-card"
+      onClick={() => onOpen(campaign.id)}
+      aria-label={`Open ${campaign.name} campaign`}
+    >
+      <div className="campaign-card-top">
+        <div className="campaign-card-title">
+          <span className="campaign-card-mark">C</span>
+
+          <div>
+            <h3>{campaign.name}</h3>
+            <span className="campaign-position">
+              {formatLabel(campaign.positionType)}
+            </span>
+          </div>
+        </div>
+
+        <span
+          className={`campaign-status ${
+            isActive
+              ? "campaign-status-active"
+              : "campaign-status-inactive"
+          }`}
+        >
+          <span />
+          {formatLabel(campaign.status)}
+        </span>
+      </div>
+
+      <div className="campaign-card-divider" />
+
+      <div className="campaign-card-metrics">
+        <div className="campaign-metric">
+          <span className="campaign-metric-icon" aria-hidden="true">
+            ♙
+          </span>
+          <div>
+            <strong>{personnelCount.toLocaleString()}</strong>
+            <span>Personnel</span>
+          </div>
+        </div>
+
+        <div className="campaign-metric">
+          <span className="campaign-metric-icon" aria-hidden="true">
+            ▤
+          </span>
+          <div>
+            <strong>{activityCount.toLocaleString()}</strong>
+            <span>Activities</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="campaign-card-footer">
+        <span>View campaign workspace</span>
+        <span className="campaign-card-arrow" aria-hidden="true">
+          →
+        </span>
+      </div>
+    </button>
+  );
+}
+
+// -----------------------------------------------------------------------------
+// Dashboard page
+// -----------------------------------------------------------------------------
+
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
-  // Campaign workspace
+  // Dashboard data
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isCreating, setIsCreating] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-
-  // Campaign form
-  const [name, setName] = useState("");
-  const [positionType, setPositionType] = useState("MP");
-
-  // Geographic data
   const [counties, setCounties] = useState<GeoItem[]>([]);
   const [constituencies, setConstituencies] = useState<GeoItem[]>([]);
   const [wards, setWards] = useState<GeoItem[]>([]);
+
+  // Loading and feedback
+  const [loading, setLoading] = useState(true);
+  const [loadingConstituencies, setLoadingConstituencies] = useState(false);
+  const [loadingWards, setLoadingWards] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  // Form fields
+  const [name, setName] = useState("");
+  const [positionType, setPositionType] = useState("MP");
 
   // Geographic selections
   const [selectedCounty, setSelectedCounty] = useState("");
   const [selectedConstituency, setSelectedConstituency] = useState("");
   const [selectedWardIds, setSelectedWardIds] = useState<string[]>([]);
-
-  // Geographic loading states
-  const [loadingConstituencies, setLoadingConstituencies] = useState(false);
-  const [loadingWards, setLoadingWards] = useState(false);
 
   // ---------------------------------------------------------------------------
   // Initial dashboard data
@@ -85,47 +425,49 @@ export default function DashboardPage() {
   useEffect(() => {
     let active = true;
 
-    const fetchDashboardData = async () => {
+    async function loadDashboard() {
+      setLoading(true);
+
       try {
         const [campaignResponse, countyResponse] = await Promise.all([
           apiClient("/campaigns"),
           apiClient("/geography/counties"),
         ]);
 
-        if (!campaignResponse.ok) {
-          throw new Error("Unable to load campaigns.");
-        }
+        const campaignData = await readArrayResponse<Campaign>(
+          campaignResponse
+        );
 
-        const campaignData = await campaignResponse.json();
+        const countyData = countyResponse.ok
+          ? await readArrayResponse<GeoItem>(countyResponse)
+          : [];
 
         if (active) {
-          setCampaigns(Array.isArray(campaignData) ? campaignData : []);
+          setCampaigns(campaignData);
+          setCounties(countyData);
         }
 
-        if (countyResponse.ok) {
-          const countyData = await countyResponse.json();
-
-          if (active) {
-            setCounties(Array.isArray(countyData) ? countyData : []);
-          }
-        } else {
+        if (!countyResponse.ok) {
           console.error("Unable to load counties.");
         }
       } catch (err) {
-        console.error("Failed to fetch dashboard data", err);
+        console.error("Failed to load dashboard data:", err);
 
         if (active) {
-          setError("Unable to load your campaigns. Please try again.");
+          setError(
+            getErrorMessage(
+              err,
+              "Unable to load your campaigns. Please try again."
+            )
+          );
         }
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
-    };
+    }
 
     if (user) {
-      fetchDashboardData();
+      void loadDashboard();
     } else if (!authLoading) {
       setLoading(false);
     }
@@ -136,7 +478,7 @@ export default function DashboardPage() {
   }, [user, authLoading]);
 
   // ---------------------------------------------------------------------------
-  // Load constituencies when the selected county changes
+  // Load constituencies for the selected county
   // ---------------------------------------------------------------------------
 
   useEffect(() => {
@@ -148,7 +490,7 @@ export default function DashboardPage() {
       return;
     }
 
-    const fetchConstituencies = async () => {
+    async function loadConstituencies() {
       setLoadingConstituencies(true);
       setConstituencies([]);
 
@@ -157,30 +499,24 @@ export default function DashboardPage() {
           `/geography/counties/${selectedCounty}/constituencies`
         );
 
-        if (!response.ok) {
-          throw new Error("Failed to load constituencies.");
-        }
+        const data = await readArrayResponse<GeoItem>(response);
 
-        const data = await response.json();
-
-        if (active) {
-          setConstituencies(Array.isArray(data) ? data : []);
-        }
+        if (active) setConstituencies(data);
       } catch (err) {
-        console.error("Failed to fetch constituencies", err);
+        console.error("Failed to load constituencies:", err);
 
         if (active) {
           setConstituencies([]);
-          setError("Unable to load constituencies.");
+          setError(
+            getErrorMessage(err, "Unable to load constituencies.")
+          );
         }
       } finally {
-        if (active) {
-          setLoadingConstituencies(false);
-        }
+        if (active) setLoadingConstituencies(false);
       }
-    };
+    }
 
-    fetchConstituencies();
+    void loadConstituencies();
 
     return () => {
       active = false;
@@ -188,7 +524,7 @@ export default function DashboardPage() {
   }, [selectedCounty]);
 
   // ---------------------------------------------------------------------------
-  // Load wards when the selected constituency changes
+  // Load wards for the selected constituency
   // ---------------------------------------------------------------------------
 
   useEffect(() => {
@@ -200,7 +536,7 @@ export default function DashboardPage() {
       return;
     }
 
-    const fetchWards = async () => {
+    async function loadWards() {
       setLoadingWards(true);
       setWards([]);
 
@@ -209,30 +545,22 @@ export default function DashboardPage() {
           `/geography/constituencies/${selectedConstituency}/wards`
         );
 
-        if (!response.ok) {
-          throw new Error("Failed to load wards.");
-        }
+        const data = await readArrayResponse<GeoItem>(response);
 
-        const data = await response.json();
-
-        if (active) {
-          setWards(Array.isArray(data) ? data : []);
-        }
+        if (active) setWards(data);
       } catch (err) {
-        console.error("Failed to fetch wards", err);
+        console.error("Failed to load wards:", err);
 
         if (active) {
           setWards([]);
-          setError("Unable to load wards.");
+          setError(getErrorMessage(err, "Unable to load wards."));
         }
       } finally {
-        if (active) {
-          setLoadingWards(false);
-        }
+        if (active) setLoadingWards(false);
       }
-    };
+    }
 
-    fetchWards();
+    void loadWards();
 
     return () => {
       active = false;
@@ -240,24 +568,8 @@ export default function DashboardPage() {
   }, [selectedConstituency]);
 
   // ---------------------------------------------------------------------------
-  // Geographic selection helpers
+  // Geographic selection handlers
   // ---------------------------------------------------------------------------
-
-  const toggleWard = (wardId: string) => {
-    setSelectedWardIds((current) =>
-      current.includes(wardId)
-        ? current.filter((id) => id !== wardId)
-        : [...current, wardId]
-    );
-  };
-
-  const selectAllWards = () => {
-    setSelectedWardIds(wards.map((ward) => ward.id));
-  };
-
-  const clearSelectedWards = () => {
-    setSelectedWardIds([]);
-  };
 
   const handleCountyChange = (countyId: string) => {
     setSelectedCounty(countyId);
@@ -275,8 +587,24 @@ export default function DashboardPage() {
     setError("");
   };
 
+  const toggleWard = (wardId: string) => {
+    setSelectedWardIds((current) =>
+      current.includes(wardId)
+        ? current.filter((id) => id !== wardId)
+        : [...current, wardId]
+    );
+  };
+
+  const selectAllWards = () => {
+    setSelectedWardIds(wards.map((ward) => ward.id));
+  };
+
+  const clearSelectedWards = () => {
+    setSelectedWardIds([]);
+  };
+
   // ---------------------------------------------------------------------------
-  // Form reset
+  // Form reset and visibility
   // ---------------------------------------------------------------------------
 
   const resetForm = () => {
@@ -291,15 +619,27 @@ export default function DashboardPage() {
     setWards([]);
 
     setError("");
+    setSuccess("");
+  };
+
+  const openCreateForm = () => {
+    setError("");
+    setSuccess("");
+    setIsCreating(true);
+  };
+
+  const closeCreateForm = () => {
+    if (isSubmitting) return;
+
+    setIsCreating(false);
+    resetForm();
   };
 
   // ---------------------------------------------------------------------------
-  // Campaign creation
+  // Create campaign
   // ---------------------------------------------------------------------------
 
-  const handleCreate = async (
-    event: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const campaignName = name.trim();
@@ -314,8 +654,17 @@ export default function DashboardPage() {
       return;
     }
 
+    if (
+      selectedWardIds.length > 0 &&
+      !selectedConstituency
+    ) {
+      setError("Select a constituency before selecting target wards.");
+      return;
+    }
+
     setIsSubmitting(true);
     setError("");
+    setSuccess("");
 
     try {
       const payload: CreateCampaignPayload = {
@@ -339,9 +688,12 @@ export default function DashboardPage() {
       if (!response.ok) {
         const result = await response.json().catch(() => null);
 
+        const message = Array.isArray(result?.message)
+          ? result.message.join(", ")
+          : result?.message;
+
         throw new Error(
-          result?.message ||
-            "Campaign creation failed. Please try again."
+          message || "Campaign creation failed. Please try again."
         );
       }
 
@@ -355,12 +707,16 @@ export default function DashboardPage() {
         },
       };
 
-      setCampaigns((current) => [normalizedCampaign, ...current]);
+      setCampaigns((current) => [
+        normalizedCampaign,
+        ...current.filter((campaign) => campaign.id !== newCampaign.id),
+      ]);
 
       setIsCreating(false);
       resetForm();
+      setSuccess("Your campaign has been created successfully.");
     } catch (err) {
-      console.error("Failed to create campaign", err);
+      console.error("Failed to create campaign:", err);
 
       setError(
         getErrorMessage(
@@ -377,18 +733,30 @@ export default function DashboardPage() {
   // Dashboard metrics
   // ---------------------------------------------------------------------------
 
-  const activeCampaigns = campaigns.filter(
-    (campaign) => campaign.status === "ACTIVE"
-  ).length;
-
-  const totalPersonnel = campaigns.reduce(
-    (total, campaign) => total + (campaign._count?.personnel ?? 0),
-    0
+  const activeCampaigns = useMemo(
+    () =>
+      campaigns.filter((campaign) => campaign.status === "ACTIVE").length,
+    [campaigns]
   );
 
-  const totalActivities = campaigns.reduce(
-    (total, campaign) => total + (campaign._count?.activities ?? 0),
-    0
+  const totalPersonnel = useMemo(
+    () =>
+      campaigns.reduce(
+        (total, campaign) =>
+          total + (campaign._count?.personnel ?? 0),
+        0
+      ),
+    [campaigns]
+  );
+
+  const totalActivities = useMemo(
+    () =>
+      campaigns.reduce(
+        (total, campaign) =>
+          total + (campaign._count?.activities ?? 0),
+        0
+      ),
+    [campaigns]
   );
 
   // ---------------------------------------------------------------------------
@@ -398,7 +766,7 @@ export default function DashboardPage() {
   if (authLoading || loading) {
     return (
       <main className="module-page campaign-overview">
-        <div className="campaign-loading">
+        <div className="campaign-loading" role="status">
           <span className="campaign-loading-indicator" />
           <p>Preparing your campaign workspace...</p>
         </div>
@@ -436,19 +804,17 @@ export default function DashboardPage() {
           className={`campaign-primary-button ${
             isCreating ? "campaign-button-muted" : ""
           }`}
-          onClick={() => {
-            setError("");
-            setIsCreating((current) => !current);
-          }}
+          onClick={isCreating ? closeCreateForm : openCreateForm}
+          disabled={isSubmitting}
         >
-          <span className="campaign-button-icon">
+          <span className="campaign-button-icon" aria-hidden="true">
             {isCreating ? "×" : "+"}
           </span>
           {isCreating ? "Close form" : "Create campaign"}
         </button>
       </header>
 
-      {/* Feedback */}
+      {/* Feedback messages */}
       {error && (
         <div className="campaign-alert" role="alert">
           <span>{error}</span>
@@ -458,59 +824,51 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Workspace summary */}
+      {success && (
+        <div className="campaign-success" role="status">
+          <span>{success}</span>
+          <button type="button" onClick={() => setSuccess("")}>
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Summary metrics */}
       <section
         className="campaign-summary-grid"
         aria-label="Workspace summary"
       >
-        <article className="campaign-summary-card">
-          <div className="campaign-summary-top">
-            <span>Total campaigns</span>
-            <span className="campaign-summary-icon">◫</span>
-          </div>
-          <strong>{campaigns.length}</strong>
-          <span className="campaign-summary-caption">
-            Campaigns in your workspace
-          </span>
-        </article>
+        <MetricCard
+          label="Total campaigns"
+          value={campaigns.length}
+          caption="Campaigns in your workspace"
+          icon="◫"
+        />
 
-        <article className="campaign-summary-card">
-          <div className="campaign-summary-top">
-            <span>Active campaigns</span>
-            <span className="campaign-summary-icon campaign-icon-green">
-              ↗
-            </span>
-          </div>
-          <strong>{activeCampaigns}</strong>
-          <span className="campaign-summary-caption">
-            Currently marked active
-          </span>
-        </article>
+        <MetricCard
+          label="Active campaigns"
+          value={activeCampaigns}
+          caption="Currently marked active"
+          icon="↗"
+          accent
+        />
 
-        <article className="campaign-summary-card">
-          <div className="campaign-summary-top">
-            <span>Field personnel</span>
-            <span className="campaign-summary-icon">♙</span>
-          </div>
-          <strong>{totalPersonnel.toLocaleString()}</strong>
-          <span className="campaign-summary-caption">
-            Across your campaigns
-          </span>
-        </article>
+        <MetricCard
+          label="Field personnel"
+          value={totalPersonnel.toLocaleString()}
+          caption="Across your campaigns"
+          icon="♙"
+        />
 
-        <article className="campaign-summary-card">
-          <div className="campaign-summary-top">
-            <span>Activities</span>
-            <span className="campaign-summary-icon">▤</span>
-          </div>
-          <strong>{totalActivities.toLocaleString()}</strong>
-          <span className="campaign-summary-caption">
-            Recorded campaign activities
-          </span>
-        </article>
+        <MetricCard
+          label="Activities"
+          value={totalActivities.toLocaleString()}
+          caption="Recorded campaign activities"
+          icon="▤"
+        />
       </section>
 
-      {/* Campaign creation */}
+      {/* Campaign creation form */}
       {isCreating && (
         <section className="campaign-form-panel">
           <div className="campaign-section-heading">
@@ -523,25 +881,23 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <span className="campaign-section-icon">+</span>
+            <span className="campaign-section-icon" aria-hidden="true">
+              +
+            </span>
           </div>
 
           <form onSubmit={handleCreate}>
             {/* Campaign details */}
             <div className="campaign-form-section">
-              <div className="campaign-form-section-heading">
-                <span className="campaign-step-number">01</span>
-                <div>
-                  <h3>Campaign details</h3>
-                  <p>Set the campaign name and elective position.</p>
-                </div>
-              </div>
+              <SectionHeading
+                step="01"
+                title="Campaign details"
+                description="Set the campaign name and elective position."
+              />
 
               <div className="campaign-form-grid campaign-form-grid-two">
                 <div className="campaign-field">
-                  <label htmlFor="campaign-name">
-                    Campaign name
-                  </label>
+                  <label htmlFor="campaign-name">Campaign name</label>
                   <input
                     id="campaign-name"
                     type="text"
@@ -551,7 +907,9 @@ export default function DashboardPage() {
                     minLength={2}
                     maxLength={100}
                     placeholder="e.g. Nairobi 2027"
+                    autoComplete="off"
                   />
+                  <small>Use a clear name your team will recognise.</small>
                 </div>
 
                 <div className="campaign-field">
@@ -579,19 +937,13 @@ export default function DashboardPage() {
 
             {/* Geographic coverage */}
             <div className="campaign-form-section">
-              <div className="campaign-form-section-heading">
-                <span className="campaign-step-number">02</span>
-                <div>
-                  <h3>Geographic coverage</h3>
-                  <p>
-                    Optionally define the county, constituency and one
-                    or more target wards.
-                  </p>
-                </div>
-              </div>
+              <SectionHeading
+                step="02"
+                title="Geographic coverage"
+                description="Optionally define the county, constituency and one or more target wards."
+              />
 
               <div className="campaign-form-grid campaign-form-grid-three">
-                {/* County */}
                 <div className="campaign-field">
                   <label htmlFor="campaign-county">County</label>
                   <select
@@ -601,9 +953,7 @@ export default function DashboardPage() {
                       handleCountyChange(event.target.value)
                     }
                   >
-                    <option value="">
-                      All counties / Not specified
-                    </option>
+                    <option value="">All counties / Not specified</option>
 
                     {counties.map((county) => (
                       <option key={county.id} value={county.id}>
@@ -613,7 +963,6 @@ export default function DashboardPage() {
                   </select>
                 </div>
 
-                {/* Constituency */}
                 <div className="campaign-field">
                   <label htmlFor="campaign-constituency">
                     Constituency
@@ -627,7 +976,9 @@ export default function DashboardPage() {
                     disabled={!selectedCounty || loadingConstituencies}
                   >
                     <option value="">
-                      All constituencies
+                      {loadingConstituencies
+                        ? "Loading constituencies..."
+                        : "All constituencies"}
                     </option>
 
                     {constituencies.map((constituency) => (
@@ -641,104 +992,25 @@ export default function DashboardPage() {
                   </select>
 
                   {loadingConstituencies && (
-                    <small>Loading constituencies...</small>
+                    <small role="status">
+                      Loading constituencies...
+                    </small>
                   )}
                 </div>
 
-                {/* Ward selection */}
-                <div className="campaign-field">
-                  <label>Target wards</label>
-
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                      gap: 10,
-                      marginBottom: 10,
-                    }}
-                  >
-                    <span style={{ fontSize: 12 }}>
-                      {selectedWardIds.length} of {wards.length} selected
-                    </span>
-
-                    <div style={{ display: "flex", gap: 12 }}>
-                      <button
-                        type="button"
-                        onClick={selectAllWards}
-                        disabled={!wards.length || loadingWards}
-                      >
-                        Select all
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={clearSelectedWards}
-                        disabled={!selectedWardIds.length}
-                      >
-                        Clear
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      border: "1px solid var(--border, #ddd)",
-                      borderRadius: 8,
-                      padding: 12,
-                      maxHeight: 220,
-                      overflowY: "auto",
-                    }}
-                  >
-                    {!selectedConstituency ? (
-                      <p style={{ fontSize: 13, margin: 0 }}>
-                        Select a constituency to view its wards.
-                      </p>
-                    ) : loadingWards ? (
-                      <p style={{ fontSize: 13, margin: 0 }}>
-                        Loading wards...
-                      </p>
-                    ) : wards.length === 0 ? (
-                      <p style={{ fontSize: 13, margin: 0 }}>
-                        No wards are available for this constituency.
-                      </p>
-                    ) : (
-                      <div
-                        style={{
-                          display: "grid",
-                          gap: 10,
-                        }}
-                      >
-                        {wards.map((ward) => (
-                          <label
-                            key={ward.id}
-                            htmlFor={`campaign-ward-${ward.id}`}
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 9,
-                              cursor: "pointer",
-                              fontSize: 13,
-                            }}
-                          >
-                            <input
-                              id={`campaign-ward-${ward.id}`}
-                              type="checkbox"
-                              checked={selectedWardIds.includes(ward.id)}
-                              onChange={() => toggleWard(ward.id)}
-                            />
-                            <span>{ward.name}</span>
-                          </label>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <WardSelector
+                  wards={wards}
+                  selectedWardIds={selectedWardIds}
+                  loading={loadingWards}
+                  constituencySelected={Boolean(selectedConstituency)}
+                  onToggle={toggleWard}
+                  onSelectAll={selectAllWards}
+                  onClear={clearSelectedWards}
+                />
               </div>
 
               <div className="campaign-coverage-note">
-                <span>i</span>
+                <span aria-hidden="true">i</span>
                 <p>
                   Geographic selections are optional. Selecting a
                   constituency without selecting wards creates a
@@ -753,10 +1025,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 className="campaign-secondary-button"
-                onClick={() => {
-                  setIsCreating(false);
-                  resetForm();
-                }}
+                onClick={closeCreateForm}
                 disabled={isSubmitting}
               >
                 Cancel
@@ -767,11 +1036,9 @@ export default function DashboardPage() {
                 className="campaign-primary-button"
                 disabled={isSubmitting}
               >
-                {isSubmitting
-                  ? "Creating campaign..."
-                  : "Create campaign"}
+                {isSubmitting ? "Creating campaign..." : "Create campaign"}
 
-                {!isSubmitting && <span>→</span>}
+                {!isSubmitting && <span aria-hidden="true">→</span>}
               </button>
             </div>
           </form>
@@ -798,9 +1065,13 @@ export default function DashboardPage() {
 
         {campaigns.length === 0 ? (
           <div className="campaign-empty-state">
-            <div className="campaign-empty-icon">+</div>
+            <div className="campaign-empty-icon" aria-hidden="true">
+              +
+            </div>
+
             <span className="campaign-eyebrow">GET STARTED</span>
             <h3>Your campaign workspace is ready</h3>
+
             <p>
               Create your first campaign to start organising geographic
               coverage, field personnel and campaign activities.
@@ -810,88 +1081,24 @@ export default function DashboardPage() {
               <button
                 type="button"
                 className="campaign-primary-button"
-                onClick={() => {
-                  setError("");
-                  setIsCreating(true);
-                }}
+                onClick={openCreateForm}
               >
                 Create your first campaign
-                <span>→</span>
+                <span aria-hidden="true">→</span>
               </button>
             )}
           </div>
         ) : (
           <div className="campaign-card-grid">
-            {campaigns.map((campaign) => {
-              const personnelCount = campaign._count?.personnel ?? 0;
-              const activityCount = campaign._count?.activities ?? 0;
-              const isActive = campaign.status === "ACTIVE";
-
-              return (
-                <button
-                  key={campaign.id}
-                  type="button"
-                  className="campaign-card"
-                  onClick={() =>
-                    router.push(`/dashboard/campaigns/${campaign.id}`)
-                  }
-                  aria-label={`Open ${campaign.name} campaign`}
-                >
-                  <div className="campaign-card-top">
-                    <div className="campaign-card-title">
-                      <span className="campaign-card-mark">C</span>
-
-                      <div>
-                        <h3>{campaign.name}</h3>
-                        <span className="campaign-position">
-                          {formatLabel(campaign.positionType)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <span
-                      className={`campaign-status ${
-                        isActive
-                          ? "campaign-status-active"
-                          : "campaign-status-inactive"
-                      }`}
-                    >
-                      <span />
-                      {formatLabel(campaign.status)}
-                    </span>
-                  </div>
-
-                  <div className="campaign-card-divider" />
-
-                  <div className="campaign-card-metrics">
-                    <div className="campaign-metric">
-                      <span className="campaign-metric-icon">♙</span>
-                      <div>
-                        <strong>
-                          {personnelCount.toLocaleString()}
-                        </strong>
-                        <span>Personnel</span>
-                      </div>
-                    </div>
-
-                    <div className="campaign-metric">
-                      <span className="campaign-metric-icon">▤</span>
-                      <div>
-                        <strong>
-                          {activityCount.toLocaleString()}
-                        </strong>
-                        <span>Activities</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="campaign-card-footer">
-                    <span>View campaign workspace</span>
-                    <span className="campaign-card-arrow">→</span>
-                  </div>
-                </button>
-              );
-            })}
+            {campaigns.map((campaign) => (
+              <CampaignCard
+                key={campaign.id}
+                campaign={campaign}
+                onOpen={(id) =>
+                  router.push(`/dashboard/campaigns/${id}`)
+                }
+              />
+            ))}
           </div>
         )}
       </section>

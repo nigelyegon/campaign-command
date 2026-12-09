@@ -176,11 +176,12 @@ model Ward {
   name           String
   constituencyId String  @db.Uuid
 
-  constituency   Constituency         @relation(fields: [constituencyId], references: [id])
-  pollingCentres PollingCentre[]
-  personnel      Personnel[]
-  campaigns      CampaignWard[]
-  boundaries     GeographicBoundary[] @relation("WardBoundaries")
+  constituency     Constituency                                 @relation(fields: [constituencyId], references: [id])
+  pollingCentres   PollingCentre[]
+  personnel        Personnel[]
+  campaigns        CampaignWard[]
+  boundaries       GeographicBoundary[]                         @relation("WardBoundaries")
+
 }
 
 model CampaignWard {
