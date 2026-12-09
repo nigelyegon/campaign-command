@@ -113,11 +113,10 @@ model Campaign {
 
   // Geographic scope
   constituencyId String? @db.Uuid
-  wardId         String? @db.Uuid
 
   organization     Organization      @relation(fields: [organizationId], references: [id])
   constituency     Constituency?     @relation("CampaignConstituency", fields: [constituencyId], references: [id])
-  ward             Ward?             @relation("CampaignWard", fields: [wardId], references: [id])
+  wards            CampaignWard[]
   memberships      Membership[]
   personnel        Personnel[]
   activities       Activity[]
@@ -180,8 +179,19 @@ model Ward {
   constituency   Constituency         @relation(fields: [constituencyId], references: [id])
   pollingCentres PollingCentre[]
   personnel      Personnel[]
-  campaigns      Campaign[]           @relation("CampaignWard")
+  campaigns      CampaignWard[]
   boundaries     GeographicBoundary[] @relation("WardBoundaries")
+}
+
+model CampaignWard {
+  campaignId String @db.Uuid
+  wardId     String @db.Uuid
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  ward     Ward     @relation(fields: [wardId], references: [id], onDelete: Cascade)
+
+  @@id([campaignId, wardId])
+  @@index([wardId])
 }
 
 model PollingCentre {

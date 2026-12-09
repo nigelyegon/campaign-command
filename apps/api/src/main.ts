@@ -12,8 +12,10 @@ async function bootstrap() {
   app.setGlobalPrefix("api/v1");
 
   app.enableCors({
-    origin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
-    credentials: true
+    origin: process.env.WEB_ORIGIN ?? "http://localhost:3100",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
   });
 
   app.useGlobalPipes(
@@ -23,14 +25,6 @@ async function bootstrap() {
       forbidNonWhitelisted: true
     })
   );
-  const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:3000";
-
-  app.enableCors({
-    origin: webOrigin,
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-  });
 
   const port = Number(process.env.API_PORT ?? 4000);
 
