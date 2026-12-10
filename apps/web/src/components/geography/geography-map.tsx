@@ -192,25 +192,30 @@ export function GeographyMap() {
   const mapRef = useRef<maplibregl.Map | null>(null);
 
   const requestRef = useRef<AbortController | null>(null);
-  const constituencyRequestRef = useRef<AbortController | null>(null);
+  const constituencyRequestRef =
+    useRef<AbortController | null>(null);
+  const wardRequestRef = useRef<AbortController | null>(null);
 
   const selectedIdRef = useRef<string | null>(null);
   const selectedBoundaryIdRef = useRef<string | null>(null);
 
   const {
     selectedConstituencyId,
+    selectedWardId,
     selectedBoundaryId,
     selectedBoundaryLevel,
     selectionSource,
     selectCounty,
     selectConstituency,
+    selectWard,
     selectBoundary,
   } = useGeographySelection();
 
   // Layer visibility
   const [showCounties, setShowCounties] = useState(true);
   const [showSubcounties, setShowSubcounties] = useState(true);
-  const [showConstituencies, setShowConstituencies] = useState(true);
+  const [showConstituencies, setShowConstituencies] =
+    useState(true);
   const [showWards, setShowWards] = useState(true);
 
   // Map state
@@ -348,6 +353,8 @@ export function GeographyMap() {
 
           if (controller.signal.aborted) return;
         }
+
+        if (controller.signal.aborted) return;
 
         const collection: BoundaryCollection = {
           type: "FeatureCollection",
@@ -646,6 +653,7 @@ export function GeographyMap() {
         const boundary = detail.properties;
 
         setSelected(boundary);
+        setError(null);
 
         // County selection
         if (boundary.level === "COUNTY") {
@@ -681,18 +689,42 @@ export function GeographyMap() {
           return;
         }
 
-        // Ward and operational sub-county selection
+        // Ward selection
+        if (boundary.level === "WARD" && boundary.ward) {
+          const countyId = boundary.county?.id;
+          const constituencyId = boundary.constituency?.id;
+
+          if (countyId) {
+            selectCounty(countyId, "map");
+          }
+
+          if (constituencyId) {
+            selectConstituency(
+              constituencyId,
+              "map",
+              null,
+            );
+          }
+
+          selectWard(
+            boundary.ward.id,
+            "map",
+            boundaryId,
+          );
+
+          setSelected(boundary);
+          applySelectedBoundary(map, boundaryId);
+          zoomToFeature(map, detail);
+          return;
+        }
+
+        // Operational sub-county selection remains separate.
         selectBoundary(
           boundaryId,
           boundary.level,
         );
 
-        if (boundary.level === "WARD") {
-          applySelectedBoundary(map, boundaryId);
-          zoomToFeature(map, detail);
-        } else {
-          applySelectedBoundary(map, null);
-        }
+        applySelectedBoundary(map, null);
       } catch (err) {
         setError(
           err instanceof Error
@@ -721,6 +753,7 @@ export function GeographyMap() {
     return () => {
       requestRef.current?.abort();
       constituencyRequestRef.current?.abort();
+      wardRequestRef.current?.abort();
 
       map.remove();
       mapRef.current = null;
@@ -731,6 +764,7 @@ export function GeographyMap() {
     selectBoundary,
     selectConstituency,
     selectCounty,
+    selectWard,
     zoomToFeature,
   ]);
 
@@ -803,10 +837,19 @@ export function GeographyMap() {
 
     if (!map || !map.isStyleLoaded()) return;
 
+    // A selected ward takes precedence over its parent constituency.
+    if (selectedWardId) {
+      constituencyRequestRef.current?.abort();
+      return;
+    }
+
     if (!selectedConstituencyId) {
       constituencyRequestRef.current?.abort();
 
-      if (selectionSource === "explorer" || !selectedBoundaryId) {
+      if (
+        selectionSource === "explorer" ||
+        !selectedBoundaryId
+      ) {
         applySelectedBoundary(map, null);
         setSelected(null);
       }
@@ -889,6 +932,112 @@ export function GeographyMap() {
     return () => controller.abort();
   }, [
     selectedConstituencyId,
+    selectedWardId,
+    selectedBoundaryId,
+    selectedBoundaryLevel,
+    selectionSource,
+    applySelectedBoundary,
+    zoomToFeature,
+  ]);
+
+  // ---------------------------------------------------------------------------
+  // Explorer -> map ward selection
+  // ---------------------------------------------------------------------------
+
+  useEffect(() => {
+    const map = mapRef.current;
+
+    if (!map || !map.isStyleLoaded()) return;
+
+    wardRequestRef.current?.abort();
+
+    // No ward is selected.
+    if (!selectedWardId) {
+      if (
+        selectionSource === "explorer" &&
+        selectedBoundaryLevel === "WARD"
+      ) {
+        applySelectedBoundary(map, null);
+        setSelected(null);
+      }
+
+      return;
+    }
+
+    // A map click already supplied the exact ward boundary.
+    if (
+      selectionSource === "map" &&
+      selectedBoundaryLevel === "WARD" &&
+      selectedBoundaryId
+    ) {
+      applySelectedBoundary(map, selectedBoundaryId);
+      return;
+    }
+
+    const controller = new AbortController();
+    wardRequestRef.current = controller;
+
+    async function locateWard() {
+      try {
+        const response = await apiClient(
+          `/geography/wards/${selectedWardId}/boundary`,
+          {
+            method: "GET",
+            signal: controller.signal,
+          },
+        );
+
+        if (!response.ok) {
+          if (response.status === 404) {
+            applySelectedBoundary(map!, null);
+            setSelected(null);
+            return;
+          }
+
+          throw new Error(
+            `Unable to load ward boundary (${response.status}).`,
+          );
+        }
+
+        const feature =
+          (await response.json()) as BoundaryFeature;
+
+        if (controller.signal.aborted) return;
+
+        if (
+          feature.properties.level !== "WARD" ||
+          feature.properties.ward?.id !== selectedWardId
+        ) {
+          throw new Error(
+            "The returned boundary does not match the selected ward.",
+          );
+        }
+
+        setSelected(feature.properties);
+
+        applySelectedBoundary(
+          map!,
+          feature.properties.boundaryId,
+        );
+
+        zoomToFeature(map!, feature);
+        setError(null);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to locate the selected ward.",
+        );
+      }
+    }
+
+    void locateWard();
+
+    return () => controller.abort();
+  }, [
+    selectedWardId,
     selectedBoundaryId,
     selectedBoundaryLevel,
     selectionSource,

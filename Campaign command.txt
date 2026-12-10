@@ -1,0 +1,338 @@
+Campaign command
+
+apps/api/src/
+├── auth/
+│   ├── auth.module.ts
+│   ├── auth.controller.ts
+│   ├── auth.service.ts
+│   ├── strategies/
+│   │   └── jwt.strategy.ts
+│   ├── guards/
+│   │   └── jwt-auth.guard.ts
+│   └── dto/
+│       ├── register.dto.ts
+│       ├── login.dto.ts
+│       └── refresh-token.dto.ts
+├── users/
+│   ├── users.module.ts
+│   └── users.service.ts
+├── prisma/
+│   ├── prisma.module.ts
+│   └── prisma.service.ts
+├── app.module.ts
+├── health.controller.ts
+└── main.ts
+
+
+
+Endpoint	  Limit
+Registration	3 requests/minute
+Login	        5 requests/minute
+Refresh	        10 requests/minute
+Password reset	3 requests/minute
+General API	100 requests/minute
+
+What we're building next
+1. Authentication UI: sign-in and registration pages.
+2. Session management: access tokens held in memory, refresh tokens in HttpOnly cookies.
+3. Automatic session renewal: refresh access tokens when needed.
+4. Protected dashboard: prevent unauthenticated access.
+5. Logout: revoke the refresh token and clear the browser session.
+
+we'll implement the authentication frontend with:
+- Sign-in and registration screens.
+- API client and shared session provider.
+- In-memory access-token management.
+- Automatic refresh through the HttpOnly cookie.
+- Protected dashboard navigation.
+
+4. Implementation sequence
+Once I have the output, we'll proceed in this order:
+1. Geographic data model: administrative areas, hierarchy, geometry and spatial indexes.
+2. Kenya boundary dataset: import validated county, constituency and ward boundaries.
+3. GIS API: geographic hierarchy, GeoJSON endpoints, spatial filtering and search.
+4. Web map: interactive MapLibre interface with a geographic navigation panel.
+5. Operational overlays: polling centres, polling streams and campaign-specific operational zones.
+6. Mobile GIS: offline geographic data and map synchronisation.
+
+There are still important GIS capabilities to add: administrative boundary polygons, polling streams, dataset provenance, spatial queries and campaign operational zones.
+
+I propose the following additions:
+Component	Purpose
+GeographicDataset	Record dataset source, version, licence, import date and provenance
+County geometry	Official county boundary polygons
+Constituency geometry	Official constituency boundary polygons
+Ward geometry	Official ward boundary polygons
+PollingStream	Individual polling streams associated with centres
+Spatial indexes	Make geographic queries efficient
+
+We'll use PostGIS geometry(MultiPolygon, 4326) for administrative boundaries, GiST indexes for spatial filtering, and MapLibre for rendering.
+
+We'll also track boundary dataset sources, licensing, versions and import dates. We should never populate official Kenyan boundaries using invented coordinates.
+
+Layer 1: Geographic data
+
+ Geographic datasets and source provenance
+- County, constituency and ward boundaries
+- Polling-centre coordinates
+- Polling streams
+  
+Layer 2: Spatial intelligence
+- PostGIS geometry operations
+- GiST spatial indexes
+- Point-in-polygon queries
+- Geographic filtering and GeoJSON responses
+  
+Layer 3: Campaign operations
+- Campaign-specific operational zones
+- Personnel and activity mapping
+- Campaign-scoped geographic access
+  
+Layer 4: GIS interface
+- MapLibre interactive map
+- Administrative boundary layers
+- Polling-centre markers
+- Campaign activity overlays
+
+Note:
+Important architectural decision
+I recommend keeping official geographic boundaries separate from campaign-created zones.
+
+For example:
+- A ward polygon represents an official administrative boundary.
+- An operational zone represents an area defined by a particular campaign.
+- Both can be displayed on the same map, but they must not be treated as the same type of geographic record.
+We'll also preserve historical boundary datasets, including their source, licence, version and import date.
+
+GIS implementation roadmap
+1. Geographic data model
+   
+   Dataset provenance, administrative boundaries, polling streams and campaign operational zones.
+2. PostGIS spatial layer
+   
+   Geometry columns, GiST indexes, spatial constraints and query functions.
+3. NestJS GIS API
+   
+   GeoJSON endpoints, boundary lookup and campaign-scoped spatial queries.
+4. MapLibre frontend
+   
+   Interactive Kenya map, administrative layers, polling centres and campaign activity.
+   
+We'll add four capabilities:
+1. Geographic datasets: record where boundary data came from, its licence, version and import history.
+2. Geographic boundaries: attach versioned PostGIS polygons to existing administrative records.
+3. Polling streams: represent streams belonging to an existing polling centre.
+4. Operational zones: let each campaign define its own geographic areas without changing official ward or constituency boundaries.
+We'll implement the database first, then the API. No boundary data will be fabricated or imported at this stage.
+
+One security point for the eventual API: all OperationalZone reads and writes must verify campaign membership, not merely whether the user has logged in.
+
+Key
+1. Spatial performance: PostgreSQL needs GiST indexes on both geometry columns for efficient spatial queries.
+
+2. Geographic integrity: The database should enforce that each boundary belongs to exactly one administrative level, and that its level matches the populated foreign key. We should also reject empty or invalid geometries.
+
+Dataset service
+It will accept:
+- Dataset name
+- Publisher
+- Source name and URL
+- Licence
+- Version
+- Publication date
+- Optional metadata
+The service will:
+1. Validate required fields.
+2. Check for an existing publisher/source/version combination.
+3. Register the dataset.
+4. Calculate and preserve import provenance.
+5. Return the registered dataset.
+
+Decision: introduce platform-level geography permissions
+Your schema makes the distinction clear:
+- Membership.role belongs to a specific campaign. The current "ADMIN" assignment means campaign administrator, not platform administrator.
+- User has no global role or permission field.
+- Organization is a tenant container, not a suitable authority for publishing official geographic reference data.
+- GeographicDataset already has a unique constraint on (publisher, sourceName, version), which we can use for idempotency.
+I recommend a separate PlatformRole enum and a User.platformRole field. This gives us a clear boundary between campaign permissions and platform administration, without changing existing membership behaviour.
+
+One important safeguard: new accounts must default to USER, and no public registration endpoint may accept a platform role. Promotion to GEOGRAPHY_ADMIN must be an explicit, controlled administrative operation.
+
+We'll implement this in controlled stages. First, update the Prisma schema and apply the database migration. We will not touch campaign roles.
+
+Dataset selection
+
+Select a registered dataset and record its publisher, version, licence and source.
+
+
+
+GeoJSON validation
+Validate file size, JSON structure, geometry type, coordinates, CRS and required administrative codes.
+
+Administrative matching
+Match features to existing County, Constituency and Ward records using official codes, not approximate names.
+
+PostGIS import
+Store validated MultiPolygon geometry using parameterised SQL and spatial indexes.
+
+Transactional integrity
+Roll back failed imports rather than leaving partially imported geographic data.
+
+Import audit
+Record the administrator, dataset, timestamps, outcome, imported counts and errors.
+
+
+STAGES OF BUILD
+
+A GeoJSON FeatureCollection validation layer.
+County, constituency and ward code mapping.
+Polygon-to-MultiPolygon conversion and geometry validation.
+Transactional PostGIS insertion.
+Import audit records, including the administrator and import outcome.
+Dataset completion timestamps and duplicate-import protection.
+
+Authoritative source identified
+I found two relevant IEBC publications:
+1. Kenya Gazette, 27 March 2026, Gazette Notice No. 4491. Its First Schedule explicitly lists county codes, constituency codes, county assembly ward codes, names and their parent relationships. It also lists registration centres, which we will leave out of this first seed. 
+   iebc.or.ke
+2. Kenya Gazette, 7 August 2026, Gazette Notice No. 12251. Its schedules provide a cross-check for the 290 constituencies and county assembly ward codes/names used for the 2027 general-election spending framework. 
+   iebc.or.ke+1
+This gives us a primary-source basis for the administrative hierarchy. We should retain the Gazette notice number, publication date, URL and retrieval date in the seed's provenance.
+
+
+Next phase: geographic boundary imports
+I checked the available Kenya boundary sources. There is a promising primary candidate: UN OCHA's Kenya Common Operational Dataset for Administrative Boundaries (COD-AB), sourced from IEBC.
+The published dataset contains 47 county boundaries and 290 administrative level-2 boundaries. Its metadata records a 2025 accuracy/completeness review, while the source geometry was last edited in 2018. It is attributed to IEBC and published through OCHA/HDX. 
+Find GIS
+There are two important cautions:
+- The 290 level-2 features need to be checked against our constituency records using official codes, not just names.
+- We should not assume this dataset includes the 1,450 ward boundaries. A separate ward dataset surfaced with 1,452 features, which does not match our gazetted administrative reference data. We must investigate that discrepancy before importing wards. 
+  GeoCanvas Data+1
+For now, we'll import county boundaries only, validate them, and then proceed to the next level.
+
+Then;
+
+Register a distinct Admin 2 dataset with its own provenance.
+Match each Admin 2 feature to its parent county using source codes, not names.
+Preserve source feature codes and properties.
+Exclude the Ilemi Triangle feature.
+Validate all geometries and parent links.
+Support --dry-run before any database writes.
+
+What we've accomplished
+1. Administrative reference data: 47 counties, 290 constituencies and 1,450 wards.
+2. County geography: 47 validated OCHA county boundaries.
+3. Operational geography: 290 separately classified sub-county boundaries.
+4. Data provenance: source publisher, licence, version, checksum and geometry repair history retained.
+5. Data integrity: geometry validity and parent-county relationships enforced.
+
+Recommended next milestone: Geography API
+I recommend building the read-only geography endpoints next:
+1. GET /api/v1/geography/counties
+2. GET /api/v1/geography/counties/:countyId
+3. GET /api/v1/geography/counties/:countyId/operational-subcounties
+4. GET /api/v1/geography/boundaries/:id
+5. GET /api/v1/geography/datasets
+
+These should support GeoJSON responses, pagination, dataset provenance and campaign-scoped access where applicable. We can then connect them to MapLibre on the web dashboard.
+This gives Campaign Command a reliable geographic foundation before we build field operations and campaign intelligence on top of it.
+
+Records
+Imported polling centres	27,273
+Polling streams 	 	46,096
+2022 register entries		46,096
+Registered voters		22,102,532
+Kangemi streams 		0
+Kangemi activities		2
+
+
+
+GeographyPage
+└── GeographySelectionProvider
+    ├── GeographyStatistics
+    ├── GeographyExplorer
+    │   └── ConstituencyExplorer
+    └── GeographyMap
+        ├── County boundaries
+        ├── Operational sub-county boundaries
+        ├── IEBC constituency boundaries (future)
+        └── IEBC ward boundaries (future)
+        
+        
+We have the necessary relationships:
+- GeographicBoundary.countyId → County.id
+- GeographicBoundary.constituencyId → Constituency.id
+- GeographicBoundary.wardId → Ward.id
+- Constituency.countyId → County.id
+- Ward.constituencyId → Constituency.id
+
+What the current implementation supports
+Capability	Current status
+Display county polygons	Implemented
+Display operational-subcounty polygons	Implemented
+Display constituency polygons	Not implemented
+Display ward polygons	Not implemented
+Highlight selected polygon	Not implemented
+Zoom to explorer selection	Not implemented
+Synchronise map and explorer	Partially implemented through the provider, but not connected
+
+
+Step 2: Deployment plan
+Once we have the output, we'll proceed in this order:
+1. Install or verify Node.js and package dependencies.
+2. Configure PostgreSQL with PostGIS.
+3. Clone nigelyegon/campaign-command into /var/www/campaign-command.
+4. Configure production environment variables.
+5. Run Prisma migrations and prepare the database.
+6. Build and start the Next.js and NestJS applications.
+7. Configure Nginx and HTTPS.
+8. Verify frontend, API, authentication and geographic data.
+
+The available endpoints include:
+Purpose	Endpoint
+Geographic statistics		GET /api/v1/geography/statistics
+Counties			GET /api/v1/geography/counties
+County details			GET /api/v1/geography/counties/:countyId
+Constituencies			GET /api/v1/geography/counties/:countyId/constituencies
+Operational sub-counties	GET /api/v1/geography/counties/:countyId/operational-subcounties
+Constituency wards		GET /api/v1/geography/constituencies/:constituencyId/wards
+Polling centres			GET /api/v1/geography/wards/:wardId/polling-centres
+Polling streams			GET /api/v1/geography/polling-centres/:pollingCentreId/streams
+Map boundaries			GET /api/v1/geography/boundaries
+Individual boundary		GET /api/v1/geography/boundaries/:boundaryId
+Constituency boundary		GET /api/v1/geography/constituencies/:constituencyId/boundary
+Dataset catalogue		GET /api/v1/geography/datasets
+
+The inspection confirms that Campaign Command already has the necessary database architecture for ward polygons. In particular:
+- Ward is linked to Constituency.
+- GeographicBoundary supports ward-level geometry using MultiPolygon, SRID 4326.
+- The API already has ward and boundary routes.
+- An existing constituency boundary importer provides a pattern we can reuse.
+This is good news: we should extend the existing geography system rather than introduce another mapping subsystem.
+
+Proposed implementation sequence
+1. Identify and verify a suitable ward-boundary source, including licensing and geographic accuracy.
+2. Build a dry-run importer that checks all ward mappings and geometry validity.
+3. Import validated polygons.
+4. Add ward fill, outline, selection highlighting and click handling to MapLibre.
+5. Connect map selection to the existing geography selection provider.
+6. Test ward selection against the constituency explorer.
+
+3. Target architecture
+The changes will follow this structure:
+Component			Intended behaviour
+Campaign database		Many-to-many Campaign ↔ Ward
+Campaign creation/editing	Select several wards
+Map				Click to add or remove ward targets
+Selected wards			Highlight all selected polygons
+Explorer			Keep map and ward-list selections synchronised
+Campaign summary		Display selected wards and their constituencies
+
+We'll preserve existing county and constituency boundaries, the operational sub-county layer, and your current API configuration.
+
+What we're implementing next:
+- Select multiple wards when creating a campaign.
+- Display all selected wards on the campaign detail page.
+- Edit campaign ward selections without losing existing assignments.
+- Restrict personnel and activity operations to the campaign's selected wards.
+- Preserve the existing one-ward personnel assignment behaviour.

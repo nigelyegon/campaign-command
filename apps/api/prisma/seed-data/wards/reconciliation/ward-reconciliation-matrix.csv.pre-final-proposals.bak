@@ -1,0 +1,84 @@
+database_code,database_ward,source_gid,source_ward,source_subcounty,name_similarity,constituency_context,combined_score,status,notes
+001-006-0026,MJI WA KALE/MAKADARA,1820,Makadara Ward-mji Wa Kale Ward,Mvita  Sub County,0.55,MATCH,0.64,PROPOSED,Highest-scoring candidate; requires review
+001-006-0029,SHIMANZI/GANJONI,1823,Ganjoni Ward-shimanzi Ward,Mvita  Sub County,0.5,MATCH,0.6,PROPOSED,Highest-scoring candidate; requires review
+002-009-0040,WAA,1899,Waa Ngombeni Ward,Matuga Sub County,0.4,MATCH,0.52,PROPOSED,Highest-scoring candidate; requires review
+002-010-0047,MACKINNON ROAD,1906,Mackinon Road Ward,Kinango Sub County,0.963,MATCH,0.9704,PROPOSED,Highest-scoring candidate; requires review
+003-014-0068,RURUMA,1842,Rurumaward,Rabai Sub County,0.75,MATCH,0.8,PROPOSED,Highest-scoring candidate; requires review
+005-022-0105,MKOMANI,105,MKOMAMI,LAMU WEST,0.8571,MATCH,0.8857,PROPOSED,Highest-scoring candidate; requires review
+006-026-0126,SAGALLA,126,Sagala Ward,Voi Sub County,0.9231,MATCH,0.9385,PROPOSED,Highest-scoring candidate; requires review
+007-030-0148,LABASIGALE,148,LABISGALE Ward,Dadaab Sub County,0.8421,MATCH,0.8737,PROPOSED,Highest-scoring candidate; requires review
+008-034-0170,BARWAGO,170,Barwaqo Ward,Wajir East Sub County,0.8571,MATCH,0.8857,PROPOSED,Highest-scoring candidate; requires review
+008-036-0178,ADAMASAJIDE,178,ADEMASAJIDE Ward,Wajir West Sub County,0.9091,MATCH,0.9273,PROPOSED,Highest-scoring candidate; requires review
+008-038-0188,LAGBOGHOL SOUTH,188,Lagboghoi south Ward,Wajir South Sub County,0.9333,MATCH,0.9467,PROPOSED,Highest-scoring candidate; requires review
+009-039-0193,LAGSURE,193,LAGHSURE,MANDERA WEST,0.9333,MATCH,0.9467,CONFIRMED,Explicitly approved assignment
+009-040-0200,KILIWEHIRI,200,KILIWAHERI,BANISSA,0.8,MATCH,0.84,CONFIRMED,Explicitly approved assignment
+009-041-0203,MOROTHILE,203,MAROTHILE,MANDERA NORTH,0.8889,MATCH,0.9111,CONFIRMED,Explicitly approved assignment
+009-042-0207,KUTULO,207,KOTULO,MANDERA SOUTH,0.8333,MATCH,0.8667,CONFIRMED,Explicitly approved assignment
+009-042-0210,SHIMBIR FATUMA,210,SHAMBIR FATUMA,MANDERA SOUTH,0.9286,MATCH,0.9429,CONFIRMED,Explicitly approved assignment
+009-044-0216,SALA,,,,,,,UNRESOLVED,SALA: no defensible source-feature match
+009-044-0219,WARANQARA,219,WARANKARA,LAFEY,0.8889,UNKNOWN,0.8111,CONFIRMED,Explicitly approved assignment
+011-049-0242,BULLA PESA,242,BULA PESA,Isiolo Sub County,0.9474,MATCH,0.9579,PROPOSED,Highest-scoring candidate; requires review
+012-052-0258,IGEMBE EAST,258,Kiengu/Igembe East ward,Igembe Central Sub County,0.7586,MATCH,0.8069,PROPOSED,Highest-scoring candidate; requires review
+012-057-0284,RUIRI/RWARERA,284,Ruiru Rwawera Ward,Buuri Sub County,0.8462,MATCH,0.8769,PROPOSED,Highest-scoring candidate; requires review
+012-058-0285,MWANGANTHIA,285,Mwangathia Ward,Imenti Central Sub County,0.9524,MATCH,0.9619,PROPOSED,Highest-scoring candidate; requires review
+013-062-0309,CHIAKARIGA,309,Chiakagira Ward,Tharaka South Sub County,0.8,MATCH,0.84,PROPOSED,Highest-scoring candidate; requires review
+014-064-0318,KAGAARI SOUTH,318,Kaagari South Ward,Runyenjes  Sub County,0.9231,MATCH,0.9385,PROPOSED,Highest-scoring candidate; requires review
+014-064-0320,KAGAARI NORTH,320,Kaagari North Ward,Runyenjes  Sub County,0.9231,MATCH,0.9385,PROPOSED,Highest-scoring candidate; requires review
+015-070-0346,MUTONGUNI,346,Mutongoni Ward,Kitui West  Sub County,0.8889,MATCH,0.9111,PROPOSED,Highest-scoring candidate; requires review
+015-073-0364,MUTITO/KALIKU,364,Mutitu/kaliku Ward,Kitui East Sub County,0.9231,MATCH,0.9385,PROPOSED,Highest-scoring candidate; requires review
+016-075-0375,NDITHINI,1499,Mananja Ward,Masinga Sub County,0.2667,MATCH,0.4133,CONFIRMED,Explicitly approved assignment
+016-079-0390,MITABONI,1514,Mitamboni Ward,Kathiani Sub County,0.9412,MATCH,0.9529,CONFIRMED,Explicitly approved assignment
+016-080-0396,MUTHWANI,1520,Mathatani Ward,Athi River Sub County,0.7059,MATCH,0.7647,CONFIRMED,Explicitly approved assignment
+016-081-0401,MACHAKOS CENTRAL,1525,Township Ward,Machakos Sub County,0.0833,MATCH,0.2667,CONFIRMED,Explicitly approved assignment
+017-083-0416,KALAWA,416,Kalawa/ Kathulumbi Ward,Mbooni  Sub County,0.5217,MATCH,0.6174,PROPOSED,Highest-scoring candidate; requires review
+017-086-0425,MUVAU/KIKUUMINI,425,Muvau/Kikumini Ward,Makueni  Sub County,0.9655,MATCH,0.9724,PROPOSED,Highest-scoring candidate; requires review
+018-089-0445,NJABINI\KIBURU,445,Njabani/kiburu Ward,Kinangop Sub County,0.9286,MATCH,0.9429,PROPOSED,Highest-scoring candidate; requires review
+018-093-0463,KIRIITA,463,Kiritta Ward,Ndaragwa Sub County,0.8571,MATCH,0.8857,PROPOSED,Highest-scoring candidate; requires review
+019-094-0466,DEDAN KIMANTHI,466,Dedan kimathi Ward,Tetu Sub County,0.963,MATCH,0.9704,PROPOSED,Highest-scoring candidate; requires review
+019-096-0479,IRIAINI,479,Iriaini Ward,Mathira East Sub County,1.0,MATCH,1.0,PROPOSED,Highest-scoring candidate; requires review
+019-097-0484,IRIA-INI,484,Iria-ini Ward,Nyeri South Sub County,1.0,MATCH,1.0,PROPOSED,Highest-scoring candidate; requires review
+019-099-0494,RURING'U,494,RURING'U / Karia Ward,Nyeri Central Sub County,0.7273,MATCH,0.7818,PROPOSED,Highest-scoring candidate; requires review
+020-101-0506,NJUKIINI,506,Njukiine Ward,Kirinyaga East Sub County,0.875,MATCH,0.9,PROPOSED,Highest-scoring candidate; requires review
+021-108-0536,KAMAHUHA,2113,Kamahuhu Ward,Muranga South Sub County,0.875,MATCH,0.9,PROPOSED,Strong name/context match; GID sequence supports assignment
+022-114-0564,TOWNSHIP,2234,Thika Township Ward,Thika Town Sub County,0.7273,MATCH,0.7818,PROPOSED,Highest-scoring candidate; requires review
+022-117-0585,TOWNSHIP,2195,Kiambu Township Ward,Kiambu Town Sub County,0.6957,MATCH,0.7565,PROPOSED,Highest-scoring candidate; requires review
+027-141-0704,SEGERO/BARSOMBE,2131,Segeroi/barsombe Ward,Soy Sub County,0.9677,MATCH,0.9742,PROPOSED,Highest-scoring candidate; requires review
+027-146-0729,TULWET/CHUIYAT,2156,Tulwet/chiyat Ward,Kesses Sub County,0.963,MATCH,0.9704,PROPOSED,Highest-scoring candidate; requires review
+028-148-0737,CHERANG'ANY/CHEBORORWA,737,Cherangany  Ward,Marakwet West Sub County,0.625,MATCH,0.7,PROPOSED,Highest-scoring candidate; requires review
+029-151-0752,TINDIRET,752,Tinderet Ward,Tinderet Sub County,0.875,MATCH,0.9,PROPOSED,Highest-scoring candidate; requires review
+029-154-0765,CHEMUNDU/KAPNG'ETUNY,765,Chemundu/kapng'etunyi Ward,Chesumei Sub County,0.9756,MATCH,0.9805,PROPOSED,Highest-scoring candidate; requires review
+029-154-0767,LELMOKWO/NGECHEK,767,Lelmoko/ngechek Ward,Chesumei Sub County,0.9677,MATCH,0.9742,PROPOSED,Highest-scoring candidate; requires review
+029-154-0769,KIPTUYA,769,Kiptuiya Ward,Chesumei Sub County,0.9333,MATCH,0.9467,PROPOSED,Highest-scoring candidate; requires review
+030-157-0785,LOIYAMOROCK,785,Loiyamorok Ward,Tiaty Sub County,0.9524,MATCH,0.9619,PROPOSED,Highest-scoring candidate; requires review
+030-158-0790,SAIMO/KIPSARAMAN,790,Saimoi/kipsaraman Ward,Baringo North Sub County,0.9697,MATCH,0.9758,PROPOSED,Highest-scoring candidate; requires review
+030-160-0799,ILCHAMUS,799,Iichamus Ward,Marigat Sub County,0.875,MATCH,0.9,PROPOSED,Highest-scoring candidate; requires review
+032-168-0836,BIASHARA,1750,Biashara Ward,Naivasha  Sub County,1.0,MATCH,1.0,PROPOSED,Highest-scoring candidate; requires review
+032-168-0840,MAIELLA,1754,Maeilla Ward,Naivasha  Sub County,0.8571,MATCH,0.8857,PROPOSED,Highest-scoring candidate; requires review
+032-169-0848,MURINDATI,1762,Murindat Ward,Gilgil Sub County,0.9412,MATCH,0.9529,PROPOSED,Highest-scoring candidate; requires review
+032-176-0876,BIASHARA,1790,Biashara Ward,Nakuru East  Sub County,1.0,MATCH,1.0,PROPOSED,Highest-scoring candidate; requires review
+033-178-0887,ILKERIN,2164,Iikerin Ward,Transmara East Sub County,0.8571,MATCH,0.8857,PROPOSED,Highest-scoring candidate; requires review
+033-179-0891,OLPUSIMORU,2168,Olposimoru Ward,Narok North Sub County,0.9,MATCH,0.92,PROPOSED,Highest-scoring candidate; requires review
+033-182-0907,ILMOTIOK,2184,Ilmotiook Ward,Narok West Sub County,0.9412,MATCH,0.9529,PROPOSED,Highest-scoring candidate; requires review
+034-187-0931,ENTONET/LENKISIM,931,Entonet/lenkism Ward,Loitokitok Sub County,0.9677,MATCH,0.9742,PROPOSED,Highest-scoring candidate; requires review
+034-187-0932,MBIRIKANI/ESELENKEI,932,Imbrikani/eselelnkei Ward,Loitokitok Sub County,0.9231,MATCH,0.9385,PROPOSED,Highest-scoring candidate; requires review
+035-192-0961,KAPSUSER,,,,,,,UNRESOLVED,KAPSUSER: only candidate is BELGUT; poor name/context match
+037-201-1007,SHIRUGU-MUGAI,1661,Shirungu-mugai Ward,Malava Sub County,0.963,MATCH,0.9704,PROPOSED,Highest-scoring candidate; requires review
+037-203-1015,INGOSTSE-MATHIA,1669,Ingoste-matiha Ward,Navakholo Sub County,0.8966,MATCH,0.9172,PROPOSED,Highest-scoring candidate; requires review
+037-203-1016,SHINOYI-SHIKOMARI-ESUMEYIA,1670,Shinoyi-shikomari-esumeiya Ward,Navakholo Sub County,0.9615,MATCH,0.9692,PROPOSED,Highest-scoring candidate; requires review
+039-216-1079,KAPKATENY,1603,Kakateny Ward,Cheptais Sub County,0.9412,MATCH,0.9529,PROPOSED,Highest-scoring candidate; requires review
+040-227-1134,BUKHAYO NORTH/WALTSI,1718,Bukhayo North Walatsi Ward,Nambale Sub County,0.9756,MATCH,0.9805,PROPOSED,Highest-scoring candidate; requires review
+042-239-1193,KISUMU NORTH,1917,North Kisumu Ward,Kisumu West Sub County,0.5,MATCH,0.6,PROPOSED,Highest-scoring candidate; requires review
+043-250-1248,KABUOCH NORTH,1562,Kabouch North Ward,Ndhiwa Sub County,0.9231,MATCH,0.9385,PROPOSED,Highest-scoring candidate; requires review
+043-252-1259,KAKSINGRI WEST,1573,Kaksingiri West Ward,Suba Sub County,0.9655,MATCH,0.9724,PROPOSED,Highest-scoring candidate; requires review
+043-252-1260,RUMA-KAKSINGRI,1574,Ruma-kaksingiri East Ward,Suba Sub County,0.8235,MATCH,0.8588,PROPOSED,Highest-scoring candidate; requires review
+044-256-1274,WASWETA II,1467,Waseweta Ii Ward,Suna West Sub County,0.9524,MATCH,0.9619,PROPOSED,Highest-scoring candidate; requires review
+044-259-1290,BUKIRA CENTRL/IKEREGE,1483,Bukira Central/ikerege Ward,Kuria West Sub County,0.9767,MATCH,0.9814,PROPOSED,Highest-scoring candidate; requires review
+044-259-1292,MAKERERO,1485,Mokerero Ward,Kuria West Sub County,0.875,MATCH,0.9,PROPOSED,Highest-scoring candidate; requires review
+045-264-1319,BASI BOGETAORIO,1981,Bassi Bogetaorio Ward,Bobasi Sub County,0.9677,MATCH,0.9742,PROPOSED,Highest-scoring candidate; requires review
+045-267-1332,KISII CENTRAL,1994,Kisii Central Ward,Nyaribari Chache  Sub County,1.0,MATCH,1.0,PROPOSED,Highest-scoring candidate; requires review
+045-269-1344,KITUTU CENTRAL,2006,Kisii Central Ward,Kitutu Chache South Sub County,0.7407,MATCH,0.7926,PROPOSED,Highest-scoring candidate; requires review
+046-270-1348,KEMERA,1947,Kamera Ward,Manga Sub County,0.8333,MATCH,0.8667,PROPOSED,Highest-scoring candidate; requires review
+047-277-1383,MUGUMU-INI,2024,Mugumo-ini Ward,Langata  Sub County,0.9,MATCH,0.92,PROPOSED,Highest-scoring candidate; requires review
+047-281-1401,BABA DOGO,2042,Babandogo,Ruaraka  Sub County,0.8889,MATCH,0.9111,PROPOSED,Highest-scoring candidate; requires review
+047-285-1421,UPPER SAVANNAH,2062,Upper Savanna Ward,Embakasi East Sub County,0.963,MATCH,0.9704,PROPOSED,Highest-scoring candidate; requires review
+047-285-1422,LOWER SAVANNAH,2063,Lower Savanna Ward,Embakasi East Sub County,0.963,MATCH,0.9704,PROPOSED,Highest-scoring candidate; requires review

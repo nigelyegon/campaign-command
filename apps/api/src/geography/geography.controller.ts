@@ -126,10 +126,11 @@ export class GeographyController {
     ) {
         return this.geographyService.getPollingStreams(pollingCentreId);
     }
-    @Get('wards/:wardId')
-    getWard(
+    
+    @Get('wards/:wardId/boundary')
+    getWardBoundary(
         @Param('wardId', ParseUUIDPipe) wardId: string,
     ) {
-        return this.geographyService.getWard(wardId);
+        return this.geographyService.getWardBoundary(wardId);
     }
 }

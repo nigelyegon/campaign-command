@@ -1,7 +1,8 @@
+
 import 'dotenv/config';
 
 import { createHash, randomUUID } from 'node:crypto';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { Prisma, PrismaClient } from '@prisma/client';
 
@@ -22,10 +23,7 @@ const VERSION = '2012-reference-1';
 const SOURCE_URL =
   'https://github.com/mikelmaron/kenya-election-data';
 
-const REPORT_DIRECTORY = path.resolve(
-  __dirname,
-  '../reports',
-);
+const REPORT_DIRECTORY = path.resolve(__dirname, '../reports');
 
 const REPORT_PATH = path.join(
   REPORT_DIRECTORY,
@@ -53,6 +51,12 @@ type SourceFeature = {
   } | null;
 };
 
+type NamedConstituencyFeature = SourceFeature & {
+  properties: SourceProperties & {
+    CONSTITUEN: string;
+  };
+};
+
 type SourceCollection = {
   type: string;
   features: SourceFeature[];
@@ -78,6 +82,16 @@ type GeometryRepair = {
   areaDifferencePercent: number;
 };
 
+type GeometryRepairReport = {
+  officialCode: string;
+  sourceFeatureId: string;
+  method: string;
+  originalValidityReason: string;
+  originalPointCount: number;
+  repairedPointCount: number;
+  areaDifferencePercent: number;
+};
+
 type ValidatedFeature = {
   officialCode: string;
   constituencyId: string;
@@ -95,6 +109,20 @@ type ValidatedFeature = {
   geometryRepair: GeometryRepair | null;
 };
 
+type PostGisGeometryCheck = {
+  sourceType: string;
+  srid: number;
+  valid: boolean;
+  validReason: string;
+  empty: boolean;
+  sourcePointCount: number;
+  storedType: string;
+  storedValid: boolean;
+  storedEmpty: boolean;
+  storedPointCount: number;
+  areaDifferencePercent: number | null;
+};
+
 function assert(
   condition: unknown,
   message: string,
@@ -102,6 +130,19 @@ function assert(
   if (!condition) {
     throw new Error(message);
   }
+}
+
+function isNamedConstituencyFeature(
+  feature: SourceFeature,
+): feature is NamedConstituencyFeature {
+  const properties = feature.properties;
+
+  return (
+    typeof properties?.CONSTITUEN === 'string' &&
+    properties.CONSTITUEN.trim().length > 0 &&
+    Number(properties.CONST_CODE) > 0 &&
+    Number(properties.COUNTY_COD) > 0
+  );
 }
 
 function normalizeCode(value: unknown): string {
@@ -190,13 +231,35 @@ function sourceFeatureId(feature: SourceFeature): string {
   return String(value);
 }
 
-async function main(): Promise<void> {
-  const apply = process.argv.includes('--apply');
+function getExcludedFeatureReason(
+  feature: SourceFeature,
+): string {
+  const properties = feature.properties;
 
-  console.log('\nCAMPAIGN COMMAND');
-  console.log('2012 CONSTITUENCY BOUNDARY IMPORT');
-  console.log(`Mode: ${apply ? 'APPLY' : 'DRY RUN'}\n`);
+  if (
+    typeof properties?.CONSTITUEN !== 'string' ||
+    properties.CONSTITUEN.trim().length === 0
+  ) {
+    return 'Missing or empty constituency name.';
+  }
 
+  if (!(Number(properties.CONST_CODE) > 0)) {
+    return 'Missing or invalid constituency code.';
+  }
+
+  if (!(Number(properties.COUNTY_COD) > 0)) {
+    return 'Missing or invalid county code.';
+  }
+
+  return 'Feature did not satisfy constituency validation.';
+}
+
+async function loadAndValidateSource(): Promise<{
+  source: SourceCollection;
+  checksum: string;
+  namedFeatures: NamedConstituencyFeature[];
+  excludedFeatures: SourceFeature[];
+}> {
   const sourceBuffer = await readFile(SOURCE_PATH);
 
   const checksum = createHash('sha256')
@@ -222,52 +285,61 @@ async function main(): Promise<void> {
     'Source has no features array.',
   );
 
-  const namedFeatures = source.features.filter(feature => {
-    const properties = feature.properties;
+  const namedFeatures =
+    source.features.filter(isNamedConstituencyFeature);
 
-    return (
-      typeof properties?.CONSTITUEN === 'string' &&
-      properties.CONSTITUEN.trim().length > 0 &&
-      Number(properties.CONST_CODE) > 0 &&
-      Number(properties.COUNTY_COD) > 0
+  const excludedFeatures =
+    source.features.filter(
+      feature => !isNamedConstituencyFeature(feature),
     );
-  });
-
-  const excludedFeatures = source.features.filter(
-    feature => !namedFeatures.includes(feature),
-  );
 
   assert(
     namedFeatures.length === 290,
     `Expected 290 named constituency features, found ${namedFeatures.length}.`,
   );
 
-  const databaseRecords =
-    await prisma.constituency.findMany({
-      select: {
-        id: true,
-        code: true,
-        officialCode: true,
-        name: true,
-        county: {
-          select: {
-            id: true,
-            code: true,
-            name: true,
-          },
+  return {
+    source,
+    checksum,
+    namedFeatures,
+    excludedFeatures,
+  };
+}
+
+async function loadDatabaseConstituencies(): Promise<
+  DatabaseConstituency[]
+> {
+  const records = await prisma.constituency.findMany({
+    select: {
+      id: true,
+      code: true,
+      officialCode: true,
+      name: true,
+      county: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
         },
       },
-    });
+    },
+  });
 
   assert(
-    databaseRecords.length === 290,
-    `Expected 290 database constituencies, found ${databaseRecords.length}.`,
+    records.length === 290,
+    `Expected 290 database constituencies, found ${records.length}.`,
   );
 
+  return records;
+}
+
+function buildDatabaseCodeMap(
+  records: DatabaseConstituency[],
+): Map<string, DatabaseConstituency> {
   const databaseByOfficialCode =
     new Map<string, DatabaseConstituency>();
 
-  for (const record of databaseRecords) {
+  for (const record of records) {
     assert(
       record.officialCode,
       `Missing official code for ${record.name}.`,
@@ -283,13 +355,128 @@ async function main(): Promise<void> {
     databaseByOfficialCode.set(code, record);
   }
 
+  return databaseByOfficialCode;
+}
+
+async function validateGeometry(
+  geometry: NonNullable<SourceFeature['geometry']>,
+  geometryJson: string,
+  coordinateCount: number,
+  label: string,
+): Promise<GeometryRepair | null> {
+  const checks = await prisma.$queryRaw<
+    PostGisGeometryCheck[]
+  >`
+    WITH source AS (
+      SELECT ST_SetSRID(
+        ST_GeomFromGeoJSON(${geometryJson}),
+        4326
+      ) AS geom
+    ),
+    normalized AS (
+      SELECT
+        geom,
+        CASE
+          WHEN ST_IsValid(geom) THEN ST_Multi(geom)
+          ELSE ST_Multi(
+            ST_CollectionExtract(ST_MakeValid(geom), 3)
+          )
+        END AS stored_geom
+      FROM source
+    )
+    SELECT
+      ST_GeometryType(geom) AS "sourceType",
+      ST_SRID(geom)::int AS srid,
+      ST_IsValid(geom) AS valid,
+      ST_IsValidReason(geom) AS "validReason",
+      ST_IsEmpty(geom) AS empty,
+      ST_NPoints(geom)::int AS "sourcePointCount",
+      ST_GeometryType(stored_geom) AS "storedType",
+      ST_IsValid(stored_geom) AS "storedValid",
+      ST_IsEmpty(stored_geom) AS "storedEmpty",
+      ST_NPoints(stored_geom)::int AS "storedPointCount",
+      CASE
+        WHEN ST_Area(geom) = 0 THEN NULL
+        ELSE
+          100 * ABS(
+            ST_Area(stored_geom) - ST_Area(geom)
+          ) / ABS(ST_Area(geom))
+      END AS "areaDifferencePercent"
+    FROM normalized
+  `;
+
+  const check = checks[0];
+
+  assert(
+    check,
+    `${label}: PostGIS returned no validation result.`,
+  );
+
+  assert(
+    check.srid === 4326,
+    `${label}: unexpected SRID ${check.srid}.`,
+  );
+
+  assert(
+    check.sourcePointCount === coordinateCount,
+    `${label}: GeoJSON/PostGIS coordinate count mismatch.`,
+  );
+
+  assert(
+    !check.empty,
+    `${label}: source geometry is empty.`,
+  );
+
+  assert(
+    check.storedType === 'ST_MultiPolygon',
+    `${label}: normalized geometry type is ${check.storedType}.`,
+  );
+
+  assert(
+    check.storedValid,
+    `${label}: normalized geometry remains invalid.`,
+  );
+
+  assert(
+    !check.storedEmpty,
+    `${label}: normalized geometry is empty.`,
+  );
+
+  if (check.valid) {
+    return null;
+  }
+
+  assert(
+    check.areaDifferencePercent !== null &&
+    Number.isFinite(check.areaDifferencePercent) &&
+    check.areaDifferencePercent <= AREA_DIFFERENCE_THRESHOLD,
+    `${label}: geometry repair exceeds the approved area-difference threshold.`,
+  );
+
+  return {
+    method:
+      'ST_MakeValid + ST_CollectionExtract(3) + ST_Multi',
+    originalValidityReason: check.validReason,
+    originalPointCount: check.sourcePointCount,
+    repairedPointCount: check.storedPointCount,
+    areaDifferencePercent: check.areaDifferencePercent,
+  };
+}
+
+async function validateSourceFeatures(
+  namedFeatures: NamedConstituencyFeature[],
+  databaseByOfficialCode: Map<
+    string,
+    DatabaseConstituency
+  >,
+): Promise<ValidatedFeature[]> {
   const seenCodes = new Set<string>();
   const seenFeatureIds = new Set<string>();
 
   const validated: ValidatedFeature[] = [];
 
   for (const feature of namedFeatures) {
-    const properties = feature.properties!;
+    const properties = feature.properties;
     const featureId = sourceFeatureId(feature);
     const label = `Feature ${featureId}`;
 
@@ -300,8 +487,13 @@ async function main(): Promise<void> {
 
     seenFeatureIds.add(featureId);
 
-    const officialCode = normalizeCode(properties.CONST_CODE);
-    const sourceCountyCode = normalizeCode(properties.COUNTY_COD);
+    const officialCode = normalizeCode(
+      properties.CONST_CODE,
+    );
+
+    const sourceCountyCode = normalizeCode(
+      properties.COUNTY_COD,
+    );
 
     assert(
       !seenCodes.has(officialCode),
@@ -310,7 +502,8 @@ async function main(): Promise<void> {
 
     seenCodes.add(officialCode);
 
-    const current = databaseByOfficialCode.get(officialCode);
+    const current =
+      databaseByOfficialCode.get(officialCode);
 
     assert(
       current,
@@ -324,7 +517,9 @@ async function main(): Promise<void> {
     );
 
     assert(
-      ['Polygon', 'MultiPolygon'].includes(feature.geometry.type),
+      ['Polygon', 'MultiPolygon'].includes(
+        feature.geometry.type,
+      ),
       `${label}: unsupported geometry type ${feature.geometry.type}.`,
     );
 
@@ -335,115 +530,12 @@ async function main(): Promise<void> {
 
     const geometryJson = JSON.stringify(feature.geometry);
 
-    const checks = await prisma.$queryRaw<
-      Array<{
-        sourceType: string;
-        srid: number;
-        valid: boolean;
-        validReason: string;
-        empty: boolean;
-        sourcePointCount: number;
-        storedType: string;
-        storedValid: boolean;
-        storedEmpty: boolean;
-        storedPointCount: number;
-        areaDifferencePercent: number | null;
-      }>
-    >`
-      WITH source AS (
-        SELECT ST_SetSRID(
-          ST_GeomFromGeoJSON(${geometryJson}),
-          4326
-        ) AS geom
-      ),
-      normalized AS (
-        SELECT
-          geom,
-          CASE
-            WHEN ST_IsValid(geom) THEN ST_Multi(geom)
-            ELSE ST_Multi(
-              ST_CollectionExtract(ST_MakeValid(geom), 3)
-            )
-          END AS stored_geom
-        FROM source
-      )
-      SELECT
-        ST_GeometryType(geom) AS "sourceType",
-        ST_SRID(geom)::int AS srid,
-        ST_IsValid(geom) AS valid,
-        ST_IsValidReason(geom) AS "validReason",
-        ST_IsEmpty(geom) AS empty,
-        ST_NPoints(geom)::int AS "sourcePointCount",
-        ST_GeometryType(stored_geom) AS "storedType",
-        ST_IsValid(stored_geom) AS "storedValid",
-        ST_IsEmpty(stored_geom) AS "storedEmpty",
-        ST_NPoints(stored_geom)::int AS "storedPointCount",
-        CASE
-          WHEN ST_Area(geom) = 0 THEN NULL
-          ELSE
-            100 * ABS(
-              ST_Area(stored_geom) - ST_Area(geom)
-            ) / ABS(ST_Area(geom))
-        END AS "areaDifferencePercent"
-      FROM normalized
-    `;
-
-    const check = checks[0];
-
-    assert(
-      check,
-      `${label}: PostGIS returned no validation result.`,
+    const geometryRepair = await validateGeometry(
+      feature.geometry,
+      geometryJson,
+      coordinateCount,
+      label,
     );
-
-    assert(
-      check.srid === 4326,
-      `${label}: unexpected SRID ${check.srid}.`,
-    );
-
-    assert(
-      check.sourcePointCount === coordinateCount,
-      `${label}: GeoJSON/PostGIS coordinate count mismatch.`,
-    );
-
-    assert(
-      !check.empty,
-      `${label}: source geometry is empty.`,
-    );
-
-    assert(
-      check.storedType === 'ST_MultiPolygon',
-      `${label}: normalized geometry type is ${check.storedType}.`,
-    );
-
-    assert(
-      check.storedValid,
-      `${label}: normalized geometry remains invalid.`,
-    );
-
-    assert(
-      !check.storedEmpty,
-      `${label}: normalized geometry is empty.`,
-    );
-
-    let geometryRepair: GeometryRepair | null = null;
-
-    if (!check.valid) {
-      assert(
-        check.areaDifferencePercent !== null &&
-        Number.isFinite(check.areaDifferencePercent) &&
-        check.areaDifferencePercent <= AREA_DIFFERENCE_THRESHOLD,
-        `${label}: geometry repair exceeds the approved area-difference threshold.`,
-      );
-
-      geometryRepair = {
-        method:
-          'ST_MakeValid + ST_CollectionExtract(3) + ST_Multi',
-        originalValidityReason: check.validReason,
-        originalPointCount: check.sourcePointCount,
-        repairedPointCount: check.storedPointCount,
-        areaDifferencePercent: check.areaDifferencePercent,
-      };
-    }
 
     validated.push({
       officialCode,
@@ -454,7 +546,7 @@ async function main(): Promise<void> {
       countyCode: current.county.code,
       countyName: current.county.name,
       sourceFeatureId: featureId,
-      sourceName: properties.CONSTITUEN,
+      sourceName: properties.CONSTITUEN.trim(),
       sourceCountyCode,
       sourceCountyName: properties.COUNTY_NAM ?? null,
       sourceProperties: properties,
@@ -466,6 +558,17 @@ async function main(): Promise<void> {
   assert(
     seenCodes.size === 290,
     `Expected 290 unique source codes, found ${seenCodes.size}.`,
+  );
+
+  return validated;
+}
+
+function validateSourceDatabaseCoverage(
+  databaseRecords: DatabaseConstituency[],
+  validated: ValidatedFeature[],
+): void {
+  const seenCodes = new Set(
+    validated.map(feature => feature.officialCode),
   );
 
   const missingSourceCodes = databaseRecords
@@ -489,9 +592,17 @@ async function main(): Promise<void> {
     validated.length === 290,
     `Expected 290 validated features, found ${validated.length}.`,
   );
+}
 
+function validateAdministrativeMismatches(
+  validated: ValidatedFeature[],
+): {
+  countyMismatches: ValidatedFeature[];
+  nameMismatches: ValidatedFeature[];
+} {
   const countyMismatches = validated.filter(
-    feature => feature.countyCode !== feature.sourceCountyCode,
+    feature =>
+      feature.countyCode !== feature.sourceCountyCode,
   );
 
   const nameMismatches = validated.filter(
@@ -528,6 +639,13 @@ async function main(): Promise<void> {
     );
   }
 
+  return {
+    countyMismatches,
+    nameMismatches,
+  };
+}
+
+async function findExistingDataset(checksum: string) {
   const existingDataset =
     await prisma.geographicDataset.findUnique({
       where: {
@@ -555,141 +673,91 @@ async function main(): Promise<void> {
       },
     });
 
-  if (existingDataset) {
-    assert(
-      existingDataset.checksum === checksum,
-      'Existing dataset checksum differs. Manual reconciliation required.',
-    );
+  if (!existingDataset) {
+    return null;
+  }
 
-    if (existingDataset.boundaries.length > 0) {
-      const expectedByFeatureId = new Map(
-        validated.map(feature => [
-          feature.sourceFeatureId,
-          feature,
-        ]),
-      );
+  assert(
+    existingDataset.checksum === checksum,
+    'Existing dataset checksum differs. Manual reconciliation required.',
+  );
 
-      const existingIsComplete =
-        existingDataset.importedAt !== null &&
-        existingDataset.boundaries.length === 290 &&
-        existingDataset.boundaries.every(boundary => {
-          const expected = boundary.sourceFeatureId
-            ? expectedByFeatureId.get(boundary.sourceFeatureId)
-            : undefined;
+  return existingDataset;
+}
 
-          return (
-            boundary.level === 'CONSTITUENCY' &&
-            expected !== undefined &&
-            boundary.constituencyId === expected.constituencyId &&
-            boundary.countyId === null &&
-            boundary.constituency?.countyId === expected.countyId
-          );
-        });
-
-      assert(
-        existingIsComplete,
-        'Existing dataset is partial or conflicting. Manual reconciliation required.',
-      );
-
-      console.log('Dataset has already been completely imported.');
-      console.log('All 290 constituency relationships verified.');
-      console.log('No changes are necessary.');
-      return;
-    }
-
+function verifyExistingDataset(
+  existingDataset: NonNullable<
+    Awaited<ReturnType<typeof findExistingDataset>>
+  >,
+  validated: ValidatedFeature[],
+): boolean {
+  if (existingDataset.boundaries.length === 0) {
     assert(
       existingDataset.importedAt === null,
       'Dataset is marked imported but has no boundary records.',
     );
+
+    return false;
   }
 
-  const validCount = validated.filter(
-    feature => feature.geometryRepair === null,
-  ).length;
+  const expectedByFeatureId = new Map(
+    validated.map(feature => [
+      feature.sourceFeatureId,
+      feature,
+    ]),
+  );
 
-  const repairedCount = validated.length - validCount;
+  const existingIsComplete =
+    existingDataset.importedAt !== null &&
+    existingDataset.boundaries.length === 290 &&
+    existingDataset.boundaries.every(boundary => {
+      const expected = boundary.sourceFeatureId
+        ? expectedByFeatureId.get(boundary.sourceFeatureId)
+        : undefined;
 
-  const report = {
-    generatedAt: new Date().toISOString(),
-    mode: apply ? 'APPLY' : 'DRY_RUN',
-    source: {
-      path: SOURCE_PATH,
-      url: SOURCE_URL,
-      publisher: PUBLISHER,
-      sourceName: SOURCE_NAME,
-      version: VERSION,
-      checksum,
-      featureCount: source.features.length,
-      namedConstituencyFeatures: namedFeatures.length,
-      excludedUnnamedFeatures: excludedFeatures.length,
-    },
-    database: {
-      constituencyCount: databaseRecords.length,
-      existingDataset: existingDataset
-        ? 'Present, empty and eligible for import'
-        : 'Not registered',
-    },
-    matching: {
-      matchedByOfficialCode: validated.length,
-      unmatchedSourceFeatures: 0,
-      databaseConstituenciesWithoutSource: 0,
-      duplicateSourceCodes: 0,
-      countyMismatches: countyMismatches.length,
-      nameMismatches: nameMismatches.length,
-    },
-    geometry: {
-      validSourceGeometries: validCount,
-      repairedGeometries: repairedCount,
-      targetGeometryType: 'MultiPolygon',
-      targetSrid: 4326,
-    },
-    countyMismatchDetails: countyMismatches.map(feature => ({
-      officialCode: feature.officialCode,
-      currentCountyCode: feature.countyCode,
-      currentCountyName: feature.countyName,
-      sourceCountyCode: feature.sourceCountyCode,
-      sourceCountyName: feature.sourceCountyName,
-    })),
-    nameMismatchDetails: nameMismatches.map(feature => ({
-      officialCode: feature.officialCode,
-      currentName: feature.constituencyName,
-      sourceName: feature.sourceName,
-    })),
-    excludedFeatures: excludedFeatures.map(feature => ({
-      sourceFeatureId: String(
-        feature.id ?? feature.properties?.OBJECTID ?? 'unknown',
-      ),
-      properties: feature.properties ?? null,
-      reason: 'Unnamed or missing constituency/county code.',
-    })),
-    geometryRepairs: validated
-      .filter(feature => feature.geometryRepair !== null)
-      .map(feature => ({
-        officialCode: feature.officialCode,
-        sourceFeatureId: feature.sourceFeatureId,
-        ...feature.geometryRepair,
-      })),
-    databaseWritesPerformed: false,
-  };
+      return (
+        boundary.level === 'CONSTITUENCY' &&
+        expected !== undefined &&
+        boundary.constituencyId === expected.constituencyId &&
+        boundary.countyId === null &&
+        boundary.constituency?.countyId === expected.countyId
+      );
+    });
 
-  await mkdir(REPORT_DIRECTORY, { recursive: true });
+  assert(
+    existingIsComplete,
+    'Existing dataset is partial or conflicting. Manual reconciliation required.',
+  );
 
-  if (!apply) {
-    await writeFile(
-      REPORT_PATH,
-      JSON.stringify(report, null, 2) + '\n',
-      'utf8',
-    );
+  console.log('Dataset has already been completely imported.');
+  console.log('All 290 constituency relationships verified.');
+  console.log('No changes are necessary.');
 
-    console.log('\n===== CONSTITUENCY IMPORT DRY-RUN REPORT =====');
-    console.log(JSON.stringify(report, null, 2));
-    console.log(`\nReport saved to: ${REPORT_PATH}`);
-    console.log('\nDRY RUN PASSED. No database records were written.');
-    console.log('Review the report before running with --apply.');
-    return;
-  }
+  return true;
+}
 
-  const metadata = {
+function buildExcludedFeatureReport(
+  excludedFeatures: SourceFeature[],
+) {
+  return excludedFeatures.map(feature => ({
+    sourceFeatureId: String(
+      feature.id ?? feature.properties?.OBJECTID ?? 'unknown',
+    ),
+    properties: feature.properties ?? null,
+    reason: getExcludedFeatureReason(feature),
+  }));
+}
+
+function buildImportMetadata(
+  checksum: string,
+  source: SourceCollection,
+  validated: ValidatedFeature[],
+  excludedFeatures: SourceFeature[],
+  countyMismatches: ValidatedFeature[],
+  nameMismatches: ValidatedFeature[],
+  geometryRepairs: GeometryRepairReport[],
+): Prisma.InputJsonValue {
+  return {
     sourceRepository: SOURCE_URL,
     sourceFile: 'data/constituencies.geojson',
     sourceChecksum: checksum,
@@ -703,7 +771,7 @@ async function main(): Promise<void> {
       sourceFeatureId: String(
         feature.id ?? feature.properties?.OBJECTID ?? 'unknown',
       ),
-      reason: 'Unnamed or missing constituency/county code.',
+      reason: getExcludedFeatureReason(feature),
     })),
     matchingMethod: 'Official constituency code (CONST_CODE)',
     countyRelationship:
@@ -727,9 +795,15 @@ async function main(): Promise<void> {
     disclaimer:
       'Historical 2012 reference geometry. This dataset is not represented ' +
       'as a current authoritative IEBC boundary determination.',
-    geometryRepairs: report.geometryRepairs,
+    geometryRepairs,
   };
+}
 
+async function importBoundaries(
+  validated: ValidatedFeature[],
+  checksum: string,
+  metadata: Prisma.InputJsonValue,
+): Promise<void> {
   await prisma.$transaction(
     async tx => {
       const concurrentDataset =
@@ -743,7 +817,9 @@ async function main(): Promise<void> {
           },
           include: {
             boundaries: {
-              select: { id: true },
+              select: {
+                id: true,
+              },
             },
           },
         });
@@ -780,7 +856,9 @@ async function main(): Promise<void> {
       );
 
       for (const feature of validated) {
-        const current = currentByCode.get(feature.officialCode);
+        const current = currentByCode.get(
+          feature.officialCode,
+        );
 
         assert(
           current &&
@@ -801,7 +879,7 @@ async function main(): Promise<void> {
             licence: null,
             version: VERSION,
             checksum,
-            metadata: metadata as Prisma.InputJsonValue,
+            metadata,
             importedAt: null,
           },
         });
@@ -817,9 +895,12 @@ async function main(): Promise<void> {
             sourceName: feature.sourceName,
             sourceCountyCode: feature.sourceCountyCode,
             sourceCountyName: feature.sourceCountyName,
-            matchedDatabaseConstituencyId: feature.constituencyId,
-            matchedDatabaseConstituencyCode: feature.constituencyCode,
-            matchedDatabaseConstituencyName: feature.constituencyName,
+            matchedDatabaseConstituencyId:
+              feature.constituencyId,
+            matchedDatabaseConstituencyCode:
+              feature.constituencyCode,
+            matchedDatabaseConstituencyName:
+              feature.constituencyName,
             matchedDatabaseCountyCode: feature.countyCode,
             matchedDatabaseCountyName: feature.countyName,
             matchingMethod: 'officialCode',
@@ -856,13 +937,13 @@ async function main(): Promise<void> {
             "properties",
             "geometry"
           )
-     SELECT
-      ${randomUUID()}::uuid,
-        ${dataset.id}::uuid,
-       'CONSTITUENCY'::"GeographicBoundaryLevel",
-       NULL::uuid,
-       ${feature.constituencyId}::uuid,
-       ${feature.sourceFeatureId},
+          SELECT
+            ${randomUUID()}::uuid,
+            ${dataset.id}::uuid,
+            'CONSTITUENCY'::"GeographicBoundaryLevel",
+            NULL::uuid,
+            ${feature.constituencyId}::uuid,
+            ${feature.sourceFeatureId},
             ${JSON.stringify(boundaryProperties)}::jsonb,
             normalized.geom
           FROM normalized
@@ -886,6 +967,7 @@ async function main(): Promise<void> {
             },
           },
         });
+
       assert(
         importedBoundaries.length === 290,
         `Expected 290 imported boundaries, found ${importedBoundaries.length}.`,
@@ -904,7 +986,16 @@ async function main(): Promise<void> {
         );
 
         assert(
-          imported &&
+          imported,
+          `Post-insert verification failed: boundary missing for source feature ${feature.sourceFeatureId}.`,
+        );
+
+        assert(
+          imported.constituency,
+          `Post-insert verification failed: constituency relation missing for source feature ${feature.sourceFeatureId}.`,
+        );
+
+        assert(
           imported.constituencyId === feature.constituencyId &&
           imported.countyId === null &&
           imported.constituency.countyId === feature.countyId,
@@ -913,14 +1004,183 @@ async function main(): Promise<void> {
       }
 
       await tx.geographicDataset.update({
-        where: { id: dataset.id },
-        data: { importedAt: new Date() },
+        where: {
+          id: dataset.id,
+        },
+        data: {
+          importedAt: new Date(),
+        },
       });
     },
     {
       maxWait: 10000,
       timeout: 120000,
     },
+  );
+}
+
+async function main(): Promise<void> {
+  const apply = process.argv.includes('--apply');
+
+  console.log('\nCAMPAIGN COMMAND');
+  console.log('2012 CONSTITUENCY BOUNDARY IMPORT');
+  console.log(`Mode: ${apply ? 'APPLY' : 'DRY RUN'}\n`);
+
+  const {
+    source,
+    checksum,
+    namedFeatures,
+    excludedFeatures,
+  } = await loadAndValidateSource();
+
+  const databaseRecords =
+    await loadDatabaseConstituencies();
+
+  const databaseByOfficialCode =
+    buildDatabaseCodeMap(databaseRecords);
+
+  const validated = await validateSourceFeatures(
+    namedFeatures,
+    databaseByOfficialCode,
+  );
+
+  validateSourceDatabaseCoverage(
+    databaseRecords,
+    validated,
+  );
+
+  const {
+    countyMismatches,
+    nameMismatches,
+  } = validateAdministrativeMismatches(validated);
+
+  const existingDataset =
+    await findExistingDataset(checksum);
+
+  if (existingDataset) {
+    const alreadyImported = verifyExistingDataset(
+      existingDataset,
+      validated,
+    );
+
+    if (alreadyImported) {
+      return;
+    }
+  }
+
+  const validCount = validated.filter(
+    feature => feature.geometryRepair === null,
+  ).length;
+
+  const repairedCount = validated.length - validCount;
+
+  const excludedFeatureReport =
+    buildExcludedFeatureReport(excludedFeatures);
+
+  const geometryRepairs: GeometryRepairReport[] =
+    validated.flatMap(feature => {
+      if (!feature.geometryRepair) {
+        return [];
+      }
+
+      return [{
+        officialCode: feature.officialCode,
+        sourceFeatureId: feature.sourceFeatureId,
+        ...feature.geometryRepair,
+      }];
+    });
+
+  const report = {
+    generatedAt: new Date().toISOString(),
+    mode: apply ? 'APPLY' : 'DRY_RUN',
+    source: {
+      path: SOURCE_PATH,
+      url: SOURCE_URL,
+      publisher: PUBLISHER,
+      sourceName: SOURCE_NAME,
+      version: VERSION,
+      checksum,
+      featureCount: source.features.length,
+      namedConstituencyFeatures: namedFeatures.length,
+      excludedUnnamedFeatures: excludedFeatures.length,
+    },
+    database: {
+      constituencyCount: databaseRecords.length,
+      existingDataset: existingDataset
+        ? 'Present, empty and eligible for import'
+        : 'Not registered',
+    },
+    matching: {
+      matchedByOfficialCode: validated.length,
+      unmatchedSourceFeatures: 0,
+      databaseConstituenciesWithoutSource: 0,
+      duplicateSourceCodes: 0,
+      countyMismatches: countyMismatches.length,
+      nameMismatches: nameMismatches.length,
+    },
+    geometry: {
+      validSourceGeometries: validCount,
+      repairedGeometries: repairedCount,
+      targetGeometryType: 'MultiPolygon',
+      targetSrid: 4326,
+    },
+    countyMismatchDetails: countyMismatches.map(
+      feature => ({
+        officialCode: feature.officialCode,
+        currentCountyCode: feature.countyCode,
+        currentCountyName: feature.countyName,
+        sourceCountyCode: feature.sourceCountyCode,
+        sourceCountyName: feature.sourceCountyName,
+      }),
+    ),
+    nameMismatchDetails: nameMismatches.map(
+      feature => ({
+        officialCode: feature.officialCode,
+        currentName: feature.constituencyName,
+        sourceName: feature.sourceName,
+      }),
+    ),
+    excludedFeatures: excludedFeatureReport,
+    geometryRepairs,
+    databaseWritesPerformed: false,
+  };
+
+  await mkdir(REPORT_DIRECTORY, {
+    recursive: true,
+  });
+
+  if (!apply) {
+    await writeFile(
+      REPORT_PATH,
+      JSON.stringify(report, null, 2) + '\n',
+      'utf8',
+    );
+
+    console.log(
+      '\n===== CONSTITUENCY IMPORT DRY-RUN REPORT =====',
+    );
+    console.log(JSON.stringify(report, null, 2));
+    console.log(`\nReport saved to: ${REPORT_PATH}`);
+    console.log('\nDRY RUN PASSED. No database records were written.');
+    console.log('Review the report before running with --apply.');
+
+    return;
+  }
+
+  const metadata = buildImportMetadata(
+    checksum,
+    source,
+    validated,
+    excludedFeatures,
+    countyMismatches,
+    nameMismatches,
+    geometryRepairs,
+  );
+
+  await importBoundaries(
+    validated,
+    checksum,
+    metadata,
   );
 
   report.databaseWritesPerformed = true;

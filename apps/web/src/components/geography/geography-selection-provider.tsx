@@ -34,7 +34,11 @@ type GeographySelectionContextValue = {
     source?: GeographySelectionSource,
     boundaryId?: string | null,
   ) => void;
-  selectWard: (id: string) => void;
+  selectWard: (
+    id: string,
+    source?: GeographySelectionSource,
+    boundaryId?: string | null,
+  ) => void;
   selectPollingCentre: (id: string) => void;
   selectPollingStream: (id: string) => void;
   selectBoundary: (
@@ -111,14 +115,27 @@ export function GeographySelectionProvider({
     [clearBoundary],
   );
 
-  // Keep the selected constituency boundary highlighted while drilling
-  // down into wards, polling centres, and streams.
-  const selectWard = useCallback((id: string) => {
-    setSelectedWardId(id);
-    setSelectedPollingCentreId("");
-    setSelectedPollingStreamId("");
-    setSelectionSource("explorer");
-  }, []);
+  const selectWard = useCallback(
+    (
+      id: string,
+      source: GeographySelectionSource = "explorer",
+      boundaryId: string | null = null,
+    ) => {
+      setSelectedWardId(id);
+      setSelectedPollingCentreId("");
+      setSelectedPollingStreamId("");
+
+      if (source === "map" && boundaryId) {
+        setSelectedBoundaryId(boundaryId);
+        setSelectedBoundaryLevel("WARD");
+      } else {
+        clearBoundary();
+      }
+
+      setSelectionSource(source);
+    },
+    [clearBoundary],
+  );
 
   const selectPollingCentre = useCallback((id: string) => {
     setSelectedPollingCentreId(id);

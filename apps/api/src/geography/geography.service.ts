@@ -583,33 +583,86 @@ export class GeographyService {
     };
   }
 
+ 
   // -------------------------------------------------------------------------
   // Constituency boundary lookup
   // -------------------------------------------------------------------------
 
   async getConstituencyBoundary(constituencyId: string) {
     const rows = await this.prisma.$queryRaw<Array<{ id: string }>>`
-            SELECT b."id"
-            FROM "GeographicBoundary" b
-            INNER JOIN "GeographicDataset" d
-                ON d."id" = b."datasetId"
-            WHERE b."constituencyId" = ${constituencyId}::uuid
-              AND b."level" = 'CONSTITUENCY'
-              AND d."publisher" = ${this.historicalConstituencyDataset.publisher}
-              AND d."sourceName" = ${this.historicalConstituencyDataset.sourceName}
-              AND d."version" = ${this.historicalConstituencyDataset.version}
-              AND d."importedAt" IS NOT NULL
-            LIMIT 1
-        `;
+      SELECT b."id"
+      FROM "GeographicBoundary" b
+      INNER JOIN "GeographicDataset" d
+        ON d."id" = b."datasetId"
+      WHERE b."constituencyId" = ${constituencyId}::uuid
+        AND b."level" = 'CONSTITUENCY'
+        AND d."publisher" = ${this.historicalConstituencyDataset.publisher}
+        AND d."sourceName" = ${this.historicalConstituencyDataset.sourceName}
+        AND d."version" = ${this.historicalConstituencyDataset.version}
+        AND d."importedAt" IS NOT NULL
+      LIMIT 1
+    `;
 
     const boundary = rows[0];
 
     if (!boundary) {
-      throw new NotFoundException("Historical constituency boundary not found");
+      throw new NotFoundException(
+        "Historical constituency boundary not found",
+      );
     }
 
     return this.getBoundary(boundary.id);
   }
+
+  // -------------------------------------------------------------------------
+  // Ward boundary lookup
+  // -------------------------------------------------------------------------
+
+  async getWardBoundary(wardId: string) {
+    // Confirm that the requested ward exists.
+    const ward = await this.prisma.ward.findUnique({
+      where: { id: wardId },
+      select: {
+        id: true,
+        name: true,
+      },
+    });
+
+    if (!ward) {
+      throw new NotFoundException("Ward not found");
+    }
+
+    // Ward polygons are stored in GeographicBoundary.geometry,
+    // not in Ward.boundary.
+    //
+    // Restrict the lookup to the known provisional ward dataset
+    // to remain consistent with the viewport boundary query.
+    const rows = await this.prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT b."id"
+      FROM "GeographicBoundary" b
+      INNER JOIN "GeographicDataset" d
+        ON d."id" = b."datasetId"
+      WHERE b."wardId" = ${wardId}::uuid
+        AND b."level" = 'WARD'
+        AND d."publisher" = ${this.provisionalWardDataset.publisher}
+        AND d."sourceName" = ${this.provisionalWardDataset.sourceName}
+        AND d."version" = ${this.provisionalWardDataset.version}
+        AND d."importedAt" IS NOT NULL
+      LIMIT 1
+    `;
+
+    const boundary = rows[0];
+
+    if (!boundary) {
+      throw new NotFoundException(
+        `Ward boundary not found for ${ward.name}`,
+      );
+    }
+
+    // Reuse the existing GeoJSON Feature builder.
+    return this.getBoundary(boundary.id);
+  }
+
 
   // -------------------------------------------------------------------------
   // Single boundary lookup
