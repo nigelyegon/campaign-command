@@ -1125,7 +1125,7 @@ export default function HomePage() {
 
         <nav className="header-actions" aria-label="Main navigation">
           <a className="nav-link" href="#platform">Platform</a>
-          <a className="nav-link" href="#capabilities">Capabilities</a>
+          <a className="nav-link" href="#capabilities">What it Does</a>
 
           {user ? (
             <Link href="/dashboard" className="button button-primary">
@@ -1442,7 +1442,7 @@ export default function HomePage() {
 
           <div className="footer-links">
             <a href="#platform">Platform</a>
-            <a href="#capabilities">Capabilities</a>
+            <a href="#capabilities">What it Does</a>
             <Link href="/login">Sign In</Link>
           </div>
 

@@ -1,0 +1,212 @@
+
+cd ~/Documents/Interactive/CampaignCommand/apps/api
+
+TEST_DATABASE_URL=$(node -e '
+  require("dotenv").config();
+  const u = new URL(process.env.DATABASE_URL);
+  u.pathname = "/campaign_command_replay_test";
+  u.searchParams.delete("schema");
+  process.stdout.write(u.toString());
+')
+
+psql -X -P pager=off -v ON_ERROR_STOP=1 "$TEST_DATABASE_URL" <<'SQL'
+BEGIN;
+
+DO $$
+DECLARE
+    org_id UUID := gen_random_uuid();
+    campaign_id UUID := gen_random_uuid();
+    county_id UUID := gen_random_uuid();
+
+    valid_dataset_id UUID := gen_random_uuid();
+    invalid_dataset_id UUID := gen_random_uuid();
+    mismatch_dataset_id UUID := gen_random_uuid();
+
+    test_suffix TEXT := LEFT(REPLACE(gen_random_uuid()::TEXT, '-', ''), 12);
+BEGIN
+    -- Create temporary parent records.
+
+    INSERT INTO "Organization" (
+        "id", "name", "slug", "updatedAt"
+    ) VALUES (
+        org_id,
+        'GIS Integrity Test',
+        'gis-test-' || test_suffix,
+        NOW()
+    );
+
+    INSERT INTO "Campaign" (
+        "id", "organizationId", "name",
+        "positionType", "updatedAt"
+    ) VALUES (
+        campaign_id,
+        org_id,
+        'GIS Integrity Test Campaign',
+        'MCA',
+        NOW()
+    );
+
+    INSERT INTO "County" (
+        "id", "code", "name"
+    ) VALUES (
+        county_id,
+        'GIS-' || test_suffix,
+        'Synthetic Test County'
+    );
+
+    -- Create three independent geographic datasets.
+
+    INSERT INTO "GeographicDataset" (
+        "id", "name", "publisher", "sourceName", "version"
+    ) VALUES
+    (
+        valid_dataset_id,
+        'GIS Valid Test Dataset',
+        'Campaign Command Test',
+        'valid-' || test_suffix,
+        '1.0'
+    ),
+    (
+        invalid_dataset_id,
+        'GIS Invalid Geometry Test Dataset',
+        'Campaign Command Test',
+        'invalid-' || test_suffix,
+        '1.0'
+    ),
+    (
+        mismatch_dataset_id,
+        'GIS Level Mismatch Test Dataset',
+        'Campaign Command Test',
+        'mismatch-' || test_suffix,
+        '1.0'
+    );
+
+    -- TEST 1: Valid county boundary must be accepted.
+
+    INSERT INTO "GeographicBoundary" (
+        "id", "datasetId", "level", "countyId", "sourceFeatureId", "geometry"
+    ) VALUES (
+        gen_random_uuid(),
+        valid_dataset_id,
+        'COUNTY',
+        county_id,
+        'valid-county-' || test_suffix,
+        ST_GeomFromText(
+            'MULTIPOLYGON(((0 0, 0 1, 1 1, 1 0, 0 0)))',
+            4326
+        )
+    );
+
+    RAISE NOTICE 'PASS 1: Valid county boundary accepted';
+
+    -- TEST 2: A WARD boundary cannot reference only a county.
+
+    BEGIN
+        INSERT INTO "GeographicBoundary" (
+            "id", "datasetId", "level", "countyId", "geometry"
+        ) VALUES (
+            gen_random_uuid(),
+            mismatch_dataset_id,
+            'WARD',
+            county_id,
+            ST_GeomFromText(
+                'MULTIPOLYGON(((0 0, 0 1, 1 1, 1 0, 0 0)))',
+                4326
+            )
+        );
+
+        RAISE EXCEPTION 'TEST FAILED: Mismatched boundary level was accepted';
+    EXCEPTION
+        WHEN check_violation THEN
+            RAISE NOTICE 'PASS 2: Mismatched administrative level rejected';
+    END;
+
+    -- TEST 3: A self-intersecting polygon must be rejected.
+
+    BEGIN
+        INSERT INTO "GeographicBoundary" (
+            "id", "datasetId", "level", "countyId", "geometry"
+        ) VALUES (
+            gen_random_uuid(),
+            invalid_dataset_id,
+            'COUNTY',
+            county_id,
+            ST_GeomFromText(
+                'MULTIPOLYGON(((0 0, 1 1, 1 0, 0 1, 0 0)))',
+                4326
+            )
+        );
+
+        RAISE EXCEPTION 'TEST FAILED: Invalid polygon geometry was accepted';
+    EXCEPTION
+        WHEN check_violation THEN
+            RAISE NOTICE 'PASS 3: Invalid polygon geometry rejected';
+    END;
+
+    -- TEST 4: A second county boundary in the same dataset must be rejected.
+
+    BEGIN
+        INSERT INTO "GeographicBoundary" (
+            "id", "datasetId", "level", "countyId", "sourceFeatureId", "geometry"
+        ) VALUES (
+            gen_random_uuid(),
+            valid_dataset_id,
+            'COUNTY',
+            county_id,
+            'duplicate-county-' || test_suffix,
+            ST_GeomFromText(
+                'MULTIPOLYGON(((0 0, 0 1, 1 1, 1 0, 0 0)))',
+                4326
+            )
+        );
+
+        RAISE EXCEPTION 'TEST FAILED: Duplicate county boundary was accepted';
+    EXCEPTION
+        WHEN unique_violation THEN
+            RAISE NOTICE 'PASS 4: Duplicate county boundary rejected';
+    END;
+
+    -- TEST 5: A valid operational zone must be accepted.
+
+    INSERT INTO "OperationalZone" (
+        "id", "campaignId", "name", "status", "geometry", "updatedAt"
+    ) VALUES (
+        gen_random_uuid(),
+        campaign_id,
+        'Synthetic Valid Zone',
+        'DRAFT',
+        ST_GeomFromText(
+            'MULTIPOLYGON(((2 2, 2 3, 3 3, 3 2, 2 2)))',
+            4326
+        ),
+        NOW()
+    );
+
+    RAISE NOTICE 'PASS 5: Valid operational zone accepted';
+
+    -- TEST 6: An empty operational zone must be rejected.
+
+    BEGIN
+        INSERT INTO "OperationalZone" (
+            "id", "campaignId", "name", "status", "geometry", "updatedAt"
+        ) VALUES (
+            gen_random_uuid(),
+            campaign_id,
+            'Synthetic Empty Zone',
+            'DRAFT',
+            ST_GeomFromText('MULTIPOLYGON EMPTY', 4326),
+            NOW()
+        );
+
+        RAISE EXCEPTION 'TEST FAILED: Empty operational zone was accepted';
+    EXCEPTION
+        WHEN check_violation THEN
+            RAISE NOTICE 'PASS 6: Empty operational zone rejected';
+    END;
+
+    RAISE NOTICE 'ALL SIX GIS INTEGRITY TESTS PASSED';
+END
+$$;
+
+ROLLBACK;
+SQL

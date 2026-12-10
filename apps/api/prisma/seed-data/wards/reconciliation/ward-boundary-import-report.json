@@ -1,0 +1,1524 @@
+{
+  "generatedAt": "2026-12-10T09:53:03.881Z",
+  "mode": "APPLY",
+  "source": {
+    "publisher": "American Red Cross",
+    "sourceName": "Kenya Wards",
+    "datasetName": "Kenya Ward Boundaries (ARC, provisional)",
+    "version": "2019-03-09-provisional-v1",
+    "originalArchiveSha256": "13e0dee1a1c731fbb2eb03f0c28468d202fdc174279a104064f05740cc281206",
+    "reconciliationGeoJson": "seed-data/wards/reconciliation/geometry-audit/selected-ward-candidates-82.geojson",
+    "reconciliationGeoJsonSha256": "b691613b846b508bcbea485f67d3311bc519ea2c82c3e012aecf6f9aefec37b0",
+    "featureCount": 82
+  },
+  "dataset": {
+    "id": "5083fe7a-a249-4bae-a20f-6b2c645b78fb",
+    "importedAt": "2026-12-09T13:03:49.816Z",
+    "existingWardBoundaries": 1367,
+    "existingDistinctWardLinks": 1367,
+    "existingDistinctSourceIds": 1367,
+    "otherBoundaryLevels": 0
+  },
+  "reconciliation": {
+    "manifestRows": 83,
+    "proposed": 72,
+    "manuallyConfirmed": 10,
+    "unresolvedExcluded": 1,
+    "validatedSourceAssignments": 82,
+    "importableAssignments": 80,
+    "uniqueSourceWardIds": 82,
+    "uniqueSourceGids": 82,
+    "excludedManderaSala": {
+      "database_code": "009-044-0216",
+      "database_ward": "SALA",
+      "source_gid": "",
+      "source_ward": "",
+      "source_subcounty": "",
+      "name_similarity": "",
+      "constituency_context": "",
+      "combined_score": "",
+      "status": "UNRESOLVED",
+      "notes": "Excluded from import. GID 212 BULLA MPYA lies 98.22% within Mandera East, not Lafey."
+    },
+    "excludedForManualReview": [
+      {
+        "gid": 961,
+        "wardCode": "035-192-0961",
+        "wardName": "KAPSUSER",
+        "reason": "KAPSUSER_IDENTITY_REQUIRES_INDEPENDENT_VERIFICATION",
+        "details": "The ward identity has not been independently verified. Its measured edge slivers against five existing wards are not being imported or used as an overlap exception."
+      },
+      {
+        "gid": 2062,
+        "wardCode": "047-285-1421",
+        "wardName": "UPPER SAVANNAH",
+        "reason": "UPPER_SAVANNAH_CONSTITUENCY_OVERLAP_REQUIRES_MANUAL_REVIEW",
+        "details": "The assigned constituency overlap is approximately 33.03%, while the best same-county constituency overlap is approximately 66.04%."
+      }
+    ]
+  },
+  "geometry": {
+    "sourceFeaturesValidAfterNormalization": 82,
+    "importableFeatures": 80,
+    "repaired": 1,
+    "repairs": [
+      {
+        "gid": 1562,
+        "wardCode": "043-250-1248",
+        "method": "ST_MakeValid + ST_CollectionExtract(3) + ST_Multi",
+        "originalValidityReason": "Ring Self-intersection[34.5563327015576 -0.670347301409772]",
+        "areaDeltaSqm": 0
+      }
+    ],
+    "targetType": "MultiPolygon",
+    "srid": 4326,
+    "candidateToCandidateOverlapsAbove1m2": 0,
+    "candidateToExistingOverlapsAbove1m2": 0
+  },
+  "parentValidation": [
+    {
+      "gid": 105,
+      "wardCode": "005-022-0105",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.99999999999999,
+      "bestSameCountyConstituencyId": "d050dda4-115e-4017-9c7d-149d8461a3df",
+      "bestSameCountyOverlapPercent": 99.99999999999999
+    },
+    {
+      "gid": 126,
+      "wardCode": "006-026-0126",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.82803853702463,
+      "bestSameCountyConstituencyId": "cf95f30d-3dfb-4b14-bd1e-1f44f2f2eb51",
+      "bestSameCountyOverlapPercent": 98.82803853702463
+    },
+    {
+      "gid": 148,
+      "wardCode": "007-030-0148",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.98228294888084,
+      "bestSameCountyConstituencyId": "9867d152-4dcd-4ffa-b769-9906cbadad35",
+      "bestSameCountyOverlapPercent": 99.98228294888084
+    },
+    {
+      "gid": 170,
+      "wardCode": "008-034-0170",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.738550937985,
+      "bestSameCountyConstituencyId": "7b9dd4b5-9000-4a01-acce-8f6995c8a7ed",
+      "bestSameCountyOverlapPercent": 99.738550937985
+    },
+    {
+      "gid": 178,
+      "wardCode": "008-036-0178",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.35892936912946,
+      "bestSameCountyConstituencyId": "212a7590-c177-4060-8825-b74be1d45d14",
+      "bestSameCountyOverlapPercent": 98.35892936912946
+    },
+    {
+      "gid": 188,
+      "wardCode": "008-038-0188",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.97920411848116,
+      "bestSameCountyConstituencyId": "74bed39b-35d8-4a3f-a056-086e4f4390e6",
+      "bestSameCountyOverlapPercent": 99.97920411848116
+    },
+    {
+      "gid": 193,
+      "wardCode": "009-039-0193",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 96.36261568126227,
+      "bestSameCountyConstituencyId": "a442721a-891c-47e7-a953-61779d091024",
+      "bestSameCountyOverlapPercent": 96.36261568126227
+    },
+    {
+      "gid": 200,
+      "wardCode": "009-040-0200",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 76.16223310512922,
+      "bestSameCountyConstituencyId": "89e1b2c9-cb27-48e4-aa78-78d771c3061f",
+      "bestSameCountyOverlapPercent": 76.16223310512922
+    },
+    {
+      "gid": 203,
+      "wardCode": "009-041-0203",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.95143087411739,
+      "bestSameCountyConstituencyId": "5b524d44-bc98-49db-a242-c8dde21fafe5",
+      "bestSameCountyOverlapPercent": 99.95143087411739
+    },
+    {
+      "gid": 207,
+      "wardCode": "009-042-0207",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.41173368548183,
+      "bestSameCountyConstituencyId": "12e5ac11-5f39-4521-a97b-cad57730b019",
+      "bestSameCountyOverlapPercent": 99.41173368548183
+    },
+    {
+      "gid": 210,
+      "wardCode": "009-042-0210",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 75.11842113299134,
+      "bestSameCountyConstituencyId": "12e5ac11-5f39-4521-a97b-cad57730b019",
+      "bestSameCountyOverlapPercent": 75.11842113299134
+    },
+    {
+      "gid": 219,
+      "wardCode": "009-044-0219",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 92.64863777451872,
+      "bestSameCountyConstituencyId": "9c350303-cdc8-4656-ac0b-2908c71e77c8",
+      "bestSameCountyOverlapPercent": 92.64863777451872
+    },
+    {
+      "gid": 242,
+      "wardCode": "011-049-0242",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.37767272978297,
+      "bestSameCountyConstituencyId": "8ab8b6a4-8ccb-43e9-9ce3-df62b0d322d8",
+      "bestSameCountyOverlapPercent": 99.37767272978297
+    },
+    {
+      "gid": 258,
+      "wardCode": "012-052-0258",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 77.84299308628644,
+      "bestSameCountyConstituencyId": "2048ebc5-c9d3-46be-b01d-20508fb9cab9",
+      "bestSameCountyOverlapPercent": 77.84299308628644
+    },
+    {
+      "gid": 284,
+      "wardCode": "012-057-0284",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 97.05092174941709,
+      "bestSameCountyConstituencyId": "c1379b76-e861-4299-b3c0-90ce4b6db4ef",
+      "bestSameCountyOverlapPercent": 97.05092174941709
+    },
+    {
+      "gid": 285,
+      "wardCode": "012-058-0285",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.86511889357449,
+      "bestSameCountyConstituencyId": "a9ea9ae6-8e1e-4ff9-8634-da3fedbd1e60",
+      "bestSameCountyOverlapPercent": 98.86511889357449
+    },
+    {
+      "gid": 309,
+      "wardCode": "013-062-0309",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 94.51237731443629,
+      "bestSameCountyConstituencyId": "1ca23ac7-3658-4036-b883-82740a9c61da",
+      "bestSameCountyOverlapPercent": 94.51237731443629
+    },
+    {
+      "gid": 318,
+      "wardCode": "014-064-0318",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.36167269481014,
+      "bestSameCountyConstituencyId": "4e12fc99-9ed0-4776-869d-1388e5263a5f",
+      "bestSameCountyOverlapPercent": 99.36167269481014
+    },
+    {
+      "gid": 320,
+      "wardCode": "014-064-0320",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.51499674872176,
+      "bestSameCountyConstituencyId": "4e12fc99-9ed0-4776-869d-1388e5263a5f",
+      "bestSameCountyOverlapPercent": 99.51499674872176
+    },
+    {
+      "gid": 346,
+      "wardCode": "015-070-0346",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 94.63164442241965,
+      "bestSameCountyConstituencyId": "842819e9-a12c-44dc-8c25-0b8911f7cfe6",
+      "bestSameCountyOverlapPercent": 94.63164442241965
+    },
+    {
+      "gid": 364,
+      "wardCode": "015-073-0364",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.15749641894676,
+      "bestSameCountyConstituencyId": "285dd1c0-ba84-42f5-acc1-d7cd33f4540b",
+      "bestSameCountyOverlapPercent": 99.15749641894676
+    },
+    {
+      "gid": 416,
+      "wardCode": "017-083-0416",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.71954882247383,
+      "bestSameCountyConstituencyId": "4251309f-9162-4e52-967a-bdbfd1123def",
+      "bestSameCountyOverlapPercent": 98.71954882247383
+    },
+    {
+      "gid": 425,
+      "wardCode": "017-086-0425",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.87609156034151,
+      "bestSameCountyConstituencyId": "4909de34-69af-4f6d-a6e6-0090c0bcc265",
+      "bestSameCountyOverlapPercent": 99.87609156034151
+    },
+    {
+      "gid": 445,
+      "wardCode": "018-089-0445",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.45707266642731,
+      "bestSameCountyConstituencyId": "33bad52b-ce19-498a-bef8-a07c54185e62",
+      "bestSameCountyOverlapPercent": 99.45707266642731
+    },
+    {
+      "gid": 463,
+      "wardCode": "018-093-0463",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.42694253903248,
+      "bestSameCountyConstituencyId": "b6a33b32-529d-4695-8990-985ee1f9704a",
+      "bestSameCountyOverlapPercent": 99.42694253903248
+    },
+    {
+      "gid": 466,
+      "wardCode": "019-094-0466",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.26688986105415,
+      "bestSameCountyConstituencyId": "4cd7e2ba-db50-4b3f-92f5-3d6e3be66e62",
+      "bestSameCountyOverlapPercent": 98.26688986105415
+    },
+    {
+      "gid": 479,
+      "wardCode": "019-096-0479",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.80668128138095,
+      "bestSameCountyConstituencyId": "f385b667-b83a-4a81-810f-cb825032de09",
+      "bestSameCountyOverlapPercent": 98.80668128138095
+    },
+    {
+      "gid": 484,
+      "wardCode": "019-097-0484",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 100,
+      "bestSameCountyConstituencyId": "de02862f-02c1-4e6c-a610-177d7e8a92b8",
+      "bestSameCountyOverlapPercent": 100
+    },
+    {
+      "gid": 494,
+      "wardCode": "019-099-0494",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 95.70685976685543,
+      "bestSameCountyConstituencyId": "2c9b75c9-66a7-4a07-aa98-c75f010a0a9c",
+      "bestSameCountyOverlapPercent": 95.70685976685543
+    },
+    {
+      "gid": 506,
+      "wardCode": "020-101-0506",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.41074592301163,
+      "bestSameCountyConstituencyId": "186a8cff-1ca5-4280-9a03-652ebd4e732a",
+      "bestSameCountyOverlapPercent": 98.41074592301163
+    },
+    {
+      "gid": 737,
+      "wardCode": "028-148-0737",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.9610181116746,
+      "bestSameCountyConstituencyId": "1f489801-5f6d-4db1-931b-b7ffd52e5db4",
+      "bestSameCountyOverlapPercent": 98.9610181116746
+    },
+    {
+      "gid": 752,
+      "wardCode": "029-151-0752",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.44569880472288,
+      "bestSameCountyConstituencyId": "edce1378-7ace-46a6-84ab-7d996ec8c5b4",
+      "bestSameCountyOverlapPercent": 99.44569880472288
+    },
+    {
+      "gid": 765,
+      "wardCode": "029-154-0765",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 95.46392964910011,
+      "bestSameCountyConstituencyId": "87df0095-1dda-41e3-b7d5-9b1002b14e22",
+      "bestSameCountyOverlapPercent": 95.46392964910011
+    },
+    {
+      "gid": 767,
+      "wardCode": "029-154-0767",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 93.12092251070956,
+      "bestSameCountyConstituencyId": "87df0095-1dda-41e3-b7d5-9b1002b14e22",
+      "bestSameCountyOverlapPercent": 93.12092251070956
+    },
+    {
+      "gid": 769,
+      "wardCode": "029-154-0769",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.29751764391263,
+      "bestSameCountyConstituencyId": "87df0095-1dda-41e3-b7d5-9b1002b14e22",
+      "bestSameCountyOverlapPercent": 98.29751764391263
+    },
+    {
+      "gid": 785,
+      "wardCode": "030-157-0785",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 94.64802252446701,
+      "bestSameCountyConstituencyId": "6178afca-3731-42e7-960a-bcc63f1d2fbc",
+      "bestSameCountyOverlapPercent": 94.64802252446701
+    },
+    {
+      "gid": 790,
+      "wardCode": "030-158-0790",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.27497028007748,
+      "bestSameCountyConstituencyId": "cbd673d1-5b6b-4e12-bc7f-e364f963a2ed",
+      "bestSameCountyOverlapPercent": 99.27497028007748
+    },
+    {
+      "gid": 799,
+      "wardCode": "030-160-0799",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 100,
+      "bestSameCountyConstituencyId": "fb7da6cc-853e-4019-a819-ad96779e5d4e",
+      "bestSameCountyOverlapPercent": 100
+    },
+    {
+      "gid": 931,
+      "wardCode": "034-187-0931",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 97.42392742614008,
+      "bestSameCountyConstituencyId": "5ee9e773-8d1c-490d-aa7a-db0a8d44824f",
+      "bestSameCountyOverlapPercent": 97.42392742614008
+    },
+    {
+      "gid": 932,
+      "wardCode": "034-187-0932",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 97.30739923941697,
+      "bestSameCountyConstituencyId": "5ee9e773-8d1c-490d-aa7a-db0a8d44824f",
+      "bestSameCountyOverlapPercent": 97.30739923941697
+    },
+    {
+      "gid": 1467,
+      "wardCode": "044-256-1274",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 95.63594977210455,
+      "bestSameCountyConstituencyId": "924dfd61-07b9-43a7-b9de-d9bc4c52a725",
+      "bestSameCountyOverlapPercent": 95.63594977210455
+    },
+    {
+      "gid": 1483,
+      "wardCode": "044-259-1290",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.09352455262443,
+      "bestSameCountyConstituencyId": "2e00b21f-f6f6-430f-889c-2bd0eb356584",
+      "bestSameCountyOverlapPercent": 98.09352455262443
+    },
+    {
+      "gid": 1485,
+      "wardCode": "044-259-1292",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 96.83363922509207,
+      "bestSameCountyConstituencyId": "2e00b21f-f6f6-430f-889c-2bd0eb356584",
+      "bestSameCountyOverlapPercent": 96.83363922509207
+    },
+    {
+      "gid": 1499,
+      "wardCode": "016-075-0375",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 97.50007049936278,
+      "bestSameCountyConstituencyId": "0ba095e4-3b49-4970-b2d9-1d1e41d206d9",
+      "bestSameCountyOverlapPercent": 97.50007049936278
+    },
+    {
+      "gid": 1514,
+      "wardCode": "016-079-0390",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 83.76336697051221,
+      "bestSameCountyConstituencyId": "a1ad1689-714f-4d7f-9dab-b342e88bcdd9",
+      "bestSameCountyOverlapPercent": 83.76336697051221
+    },
+    {
+      "gid": 1520,
+      "wardCode": "016-080-0396",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 95.7202732674564,
+      "bestSameCountyConstituencyId": "0fa3b7c5-fe50-443d-a4e4-9c872478f538",
+      "bestSameCountyOverlapPercent": 95.7202732674564
+    },
+    {
+      "gid": 1525,
+      "wardCode": "016-081-0401",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.92181816881818,
+      "bestSameCountyConstituencyId": "e4a5b90e-a0bc-4007-b175-3cfd1fd26dcb",
+      "bestSameCountyOverlapPercent": 99.92181816881818
+    },
+    {
+      "gid": 1562,
+      "wardCode": "043-250-1248",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 96.81074435372521,
+      "bestSameCountyConstituencyId": "75a43eb8-d0fd-49f8-8bf2-635d5b72ecd1",
+      "bestSameCountyOverlapPercent": 96.81074435372521
+    },
+    {
+      "gid": 1573,
+      "wardCode": "043-252-1259",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.63703353883426,
+      "bestSameCountyConstituencyId": "35fd6ffd-7f38-47b7-a9cd-edd340c2354a",
+      "bestSameCountyOverlapPercent": 98.63703353883426
+    },
+    {
+      "gid": 1574,
+      "wardCode": "043-252-1260",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 84.01813064638603,
+      "bestSameCountyConstituencyId": "35fd6ffd-7f38-47b7-a9cd-edd340c2354a",
+      "bestSameCountyOverlapPercent": 84.01813064638603
+    },
+    {
+      "gid": 1603,
+      "wardCode": "039-216-1079",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 95.76426138170577,
+      "bestSameCountyConstituencyId": "0b029383-c4fc-42ec-9676-a405b32b62aa",
+      "bestSameCountyOverlapPercent": 95.76426138170577
+    },
+    {
+      "gid": 1661,
+      "wardCode": "037-201-1007",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.40758900659014,
+      "bestSameCountyConstituencyId": "b027e932-4c7c-440c-97e8-4a03fbd39764",
+      "bestSameCountyOverlapPercent": 98.40758900659014
+    },
+    {
+      "gid": 1669,
+      "wardCode": "037-203-1015",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.66043909101789,
+      "bestSameCountyConstituencyId": "78587056-3d9a-4ed4-badb-194c8a8a5ef2",
+      "bestSameCountyOverlapPercent": 98.66043909101789
+    },
+    {
+      "gid": 1670,
+      "wardCode": "037-203-1016",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 57.91399441137597,
+      "bestSameCountyConstituencyId": "78587056-3d9a-4ed4-badb-194c8a8a5ef2",
+      "bestSameCountyOverlapPercent": 57.91399441137597
+    },
+    {
+      "gid": 1718,
+      "wardCode": "040-227-1134",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 96.49626708933263,
+      "bestSameCountyConstituencyId": "7081a6ab-9d67-4f37-921e-fda4c8694fe1",
+      "bestSameCountyOverlapPercent": 96.49626708933263
+    },
+    {
+      "gid": 1750,
+      "wardCode": "032-168-0836",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.31695565832919,
+      "bestSameCountyConstituencyId": "f2adfb96-1f0d-4219-af94-eab0903d9c4e",
+      "bestSameCountyOverlapPercent": 99.31695565832919
+    },
+    {
+      "gid": 1754,
+      "wardCode": "032-168-0840",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 91.90359695526072,
+      "bestSameCountyConstituencyId": "f2adfb96-1f0d-4219-af94-eab0903d9c4e",
+      "bestSameCountyOverlapPercent": 91.90359695526072
+    },
+    {
+      "gid": 1762,
+      "wardCode": "032-169-0848",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.59302533339999,
+      "bestSameCountyConstituencyId": "ee45d854-a74f-4f17-9e46-6e397015cd9e",
+      "bestSameCountyOverlapPercent": 99.59302533339999
+    },
+    {
+      "gid": 1790,
+      "wardCode": "032-176-0876",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.9124692911106,
+      "bestSameCountyConstituencyId": "47ec5704-9c66-42a3-9dd3-0502f31ca337",
+      "bestSameCountyOverlapPercent": 99.9124692911106
+    },
+    {
+      "gid": 1820,
+      "wardCode": "001-006-0026",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.4034313177483,
+      "bestSameCountyConstituencyId": "1102bf56-275a-465a-865f-f737f80dd39c",
+      "bestSameCountyOverlapPercent": 98.4034313177483
+    },
+    {
+      "gid": 1823,
+      "wardCode": "001-006-0029",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.9669078380616,
+      "bestSameCountyConstituencyId": "1102bf56-275a-465a-865f-f737f80dd39c",
+      "bestSameCountyOverlapPercent": 99.9669078380616
+    },
+    {
+      "gid": 1842,
+      "wardCode": "003-014-0068",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 93.6715521993257,
+      "bestSameCountyConstituencyId": "fed287ca-7b30-4f24-81a4-fbdad4f906cb",
+      "bestSameCountyOverlapPercent": 93.6715521993257
+    },
+    {
+      "gid": 1899,
+      "wardCode": "002-009-0040",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 85.84172009447282,
+      "bestSameCountyConstituencyId": "e6cb1e8c-4a5d-4aec-84be-40118c6f178a",
+      "bestSameCountyOverlapPercent": 85.84172009447282
+    },
+    {
+      "gid": 1906,
+      "wardCode": "002-010-0047",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.4701276022717,
+      "bestSameCountyConstituencyId": "034b127a-c7e1-4285-a6de-18feefbdb4a2",
+      "bestSameCountyOverlapPercent": 99.4701276022717
+    },
+    {
+      "gid": 1917,
+      "wardCode": "042-239-1193",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 97.64438970813569,
+      "bestSameCountyConstituencyId": "8c60e7ef-31b8-440e-a8b4-fbe2c4f1f7c9",
+      "bestSameCountyOverlapPercent": 97.64438970813569
+    },
+    {
+      "gid": 1947,
+      "wardCode": "046-270-1348",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.38638003818198,
+      "bestSameCountyConstituencyId": "063aee6d-3499-44e7-b384-6931c39c273f",
+      "bestSameCountyOverlapPercent": 98.38638003818198
+    },
+    {
+      "gid": 1981,
+      "wardCode": "045-264-1319",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 97.89410902994759,
+      "bestSameCountyConstituencyId": "940e51a6-5b11-47d1-9360-b057f2748f91",
+      "bestSameCountyOverlapPercent": 97.89410902994759
+    },
+    {
+      "gid": 1994,
+      "wardCode": "045-267-1332",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.85767401729649,
+      "bestSameCountyConstituencyId": "942b30bd-2002-4313-8e19-dd181804f959",
+      "bestSameCountyOverlapPercent": 98.85767401729649
+    },
+    {
+      "gid": 2006,
+      "wardCode": "045-269-1344",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 78.67306610298313,
+      "bestSameCountyConstituencyId": "9ab4ecbf-1d0b-4da0-a0a6-1dddec925f49",
+      "bestSameCountyOverlapPercent": 78.67306610298313
+    },
+    {
+      "gid": 2024,
+      "wardCode": "047-277-1383",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.3722712856028,
+      "bestSameCountyConstituencyId": "96679e72-7fa7-44f4-b0aa-a97aeab369f4",
+      "bestSameCountyOverlapPercent": 99.3722712856028
+    },
+    {
+      "gid": 2042,
+      "wardCode": "047-281-1401",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.10806642045402,
+      "bestSameCountyConstituencyId": "fc8c4045-a742-4471-b8d1-0e4f83d0f2fb",
+      "bestSameCountyOverlapPercent": 98.10806642045402
+    },
+    {
+      "gid": 2063,
+      "wardCode": "047-285-1422",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 97.93962293248522,
+      "bestSameCountyConstituencyId": "c8223874-4026-48f8-91e1-16db8369d2fa",
+      "bestSameCountyOverlapPercent": 97.93962293248522
+    },
+    {
+      "gid": 2113,
+      "wardCode": "021-108-0536",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 92.52152350471286,
+      "bestSameCountyConstituencyId": "9b541c53-9dac-40f9-a32b-846ce488b633",
+      "bestSameCountyOverlapPercent": 92.52152350471286
+    },
+    {
+      "gid": 2131,
+      "wardCode": "027-141-0704",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.08655615305929,
+      "bestSameCountyConstituencyId": "0bd629fc-bb5b-4e63-bea6-b51154e77384",
+      "bestSameCountyOverlapPercent": 99.08655615305929
+    },
+    {
+      "gid": 2156,
+      "wardCode": "027-146-0729",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 96.49301064504539,
+      "bestSameCountyConstituencyId": "b9cffc1b-b5c6-4cb6-8442-c821f5908386",
+      "bestSameCountyOverlapPercent": 96.49301064504539
+    },
+    {
+      "gid": 2164,
+      "wardCode": "033-178-0887",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 77.72195924741239,
+      "bestSameCountyConstituencyId": "f90d5aff-2bf8-4412-a602-fb99f4cdc500",
+      "bestSameCountyOverlapPercent": 77.72195924741239
+    },
+    {
+      "gid": 2168,
+      "wardCode": "033-179-0891",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 99.76971983352698,
+      "bestSameCountyConstituencyId": "88784dd1-1b3e-44e8-b1a7-249e599389e2",
+      "bestSameCountyOverlapPercent": 99.76971983352698
+    },
+    {
+      "gid": 2184,
+      "wardCode": "033-182-0907",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 94.93174828896313,
+      "bestSameCountyConstituencyId": "de09f314-c88f-4aad-a60e-dd9541c2fb08",
+      "bestSameCountyOverlapPercent": 94.93174828896313
+    },
+    {
+      "gid": 2195,
+      "wardCode": "022-117-0585",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 97.1273174266569,
+      "bestSameCountyConstituencyId": "f62e5462-e39d-46c2-9e5d-ed3f8d69f282",
+      "bestSameCountyOverlapPercent": 97.1273174266569
+    },
+    {
+      "gid": 2234,
+      "wardCode": "022-114-0564",
+      "countyIntersects": true,
+      "constituencyIntersects": true,
+      "assignedConstituencyOverlapPercent": 98.61534920139441,
+      "bestSameCountyConstituencyId": "11be009c-d6a7-46ea-b99d-563d43cd0783",
+      "bestSameCountyOverlapPercent": 98.61534920139441
+    }
+  ],
+  "proposedWrites": [
+    {
+      "wardCode": "001-006-0026",
+      "wardName": "MJI WA KALE/MAKADARA",
+      "wardId": "933a7b82-b6c8-4edf-aa55-ef34f152b84c",
+      "sourceFeatureId": "1820",
+      "status": "PROPOSED",
+      "constituency": "MVITA",
+      "county": "MOMBASA"
+    },
+    {
+      "wardCode": "001-006-0029",
+      "wardName": "SHIMANZI/GANJONI",
+      "wardId": "de4c3c77-7d80-4531-880f-4cadf7d5be66",
+      "sourceFeatureId": "1823",
+      "status": "PROPOSED",
+      "constituency": "MVITA",
+      "county": "MOMBASA"
+    },
+    {
+      "wardCode": "002-009-0040",
+      "wardName": "WAA",
+      "wardId": "ccb1b1b0-da46-4942-884f-8a31c911d90c",
+      "sourceFeatureId": "1899",
+      "status": "PROPOSED",
+      "constituency": "MATUGA",
+      "county": "KWALE"
+    },
+    {
+      "wardCode": "002-010-0047",
+      "wardName": "MACKINNON ROAD",
+      "wardId": "797f7e09-bfee-403d-93b9-d7b8ab365522",
+      "sourceFeatureId": "1906",
+      "status": "PROPOSED",
+      "constituency": "KINANGO",
+      "county": "KWALE"
+    },
+    {
+      "wardCode": "003-014-0068",
+      "wardName": "RURUMA",
+      "wardId": "0db619f5-a03a-4ed1-8aa3-31821cf05865",
+      "sourceFeatureId": "1842",
+      "status": "PROPOSED",
+      "constituency": "RABAI",
+      "county": "KILIFI"
+    },
+    {
+      "wardCode": "005-022-0105",
+      "wardName": "MKOMANI",
+      "wardId": "65f0a4c4-0034-4b36-9d24-fb1c03ad6317",
+      "sourceFeatureId": "105",
+      "status": "PROPOSED",
+      "constituency": "LAMU WEST",
+      "county": "LAMU"
+    },
+    {
+      "wardCode": "006-026-0126",
+      "wardName": "SAGALLA",
+      "wardId": "36eb0212-55f8-4e07-a6ef-3bcea98b92e8",
+      "sourceFeatureId": "126",
+      "status": "PROPOSED",
+      "constituency": "VOI",
+      "county": "TAITA TAVETA"
+    },
+    {
+      "wardCode": "007-030-0148",
+      "wardName": "LABASIGALE",
+      "wardId": "04330700-392b-4fa6-abc4-9003cdb4349e",
+      "sourceFeatureId": "148",
+      "status": "PROPOSED",
+      "constituency": "DADAAB",
+      "county": "GARISSA"
+    },
+    {
+      "wardCode": "008-034-0170",
+      "wardName": "BARWAGO",
+      "wardId": "83449c53-9c62-4523-bd2d-f001c7cfd27e",
+      "sourceFeatureId": "170",
+      "status": "PROPOSED",
+      "constituency": "WAJIR EAST",
+      "county": "WAJIR"
+    },
+    {
+      "wardCode": "008-036-0178",
+      "wardName": "ADAMASAJIDE",
+      "wardId": "f24d60eb-845a-4ff3-afcd-b8085512ace4",
+      "sourceFeatureId": "178",
+      "status": "PROPOSED",
+      "constituency": "WAJIR WEST",
+      "county": "WAJIR"
+    },
+    {
+      "wardCode": "008-038-0188",
+      "wardName": "LAGBOGHOL SOUTH",
+      "wardId": "48275f55-7dcc-4d92-9ee2-f5b4240299d6",
+      "sourceFeatureId": "188",
+      "status": "PROPOSED",
+      "constituency": "WAJIR SOUTH",
+      "county": "WAJIR"
+    },
+    {
+      "wardCode": "009-039-0193",
+      "wardName": "LAGSURE",
+      "wardId": "821f690a-d13e-478b-ba02-2e0357f18058",
+      "sourceFeatureId": "193",
+      "status": "CONFIRMED",
+      "constituency": "MANDERA WEST",
+      "county": "MANDERA"
+    },
+    {
+      "wardCode": "009-040-0200",
+      "wardName": "KILIWEHIRI",
+      "wardId": "04602514-1727-4ea1-a437-6200cded7110",
+      "sourceFeatureId": "200",
+      "status": "CONFIRMED",
+      "constituency": "BANISSA",
+      "county": "MANDERA"
+    },
+    {
+      "wardCode": "009-041-0203",
+      "wardName": "MOROTHILE",
+      "wardId": "80a1e488-59e7-4eb7-bf1f-8d97d1c72500",
+      "sourceFeatureId": "203",
+      "status": "CONFIRMED",
+      "constituency": "MANDERA NORTH",
+      "county": "MANDERA"
+    },
+    {
+      "wardCode": "009-042-0207",
+      "wardName": "KUTULO",
+      "wardId": "a157fd0e-aced-4eeb-b883-01d94d1a6d7d",
+      "sourceFeatureId": "207",
+      "status": "CONFIRMED",
+      "constituency": "MANDERA SOUTH",
+      "county": "MANDERA"
+    },
+    {
+      "wardCode": "009-042-0210",
+      "wardName": "SHIMBIR FATUMA",
+      "wardId": "5a8cc2ed-a1bb-4fbc-b7d5-732f49772a34",
+      "sourceFeatureId": "210",
+      "status": "CONFIRMED",
+      "constituency": "MANDERA SOUTH",
+      "county": "MANDERA"
+    },
+    {
+      "wardCode": "009-044-0219",
+      "wardName": "WARANQARA",
+      "wardId": "fad7efa5-4fad-47d2-a7d8-5a70bbdb3b81",
+      "sourceFeatureId": "219",
+      "status": "CONFIRMED",
+      "constituency": "LAFEY",
+      "county": "MANDERA"
+    },
+    {
+      "wardCode": "011-049-0242",
+      "wardName": "BULLA PESA",
+      "wardId": "f9b3213f-eea5-4267-bd33-72b5a614570f",
+      "sourceFeatureId": "242",
+      "status": "PROPOSED",
+      "constituency": "ISIOLO NORTH",
+      "county": "ISIOLO"
+    },
+    {
+      "wardCode": "012-052-0258",
+      "wardName": "IGEMBE EAST",
+      "wardId": "6f808c8d-9612-403c-a8c5-a47ea4255c5a",
+      "sourceFeatureId": "258",
+      "status": "PROPOSED",
+      "constituency": "IGEMBE CENTRAL",
+      "county": "MERU"
+    },
+    {
+      "wardCode": "012-057-0284",
+      "wardName": "RUIRI/RWARERA",
+      "wardId": "2b7b6cac-b57d-42fb-8fca-7811dc376e20",
+      "sourceFeatureId": "284",
+      "status": "PROPOSED",
+      "constituency": "BUURI",
+      "county": "MERU"
+    },
+    {
+      "wardCode": "012-058-0285",
+      "wardName": "MWANGANTHIA",
+      "wardId": "e38c868b-85f1-47d7-a8e1-986d851648fc",
+      "sourceFeatureId": "285",
+      "status": "PROPOSED",
+      "constituency": "CENTRAL IMENTI",
+      "county": "MERU"
+    },
+    {
+      "wardCode": "013-062-0309",
+      "wardName": "CHIAKARIGA",
+      "wardId": "e36020c1-33f3-4101-a53d-772d83c32f02",
+      "sourceFeatureId": "309",
+      "status": "PROPOSED",
+      "constituency": "THARAKA",
+      "county": "THARAKA - NITHI"
+    },
+    {
+      "wardCode": "014-064-0318",
+      "wardName": "KAGAARI SOUTH",
+      "wardId": "23a543dd-8c62-4acb-85f5-6ac52f9ccba2",
+      "sourceFeatureId": "318",
+      "status": "PROPOSED",
+      "constituency": "RUNYENJES",
+      "county": "EMBU"
+    },
+    {
+      "wardCode": "014-064-0320",
+      "wardName": "KAGAARI NORTH",
+      "wardId": "331cccff-a260-4597-9cf8-f41ad7e6cfa4",
+      "sourceFeatureId": "320",
+      "status": "PROPOSED",
+      "constituency": "RUNYENJES",
+      "county": "EMBU"
+    },
+    {
+      "wardCode": "015-070-0346",
+      "wardName": "MUTONGUNI",
+      "wardId": "c36af982-fef0-49b6-bbad-a4184dcf0d3c",
+      "sourceFeatureId": "346",
+      "status": "PROPOSED",
+      "constituency": "KITUI WEST",
+      "county": "KITUI"
+    },
+    {
+      "wardCode": "015-073-0364",
+      "wardName": "MUTITO/KALIKU",
+      "wardId": "306b5c3f-bb27-4d52-8468-e296a981acdf",
+      "sourceFeatureId": "364",
+      "status": "PROPOSED",
+      "constituency": "KITUI EAST",
+      "county": "KITUI"
+    },
+    {
+      "wardCode": "016-075-0375",
+      "wardName": "NDITHINI",
+      "wardId": "80423e20-781a-4cd6-91d5-8f089156186b",
+      "sourceFeatureId": "1499",
+      "status": "CONFIRMED",
+      "constituency": "MASINGA",
+      "county": "MACHAKOS"
+    },
+    {
+      "wardCode": "016-079-0390",
+      "wardName": "MITABONI",
+      "wardId": "fd641985-f486-42d4-93d3-2fffa549566a",
+      "sourceFeatureId": "1514",
+      "status": "CONFIRMED",
+      "constituency": "KATHIANI",
+      "county": "MACHAKOS"
+    },
+    {
+      "wardCode": "016-080-0396",
+      "wardName": "MUTHWANI",
+      "wardId": "13b0a5f4-47ac-43e7-b961-067abb671e03",
+      "sourceFeatureId": "1520",
+      "status": "CONFIRMED",
+      "constituency": "MAVOKO",
+      "county": "MACHAKOS"
+    },
+    {
+      "wardCode": "016-081-0401",
+      "wardName": "MACHAKOS CENTRAL",
+      "wardId": "b60f1b81-9080-415e-a2c8-e9e275c3fb07",
+      "sourceFeatureId": "1525",
+      "status": "CONFIRMED",
+      "constituency": "MACHAKOS TOWN",
+      "county": "MACHAKOS"
+    },
+    {
+      "wardCode": "017-083-0416",
+      "wardName": "KALAWA",
+      "wardId": "7df483de-dfcb-496a-9ab6-57a96c69dc89",
+      "sourceFeatureId": "416",
+      "status": "PROPOSED",
+      "constituency": "MBOONI",
+      "county": "MAKUENI"
+    },
+    {
+      "wardCode": "017-086-0425",
+      "wardName": "MUVAU/KIKUUMINI",
+      "wardId": "a7b0e299-7a6b-416d-9e27-2dac6a112b74",
+      "sourceFeatureId": "425",
+      "status": "PROPOSED",
+      "constituency": "MAKUENI",
+      "county": "MAKUENI"
+    },
+    {
+      "wardCode": "018-089-0445",
+      "wardName": "NJABINI\\KIBURU",
+      "wardId": "c5a8db1b-a53c-402d-8ed6-8fb057bd938f",
+      "sourceFeatureId": "445",
+      "status": "PROPOSED",
+      "constituency": "KINANGOP",
+      "county": "NYANDARUA"
+    },
+    {
+      "wardCode": "018-093-0463",
+      "wardName": "KIRIITA",
+      "wardId": "22e1acc7-174d-406f-8376-dafb25e5667b",
+      "sourceFeatureId": "463",
+      "status": "PROPOSED",
+      "constituency": "NDARAGWA",
+      "county": "NYANDARUA"
+    },
+    {
+      "wardCode": "019-094-0466",
+      "wardName": "DEDAN KIMANTHI",
+      "wardId": "0aa1b471-5441-43cb-a2e5-69148fc2023a",
+      "sourceFeatureId": "466",
+      "status": "PROPOSED",
+      "constituency": "TETU",
+      "county": "NYERI"
+    },
+    {
+      "wardCode": "019-096-0479",
+      "wardName": "IRIAINI",
+      "wardId": "968cb706-79c5-4948-b29a-27ba5523bfe3",
+      "sourceFeatureId": "479",
+      "status": "PROPOSED",
+      "constituency": "MATHIRA",
+      "county": "NYERI"
+    },
+    {
+      "wardCode": "019-097-0484",
+      "wardName": "IRIA-INI",
+      "wardId": "38e7fc88-738f-409c-b0a0-8bb1b6f376de",
+      "sourceFeatureId": "484",
+      "status": "PROPOSED",
+      "constituency": "OTHAYA",
+      "county": "NYERI"
+    },
+    {
+      "wardCode": "019-099-0494",
+      "wardName": "RURING'U",
+      "wardId": "bf34865c-98a0-4ec4-a0bc-9e3440200dad",
+      "sourceFeatureId": "494",
+      "status": "PROPOSED",
+      "constituency": "NYERI TOWN",
+      "county": "NYERI"
+    },
+    {
+      "wardCode": "020-101-0506",
+      "wardName": "NJUKIINI",
+      "wardId": "c37de66e-ff2e-4619-87de-a33904a3192c",
+      "sourceFeatureId": "506",
+      "status": "PROPOSED",
+      "constituency": "GICHUGU",
+      "county": "KIRINYAGA"
+    },
+    {
+      "wardCode": "021-108-0536",
+      "wardName": "KAMAHUHA",
+      "wardId": "cba29c58-c215-45a5-a69f-dc0bf9b920c0",
+      "sourceFeatureId": "2113",
+      "status": "PROPOSED",
+      "constituency": "MARAGWA",
+      "county": "MURANG'A"
+    },
+    {
+      "wardCode": "022-114-0564",
+      "wardName": "TOWNSHIP",
+      "wardId": "621cf073-c25f-45b4-9b19-621e426e514c",
+      "sourceFeatureId": "2234",
+      "status": "PROPOSED",
+      "constituency": "THIKA TOWN",
+      "county": "KIAMBU"
+    },
+    {
+      "wardCode": "022-117-0585",
+      "wardName": "TOWNSHIP",
+      "wardId": "ecf34be2-fd2f-4ea0-bb87-72091730fe24",
+      "sourceFeatureId": "2195",
+      "status": "PROPOSED",
+      "constituency": "KIAMBU",
+      "county": "KIAMBU"
+    },
+    {
+      "wardCode": "027-141-0704",
+      "wardName": "SEGERO/BARSOMBE",
+      "wardId": "3e937eaa-b072-4c96-8111-53f554f0be2b",
+      "sourceFeatureId": "2131",
+      "status": "PROPOSED",
+      "constituency": "SOY",
+      "county": "UASIN GISHU"
+    },
+    {
+      "wardCode": "027-146-0729",
+      "wardName": "TULWET/CHUIYAT",
+      "wardId": "326e4f4d-5403-4c5c-a2e3-875469d5d327",
+      "sourceFeatureId": "2156",
+      "status": "PROPOSED",
+      "constituency": "KESSES",
+      "county": "UASIN GISHU"
+    },
+    {
+      "wardCode": "028-148-0737",
+      "wardName": "CHERANG'ANY/CHEBORORWA",
+      "wardId": "7c971bd4-d677-45e7-8c20-ba99dbc17da0",
+      "sourceFeatureId": "737",
+      "status": "PROPOSED",
+      "constituency": "MARAKWET WEST",
+      "county": "ELGEYO/MARAKWET"
+    },
+    {
+      "wardCode": "029-151-0752",
+      "wardName": "TINDIRET",
+      "wardId": "1731d45f-0856-4303-844b-698cf0176890",
+      "sourceFeatureId": "752",
+      "status": "PROPOSED",
+      "constituency": "TINDERET",
+      "county": "NANDI"
+    },
+    {
+      "wardCode": "029-154-0765",
+      "wardName": "CHEMUNDU/KAPNG'ETUNY",
+      "wardId": "2ef8cc02-c266-4524-bd8d-5d345bd768bf",
+      "sourceFeatureId": "765",
+      "status": "PROPOSED",
+      "constituency": "CHESUMEI",
+      "county": "NANDI"
+    },
+    {
+      "wardCode": "029-154-0767",
+      "wardName": "LELMOKWO/NGECHEK",
+      "wardId": "174df666-f588-43da-986a-62ce1b783edb",
+      "sourceFeatureId": "767",
+      "status": "PROPOSED",
+      "constituency": "CHESUMEI",
+      "county": "NANDI"
+    },
+    {
+      "wardCode": "029-154-0769",
+      "wardName": "KIPTUYA",
+      "wardId": "cff89c23-bbe8-4736-8ab0-ceae18b97d46",
+      "sourceFeatureId": "769",
+      "status": "PROPOSED",
+      "constituency": "CHESUMEI",
+      "county": "NANDI"
+    },
+    {
+      "wardCode": "030-157-0785",
+      "wardName": "LOIYAMOROCK",
+      "wardId": "294efa88-d56d-4af0-badf-796cf61f8605",
+      "sourceFeatureId": "785",
+      "status": "PROPOSED",
+      "constituency": "TIATY",
+      "county": "BARINGO"
+    },
+    {
+      "wardCode": "030-158-0790",
+      "wardName": "SAIMO/KIPSARAMAN",
+      "wardId": "c4a6441d-01a8-4bbf-9520-6d9ae689521c",
+      "sourceFeatureId": "790",
+      "status": "PROPOSED",
+      "constituency": "BARINGO NORTH",
+      "county": "BARINGO"
+    },
+    {
+      "wardCode": "030-160-0799",
+      "wardName": "ILCHAMUS",
+      "wardId": "2adf0073-85ae-4e47-93fe-bea2ee6806d5",
+      "sourceFeatureId": "799",
+      "status": "PROPOSED",
+      "constituency": "BARINGO SOUTH",
+      "county": "BARINGO"
+    },
+    {
+      "wardCode": "032-168-0836",
+      "wardName": "BIASHARA",
+      "wardId": "d9ec6086-8b7f-4f1b-b4c3-327914b7ff71",
+      "sourceFeatureId": "1750",
+      "status": "PROPOSED",
+      "constituency": "NAIVASHA",
+      "county": "NAKURU"
+    },
+    {
+      "wardCode": "032-168-0840",
+      "wardName": "MAIELLA",
+      "wardId": "a2180ce6-eeff-4b0a-b879-749538d4cf13",
+      "sourceFeatureId": "1754",
+      "status": "PROPOSED",
+      "constituency": "NAIVASHA",
+      "county": "NAKURU"
+    },
+    {
+      "wardCode": "032-169-0848",
+      "wardName": "MURINDATI",
+      "wardId": "89b59c97-3838-4377-a6c5-fb3d4f503453",
+      "sourceFeatureId": "1762",
+      "status": "PROPOSED",
+      "constituency": "GILGIL",
+      "county": "NAKURU"
+    },
+    {
+      "wardCode": "032-176-0876",
+      "wardName": "BIASHARA",
+      "wardId": "54985324-b0c7-4b93-ac66-8c6eb7c33e1d",
+      "sourceFeatureId": "1790",
+      "status": "PROPOSED",
+      "constituency": "NAKURU TOWN EAST",
+      "county": "NAKURU"
+    },
+    {
+      "wardCode": "033-178-0887",
+      "wardName": "ILKERIN",
+      "wardId": "460e03b5-0910-4747-b30f-207208dd478a",
+      "sourceFeatureId": "2164",
+      "status": "PROPOSED",
+      "constituency": "EMURUA DIKIRR",
+      "county": "NAROK"
+    },
+    {
+      "wardCode": "033-179-0891",
+      "wardName": "OLPUSIMORU",
+      "wardId": "167bc97f-b00a-49c3-89aa-12cb039b517d",
+      "sourceFeatureId": "2168",
+      "status": "PROPOSED",
+      "constituency": "NAROK NORTH",
+      "county": "NAROK"
+    },
+    {
+      "wardCode": "033-182-0907",
+      "wardName": "ILMOTIOK",
+      "wardId": "3b08e420-c73a-46bd-b21d-d97e4d9d8273",
+      "sourceFeatureId": "2184",
+      "status": "PROPOSED",
+      "constituency": "NAROK WEST",
+      "county": "NAROK"
+    },
+    {
+      "wardCode": "034-187-0931",
+      "wardName": "ENTONET/LENKISIM",
+      "wardId": "e10095aa-01f4-4cbe-a654-26ebfb3a3950",
+      "sourceFeatureId": "931",
+      "status": "PROPOSED",
+      "constituency": "KAJIADO SOUTH",
+      "county": "KAJIADO"
+    },
+    {
+      "wardCode": "034-187-0932",
+      "wardName": "MBIRIKANI/ESELENKEI",
+      "wardId": "cd493b34-b1f9-4e70-9d6b-4ab6106a7aa0",
+      "sourceFeatureId": "932",
+      "status": "PROPOSED",
+      "constituency": "KAJIADO SOUTH",
+      "county": "KAJIADO"
+    },
+    {
+      "wardCode": "037-201-1007",
+      "wardName": "SHIRUGU-MUGAI",
+      "wardId": "3d70928e-4687-4d5c-baf7-c2737921c008",
+      "sourceFeatureId": "1661",
+      "status": "PROPOSED",
+      "constituency": "MALAVA",
+      "county": "KAKAMEGA"
+    },
+    {
+      "wardCode": "037-203-1015",
+      "wardName": "INGOSTSE-MATHIA",
+      "wardId": "842098f6-7111-4b3c-a0b5-1cac82855976",
+      "sourceFeatureId": "1669",
+      "status": "PROPOSED",
+      "constituency": "NAVAKHOLO",
+      "county": "KAKAMEGA"
+    },
+    {
+      "wardCode": "037-203-1016",
+      "wardName": "SHINOYI-SHIKOMARI-ESUMEYIA",
+      "wardId": "6f907c68-f917-4c64-9d23-b8c584129c45",
+      "sourceFeatureId": "1670",
+      "status": "PROPOSED",
+      "constituency": "NAVAKHOLO",
+      "county": "KAKAMEGA"
+    },
+    {
+      "wardCode": "039-216-1079",
+      "wardName": "KAPKATENY",
+      "wardId": "64838822-fe48-4e7d-8279-30f9af6d2845",
+      "sourceFeatureId": "1603",
+      "status": "PROPOSED",
+      "constituency": "MT. ELGON",
+      "county": "BUNGOMA"
+    },
+    {
+      "wardCode": "040-227-1134",
+      "wardName": "BUKHAYO NORTH/WALTSI",
+      "wardId": "abc5de5c-7ed5-42be-9a59-024b1d753bef",
+      "sourceFeatureId": "1718",
+      "status": "PROPOSED",
+      "constituency": "NAMBALE",
+      "county": "BUSIA"
+    },
+    {
+      "wardCode": "042-239-1193",
+      "wardName": "KISUMU NORTH",
+      "wardId": "c77c54a1-4e5c-4b98-8456-00b649ac39cc",
+      "sourceFeatureId": "1917",
+      "status": "PROPOSED",
+      "constituency": "KISUMU WEST",
+      "county": "KISUMU"
+    },
+    {
+      "wardCode": "043-250-1248",
+      "wardName": "KABUOCH NORTH",
+      "wardId": "f5ad734e-52ca-4e68-a8a2-e8dc28070e2f",
+      "sourceFeatureId": "1562",
+      "status": "PROPOSED",
+      "constituency": "NDHIWA",
+      "county": "HOMA BAY"
+    },
+    {
+      "wardCode": "043-252-1259",
+      "wardName": "KAKSINGRI WEST",
+      "wardId": "ad650d91-99a5-46f4-acae-a148c2a0837b",
+      "sourceFeatureId": "1573",
+      "status": "PROPOSED",
+      "constituency": "SUBA SOUTH",
+      "county": "HOMA BAY"
+    },
+    {
+      "wardCode": "043-252-1260",
+      "wardName": "RUMA-KAKSINGRI",
+      "wardId": "499901d1-fd58-4733-bd3e-14bbd5294c57",
+      "sourceFeatureId": "1574",
+      "status": "PROPOSED",
+      "constituency": "SUBA SOUTH",
+      "county": "HOMA BAY"
+    },
+    {
+      "wardCode": "044-256-1274",
+      "wardName": "WASWETA II",
+      "wardId": "191ab7fe-8efc-432c-8341-fd42ada198b9",
+      "sourceFeatureId": "1467",
+      "status": "PROPOSED",
+      "constituency": "SUNA WEST",
+      "county": "MIGORI"
+    },
+    {
+      "wardCode": "044-259-1290",
+      "wardName": "BUKIRA CENTRL/IKEREGE",
+      "wardId": "9da96689-2af9-4d0e-a600-c3ca5df30e85",
+      "sourceFeatureId": "1483",
+      "status": "PROPOSED",
+      "constituency": "KURIA WEST",
+      "county": "MIGORI"
+    },
+    {
+      "wardCode": "044-259-1292",
+      "wardName": "MAKERERO",
+      "wardId": "37d46dfb-0e99-4a37-871a-d1c95fde6c1f",
+      "sourceFeatureId": "1485",
+      "status": "PROPOSED",
+      "constituency": "KURIA WEST",
+      "county": "MIGORI"
+    },
+    {
+      "wardCode": "045-264-1319",
+      "wardName": "BASI BOGETAORIO",
+      "wardId": "2a491ae8-a8a0-4868-8a58-23f2e49cd5cd",
+      "sourceFeatureId": "1981",
+      "status": "PROPOSED",
+      "constituency": "BOBASI",
+      "county": "KISII"
+    },
+    {
+      "wardCode": "045-267-1332",
+      "wardName": "KISII CENTRAL",
+      "wardId": "f5596c2c-4c49-4fab-bd2b-d4dd12580d73",
+      "sourceFeatureId": "1994",
+      "status": "PROPOSED",
+      "constituency": "NYARIBARI CHACHE",
+      "county": "KISII"
+    },
+    {
+      "wardCode": "045-269-1344",
+      "wardName": "KITUTU CENTRAL",
+      "wardId": "f7bb668c-667a-4d86-adb1-9fbd88d307de",
+      "sourceFeatureId": "2006",
+      "status": "PROPOSED",
+      "constituency": "KITUTU CHACHE SOUTH",
+      "county": "KISII"
+    },
+    {
+      "wardCode": "046-270-1348",
+      "wardName": "KEMERA",
+      "wardId": "9f30169b-ac51-410b-8dcb-ce242bde28de",
+      "sourceFeatureId": "1947",
+      "status": "PROPOSED",
+      "constituency": "KITUTU MASABA",
+      "county": "NYAMIRA"
+    },
+    {
+      "wardCode": "047-277-1383",
+      "wardName": "MUGUMU-INI",
+      "wardId": "75690f5e-ce6e-46d9-82bf-53a41aebbf7c",
+      "sourceFeatureId": "2024",
+      "status": "PROPOSED",
+      "constituency": "LANGATA",
+      "county": "Nairobi"
+    },
+    {
+      "wardCode": "047-281-1401",
+      "wardName": "BABA DOGO",
+      "wardId": "fbd6b578-2d5e-4baf-b361-78f65d7fcc4d",
+      "sourceFeatureId": "2042",
+      "status": "PROPOSED",
+      "constituency": "RUARAKA",
+      "county": "Nairobi"
+    },
+    {
+      "wardCode": "047-285-1422",
+      "wardName": "LOWER SAVANNAH",
+      "wardId": "bee362ee-f2bd-497b-91db-4abd4da1ffa5",
+      "sourceFeatureId": "2063",
+      "status": "PROPOSED",
+      "constituency": "EMBAKASI EAST",
+      "county": "Nairobi"
+    }
+  ],
+  "expectedFinalWardBoundaryCount": 1447,
+  "databaseWritesPerformed": true
+}

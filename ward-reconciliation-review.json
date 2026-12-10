@@ -1,0 +1,4066 @@
+{
+  "generatedAt": "2026-12-09T10:30:22.012Z",
+  "summary": {
+    "sourceFeatures": 1450,
+    "exactMatches": 1360,
+    "unmatchedSource": 90,
+    "fuzzyCandidateRows": 86,
+    "unmatchedDatabaseCount": 90
+  },
+  "unmatchedSourceFeatures": [
+    {
+      "source": {
+        "gid": 1467,
+        "uid": "KwrilS23iAS",
+        "county": "Migori",
+        "subcounty": "Suna West Sub County",
+        "ward": "Waseweta Ii Ward",
+        "scuid": "VtuwXD7O1O9",
+        "cuid": "fVra3Pwta0Q"
+      },
+      "candidates": [
+        {
+          "ward": "WASWETA II",
+          "constituency": "SUNA WEST",
+          "code": "044-256-1274",
+          "officialCode": "1274",
+          "score": 0.9091
+        },
+        {
+          "ward": "WASIMBETE",
+          "constituency": "SUNA WEST",
+          "code": "044-256-1276",
+          "officialCode": "1276",
+          "score": 0.3636
+        },
+        {
+          "ward": "WEST SAKWA",
+          "constituency": "AWENDO",
+          "code": "044-254-1267",
+          "officialCode": "1267",
+          "score": 0.2727
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1520,
+        "uid": "ZlcAxf7QN8c",
+        "county": "Machakos",
+        "subcounty": "Athi River Sub County",
+        "ward": "Mathatani Ward",
+        "scuid": "BxfsSc6Svrc",
+        "cuid": "yhCUgGcCcOo"
+      },
+      "candidates": [
+        {
+          "ward": "MUTHWANI",
+          "constituency": "MAVOKO",
+          "code": "016-080-0396",
+          "officialCode": "0396",
+          "score": 0.6667
+        },
+        {
+          "ward": "MUTHETHENI",
+          "constituency": "MWALA",
+          "code": "016-082-0408",
+          "officialCode": "0408",
+          "score": 0.6
+        },
+        {
+          "ward": "KITHIMANI",
+          "constituency": "YATTA",
+          "code": "016-076-0378",
+          "officialCode": "0378",
+          "score": 0.5556
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1525,
+        "uid": "bSXsHJ4bnCw",
+        "county": "Machakos",
+        "subcounty": "Machakos Sub County",
+        "ward": "Township Ward",
+        "scuid": "KXc4ez8OAFz",
+        "cuid": "yhCUgGcCcOo"
+      },
+      "candidates": [
+        {
+          "ward": "KINANIE",
+          "constituency": "MAVOKO",
+          "code": "016-080-0395",
+          "officialCode": "0395",
+          "score": 0.25
+        },
+        {
+          "ward": "MASII",
+          "constituency": "MWALA",
+          "code": "016-082-0407",
+          "officialCode": "0407",
+          "score": 0.25
+        },
+        {
+          "ward": "KANGUNDO NORTH",
+          "constituency": "KANGUNDO",
+          "code": "016-077-0381",
+          "officialCode": "0381",
+          "score": 0.1429
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1562,
+        "uid": "MLB4Nr73Nsh",
+        "county": "Homa Bay",
+        "subcounty": "Ndhiwa Sub County",
+        "ward": "Kabouch North Ward",
+        "scuid": "i2Y2fyNoFyZ",
+        "cuid": "nK0A12Q7MvS"
+      },
+      "candidates": [
+        {
+          "ward": "KABUOCH NORTH",
+          "constituency": "NDHIWA",
+          "code": "043-250-1248",
+          "officialCode": "1248",
+          "score": 0.8462
+        },
+        {
+          "ward": "KABUOCH SOUTH/PALA",
+          "constituency": "NDHIWA",
+          "code": "043-250-1249",
+          "officialCode": "1249",
+          "score": 0.5
+        },
+        {
+          "ward": "KABONDO EAST",
+          "constituency": "KABONDO KASIPUL",
+          "code": "043-246-1226",
+          "officialCode": "1226",
+          "score": 0.4615
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1603,
+        "uid": "WIQaiUzKu6p",
+        "county": "Bungoma",
+        "subcounty": "Cheptais Sub County",
+        "ward": "Kakateny Ward",
+        "scuid": "NZphHeczehh",
+        "cuid": "KGHhQ5GLd4k"
+      },
+      "candidates": [
+        {
+          "ward": "KAPKATENY",
+          "constituency": "MT. ELGON",
+          "code": "039-216-1079",
+          "officialCode": "1079",
+          "score": 0.8889
+        },
+        {
+          "ward": "KAPTAMA",
+          "constituency": "MT. ELGON",
+          "code": "039-216-1080",
+          "officialCode": "1080",
+          "score": 0.375
+        },
+        {
+          "ward": "KIMAETI",
+          "constituency": "BUMULA",
+          "code": "039-219-1093",
+          "officialCode": "1093",
+          "score": 0.375
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1661,
+        "uid": "pCenQt4VPGz",
+        "county": "Kakamega",
+        "subcounty": "Malava Sub County",
+        "ward": "Shirungu-mugai Ward",
+        "scuid": "ES1CWa4AJmJ",
+        "cuid": "BjC1xL40gHo"
+      },
+      "candidates": [
+        {
+          "ward": "SHIRUGU-MUGAI",
+          "constituency": "MALAVA",
+          "code": "037-201-1007",
+          "officialCode": "1007",
+          "score": 0.9286
+        },
+        {
+          "ward": "MALAHA/ISONGO/MAKUNGA",
+          "constituency": "MUMIAS EAST",
+          "code": "037-205-1025",
+          "officialCode": "1025",
+          "score": 0.381
+        },
+        {
+          "ward": "MAUTUMA",
+          "constituency": "LUGARI",
+          "code": "037-199-0991",
+          "officialCode": "0991",
+          "score": 0.2857
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1669,
+        "uid": "px3RqXi1FU6",
+        "county": "Kakamega",
+        "subcounty": "Navakholo Sub County",
+        "ward": "Ingoste-matiha Ward",
+        "scuid": "G6PJ5kFVAuO",
+        "cuid": "BjC1xL40gHo"
+      },
+      "candidates": [
+        {
+          "ward": "INGOSTSE-MATHIA",
+          "constituency": "NAVAKHOLO",
+          "code": "037-203-1015",
+          "officialCode": "1015",
+          "score": 0.8
+        },
+        {
+          "ward": "EAST WANGA",
+          "constituency": "MUMIAS EAST",
+          "code": "037-205-1026",
+          "officialCode": "1026",
+          "score": 0.3571
+        },
+        {
+          "ward": "NZOIA",
+          "constituency": "LIKUYANI",
+          "code": "037-200-1000",
+          "officialCode": "1000",
+          "score": 0.2857
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1670,
+        "uid": "rFlaJBkq35x",
+        "county": "Kakamega",
+        "subcounty": "Navakholo Sub County",
+        "ward": "Shinoyi-shikomari-esumeiya Ward",
+        "scuid": "G6PJ5kFVAuO",
+        "cuid": "BjC1xL40gHo"
+      },
+      "candidates": [
+        {
+          "ward": "SHINOYI-SHIKOMARI-ESUMEYIA",
+          "constituency": "NAVAKHOLO",
+          "code": "037-203-1016",
+          "officialCode": "1016",
+          "score": 0.9231
+        },
+        {
+          "ward": "MANDA-SHIVANGA",
+          "constituency": "MALAVA",
+          "code": "037-201-1006",
+          "officialCode": "1006",
+          "score": 0.2692
+        },
+        {
+          "ward": "SHIRUGU-MUGAI",
+          "constituency": "MALAVA",
+          "code": "037-201-1007",
+          "officialCode": "1007",
+          "score": 0.2692
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 961,
+        "uid": null,
+        "county": "KERICHO",
+        "subcounty": "AINAMOI",
+        "ward": "BELGUT",
+        "scuid": null,
+        "cuid": null
+      },
+      "candidates": [
+        {
+          "ward": "CHEPLANGET",
+          "constituency": "BURETI",
+          "code": "035-191-0955",
+          "officialCode": "0955",
+          "score": 0.4
+        },
+        {
+          "ward": "SOLIAT",
+          "constituency": "SIGOWET/SOIN",
+          "code": "035-193-0964",
+          "officialCode": "0964",
+          "score": 0.3333
+        },
+        {
+          "ward": "KAPLELARTET",
+          "constituency": "SIGOWET/SOIN",
+          "code": "035-193-0963",
+          "officialCode": "0963",
+          "score": 0.2727
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1483,
+        "uid": "mLrXAhflEvn",
+        "county": "Migori",
+        "subcounty": "Kuria West Sub County",
+        "ward": "Bukira Central/ikerege Ward",
+        "scuid": "jtBjNpL9FXS",
+        "cuid": "fVra3Pwta0Q"
+      },
+      "candidates": [
+        {
+          "ward": "BUKIRA CENTRL/IKEREGE",
+          "constituency": "KURIA WEST",
+          "code": "044-259-1290",
+          "officialCode": "1290",
+          "score": 0.9545
+        },
+        {
+          "ward": "SUNA CENTRAL",
+          "constituency": "SUNA EAST",
+          "code": "044-255-1270",
+          "officialCode": "1270",
+          "score": 0.4545
+        },
+        {
+          "ward": "BUKIRA EAST",
+          "constituency": "KURIA WEST",
+          "code": "044-259-1289",
+          "officialCode": "1289",
+          "score": 0.4091
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 105,
+        "uid": "khU4bMjWLt6",
+        "county": "LAMU",
+        "subcounty": "LAMU WEST",
+        "ward": "MKOMAMI",
+        "scuid": "Lfxw0DfD4jN",
+        "cuid": "NjWSbQTwys4"
+      },
+      "candidates": [
+        {
+          "ward": "MKOMANI",
+          "constituency": "LAMU WEST",
+          "code": "005-022-0105",
+          "officialCode": "0105",
+          "score": 0.8571
+        },
+        {
+          "ward": "MKUNUMBI",
+          "constituency": "LAMU WEST",
+          "code": "005-022-0107",
+          "officialCode": "0107",
+          "score": 0.5
+        },
+        {
+          "ward": "BAHARI",
+          "constituency": "LAMU WEST",
+          "code": "005-022-0110",
+          "officialCode": "0110",
+          "score": 0.2857
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1485,
+        "uid": "CpQX2anrUJk",
+        "county": "Migori",
+        "subcounty": "Kuria West Sub County",
+        "ward": "Mokerero Ward",
+        "scuid": "jtBjNpL9FXS",
+        "cuid": "fVra3Pwta0Q"
+      },
+      "candidates": [
+        {
+          "ward": "MAKERERO",
+          "constituency": "KURIA WEST",
+          "code": "044-259-1292",
+          "officialCode": "1292",
+          "score": 0.875
+        },
+        {
+          "ward": "KAKRAO",
+          "constituency": "SUNA EAST",
+          "code": "044-255-1271",
+          "officialCode": "1271",
+          "score": 0.375
+        },
+        {
+          "ward": "KALER",
+          "constituency": "NYATIKE",
+          "code": "044-258-1286",
+          "officialCode": "1286",
+          "score": 0.375
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1499,
+        "uid": "PUxylhB5rfi",
+        "county": "Machakos",
+        "subcounty": "Masinga Sub County",
+        "ward": "Mananja Ward",
+        "scuid": "hpcb7MYi6nc",
+        "cuid": "yhCUgGcCcOo"
+      },
+      "candidates": [
+        {
+          "ward": "KATANGI",
+          "constituency": "YATTA",
+          "code": "016-076-0380",
+          "officialCode": "0380",
+          "score": 0.4286
+        },
+        {
+          "ward": "KINANIE",
+          "constituency": "MAVOKO",
+          "code": "016-080-0395",
+          "officialCode": "0395",
+          "score": 0.4286
+        },
+        {
+          "ward": "KALAMA",
+          "constituency": "MACHAKOS TOWN",
+          "code": "016-081-0398",
+          "officialCode": "0398",
+          "score": 0.4286
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1514,
+        "uid": "kTPK3jU6vdp",
+        "county": "Machakos",
+        "subcounty": "Kathiani Sub County",
+        "ward": "Mitamboni Ward",
+        "scuid": "iCey76HYgLP",
+        "cuid": "yhCUgGcCcOo"
+      },
+      "candidates": [
+        {
+          "ward": "MITABONI",
+          "constituency": "KATHIANI",
+          "code": "016-079-0390",
+          "officialCode": "0390",
+          "score": 0.8889
+        },
+        {
+          "ward": "KITHIMANI",
+          "constituency": "YATTA",
+          "code": "016-076-0378",
+          "officialCode": "0378",
+          "score": 0.4444
+        },
+        {
+          "ward": "MUTHWANI",
+          "constituency": "MAVOKO",
+          "code": "016-080-0396",
+          "officialCode": "0396",
+          "score": 0.4444
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1573,
+        "uid": "zwpctzVflwm",
+        "county": "Homa Bay",
+        "subcounty": "Suba Sub County",
+        "ward": "Kaksingiri West Ward",
+        "scuid": "HoRW5aISmiD",
+        "cuid": "nK0A12Q7MvS"
+      },
+      "candidates": [
+        {
+          "ward": "KAKSINGRI WEST",
+          "constituency": "SUBA SOUTH",
+          "code": "043-252-1259",
+          "officialCode": "1259",
+          "score": 0.9333
+        },
+        {
+          "ward": "KABONDO WEST",
+          "constituency": "KABONDO KASIPUL",
+          "code": "043-246-1227",
+          "officialCode": "1227",
+          "score": 0.5333
+        },
+        {
+          "ward": "KABONDO EAST",
+          "constituency": "KABONDO KASIPUL",
+          "code": "043-246-1226",
+          "officialCode": "1226",
+          "score": 0.4
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 137,
+        "uid": "OoG4wdaPLM8",
+        "county": "GARISSA",
+        "subcounty": "Balambala Sub County",
+        "ward": "Jarajara Ward",
+        "scuid": "FGBNPr91pXH",
+        "cuid": "uyOrcHZBpW0"
+      },
+      "candidates": [
+        {
+          "ward": "JARA JARA",
+          "constituency": "BALAMBALA",
+          "code": "007-028-0137",
+          "officialCode": "0137",
+          "score": 0.8889
+        },
+        {
+          "ward": "JARAJILA",
+          "constituency": "FAFI",
+          "code": "007-031-0154",
+          "officialCode": "0154",
+          "score": 0.75
+        },
+        {
+          "ward": "DAMAJALE",
+          "constituency": "DADAAB",
+          "code": "007-030-0149",
+          "officialCode": "0149",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1574,
+        "uid": "UGCu7Ut7H7M",
+        "county": "Homa Bay",
+        "subcounty": "Suba Sub County",
+        "ward": "Ruma-kaksingiri East Ward",
+        "scuid": "HoRW5aISmiD",
+        "cuid": "nK0A12Q7MvS"
+      },
+      "candidates": [
+        {
+          "ward": "RUMA-KAKSINGRI",
+          "constituency": "SUBA SOUTH",
+          "code": "043-252-1260",
+          "officialCode": "1260",
+          "score": 0.7
+        },
+        {
+          "ward": "KAKSINGRI WEST",
+          "constituency": "SUBA SOUTH",
+          "code": "043-252-1259",
+          "officialCode": "1259",
+          "score": 0.6
+        },
+        {
+          "ward": "HOMA BAY EAST",
+          "constituency": "HOMA BAY TOWN",
+          "code": "043-249-1244",
+          "officialCode": "1244",
+          "score": 0.45
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1718,
+        "uid": "YXM5WOeQkyO",
+        "county": "Busia",
+        "subcounty": "Nambale Sub County",
+        "ward": "Bukhayo North Walatsi Ward",
+        "scuid": "e1J7R103h8I",
+        "cuid": "Tvf1zgVZ0K4"
+      },
+      "candidates": [
+        {
+          "ward": "BUKHAYO NORTH/WALTSI",
+          "constituency": "NAMBALE",
+          "code": "040-227-1134",
+          "officialCode": "1134",
+          "score": 0.9524
+        },
+        {
+          "ward": "BUKHAYO CENTRAL",
+          "constituency": "NAMBALE",
+          "code": "040-227-1136",
+          "officialCode": "1136",
+          "score": 0.5238
+        },
+        {
+          "ward": "BUKHAYO EAST",
+          "constituency": "NAMBALE",
+          "code": "040-227-1135",
+          "officialCode": "1135",
+          "score": 0.4762
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 203,
+        "uid": null,
+        "county": "MANDERA",
+        "subcounty": "MANDERA NORTH",
+        "ward": "MAROTHILE",
+        "scuid": null,
+        "cuid": null
+      },
+      "candidates": [
+        {
+          "ward": "MOROTHILE",
+          "constituency": "MANDERA NORTH",
+          "code": "009-041-0203",
+          "officialCode": "0203",
+          "score": 0.8889
+        },
+        {
+          "ward": "DERKHALE",
+          "constituency": "BANISSA",
+          "code": "009-040-0197",
+          "officialCode": "0197",
+          "score": 0.4444
+        },
+        {
+          "ward": "ARABIA",
+          "constituency": "MANDERA EAST",
+          "code": "009-043-0211",
+          "officialCode": "0211",
+          "score": 0.3333
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 207,
+        "uid": "J9PHxsmBzgD",
+        "county": "MANDERA",
+        "subcounty": "MANDERA SOUTH",
+        "ward": "KOTULO",
+        "scuid": "iGFdm333PJ2",
+        "cuid": "R6f9znhg37c"
+      },
+      "candidates": [
+        {
+          "ward": "KUTULO",
+          "constituency": "MANDERA SOUTH",
+          "code": "009-042-0207",
+          "officialCode": "0207",
+          "score": 0.8333
+        },
+        {
+          "ward": "KHALALIO",
+          "constituency": "MANDERA EAST",
+          "code": "009-043-0214",
+          "officialCode": "0214",
+          "score": 0.375
+        },
+        {
+          "ward": "MOROTHILE",
+          "constituency": "MANDERA NORTH",
+          "code": "009-041-0203",
+          "officialCode": "0203",
+          "score": 0.3333
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 210,
+        "uid": "Z9zNkBFLY9r",
+        "county": "MANDERA",
+        "subcounty": "MANDERA SOUTH",
+        "ward": "SHAMBIR FATUMA",
+        "scuid": "qyhVIMG2rUw",
+        "cuid": "R6f9znhg37c"
+      },
+      "candidates": [
+        {
+          "ward": "SHIMBIR FATUMA",
+          "constituency": "MANDERA SOUTH",
+          "code": "009-042-0210",
+          "officialCode": "0210",
+          "score": 0.9286
+        },
+        {
+          "ward": "ASHABITO",
+          "constituency": "MANDERA NORTH",
+          "code": "009-041-0201",
+          "officialCode": "0201",
+          "score": 0.3571
+        },
+        {
+          "ward": "RHAMU-DIMTU",
+          "constituency": "MANDERA NORTH",
+          "code": "009-041-0205",
+          "officialCode": "0205",
+          "score": 0.3571
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 258,
+        "uid": "QRgp6qqEmVn",
+        "county": "MERU",
+        "subcounty": "Igembe Central Sub County",
+        "ward": "Kiengu/Igembe East ward",
+        "scuid": "TPfcUHno8oP",
+        "cuid": "Y52XNJ50hYb"
+      },
+      "candidates": [
+        {
+          "ward": "IGEMBE EAST",
+          "constituency": "IGEMBE CENTRAL",
+          "code": "012-052-0258",
+          "officialCode": "0258",
+          "score": 0.6111
+        },
+        {
+          "ward": "NTIMA EAST",
+          "constituency": "NORTH IMENTI",
+          "code": "012-056-0277",
+          "officialCode": "0277",
+          "score": 0.4444
+        },
+        {
+          "ward": "IGOJI EAST",
+          "constituency": "SOUTH IMENTI",
+          "code": "012-059-0291",
+          "officialCode": "0291",
+          "score": 0.4444
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 284,
+        "uid": "LXCb2xO5iF7",
+        "county": "MERU",
+        "subcounty": "Buuri Sub County",
+        "ward": "Ruiru Rwawera Ward",
+        "scuid": "xN5aPo4ZOIt",
+        "cuid": "Y52XNJ50hYb"
+      },
+      "candidates": [
+        {
+          "ward": "RUIRI/RWARERA",
+          "constituency": "BUURI",
+          "code": "012-057-0284",
+          "officialCode": "0284",
+          "score": 0.8462
+        },
+        {
+          "ward": "KIIRUA/NAARI",
+          "constituency": "BUURI",
+          "code": "012-057-0283",
+          "officialCode": "0283",
+          "score": 0.3846
+        },
+        {
+          "ward": "ATHIRU RUUJINE",
+          "constituency": "IGEMBE CENTRAL",
+          "code": "012-052-0257",
+          "officialCode": "0257",
+          "score": 0.3571
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 285,
+        "uid": "FJJRq7O0QcB",
+        "county": "MERU",
+        "subcounty": "Imenti Central Sub County",
+        "ward": "Mwangathia Ward",
+        "scuid": "OnNcTsJgfvL",
+        "cuid": "Y52XNJ50hYb"
+      },
+      "candidates": [
+        {
+          "ward": "MWANGANTHIA",
+          "constituency": "CENTRAL IMENTI",
+          "code": "012-058-0285",
+          "officialCode": "0285",
+          "score": 0.9091
+        },
+        {
+          "ward": "THANGATHA",
+          "constituency": "TIGANIA EAST",
+          "code": "012-055-0271",
+          "officialCode": "0271",
+          "score": 0.7
+        },
+        {
+          "ward": "KANGETA",
+          "constituency": "IGEMBE CENTRAL",
+          "code": "012-052-0260",
+          "officialCode": "0260",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 416,
+        "uid": "EQCXKT8S5SE",
+        "county": "MAKUENI",
+        "subcounty": "Mbooni  Sub County",
+        "ward": "Kalawa/ Kathulumbi Ward",
+        "scuid": "jxjGWCdfsib",
+        "cuid": "BoDytkJQ4Qi"
+      },
+      "candidates": [
+        {
+          "ward": "KITISE/KITHUKI",
+          "constituency": "MAKUENI",
+          "code": "017-086-0427",
+          "officialCode": "0427",
+          "score": 0.4118
+        },
+        {
+          "ward": "KALAWA",
+          "constituency": "MBOONI",
+          "code": "017-083-0416",
+          "officialCode": "0416",
+          "score": 0.3529
+        },
+        {
+          "ward": "MUVAU/KIKUUMINI",
+          "constituency": "MAKUENI",
+          "code": "017-086-0425",
+          "officialCode": "0425",
+          "score": 0.3529
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 425,
+        "uid": "bMFoCdyYs5e",
+        "county": "MAKUENI",
+        "subcounty": "Makueni  Sub County",
+        "ward": "Muvau/Kikumini Ward",
+        "scuid": "AIGIQpolMRn",
+        "cuid": "BoDytkJQ4Qi"
+      },
+      "candidates": [
+        {
+          "ward": "MUVAU/KIKUUMINI",
+          "constituency": "MAKUENI",
+          "code": "017-086-0425",
+          "officialCode": "0425",
+          "score": 0.9333
+        },
+        {
+          "ward": "MAVINDINI",
+          "constituency": "MAKUENI",
+          "code": "017-086-0426",
+          "officialCode": "0426",
+          "score": 0.4286
+        },
+        {
+          "ward": "TULIMANI",
+          "constituency": "MBOONI",
+          "code": "017-083-0411",
+          "officialCode": "0411",
+          "score": 0.3571
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 494,
+        "uid": "h8Uo12ri0RF",
+        "county": "NYERI",
+        "subcounty": "Nyeri Central Sub County",
+        "ward": "RURING'U / Karia Ward",
+        "scuid": "GXnD5lHeanK",
+        "cuid": "ptWVfaCIdVx"
+      },
+      "candidates": [
+        {
+          "ward": "RURING'U",
+          "constituency": "NYERI TOWN",
+          "code": "019-099-0494",
+          "officialCode": "0494",
+          "score": 0.5385
+        },
+        {
+          "ward": "RUGURU",
+          "constituency": "MATHIRA",
+          "code": "019-096-0477",
+          "officialCode": "0477",
+          "score": 0.3846
+        },
+        {
+          "ward": "NAROMORU KIAMATHAGA",
+          "constituency": "KIENI",
+          "code": "019-095-0470",
+          "officialCode": "0470",
+          "score": 0.3158
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 506,
+        "uid": "hnLq51q52zo",
+        "county": "KIRINYAGA",
+        "subcounty": "Kirinyaga East Sub County",
+        "ward": "Njukiine Ward",
+        "scuid": "yOaHQLOLd1H",
+        "cuid": "Ulj33KBau7V"
+      },
+      "candidates": [
+        {
+          "ward": "NJUKIINI",
+          "constituency": "GICHUGU",
+          "code": "020-101-0506",
+          "officialCode": "0506",
+          "score": 0.875
+        },
+        {
+          "ward": "KIINE",
+          "constituency": "NDIA",
+          "code": "020-102-0510",
+          "officialCode": "0510",
+          "score": 0.625
+        },
+        {
+          "ward": "MUKURE",
+          "constituency": "NDIA",
+          "code": "020-102-0509",
+          "officialCode": "0509",
+          "score": 0.375
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1750,
+        "uid": "lW5g42Bv4Rk",
+        "county": "Nakuru",
+        "subcounty": "Naivasha  Sub County",
+        "ward": "Biashara Ward",
+        "scuid": "yZJJPoSGhY6",
+        "cuid": "ob6SxuRcqU4"
+      },
+      "candidates": []
+    },
+    {
+      "source": {
+        "gid": 612,
+        "uid": "yVMtm0p4OeM",
+        "county": "TURKANA",
+        "subcounty": "Turkana North Sub County",
+        "ward": "Lakezone Ward",
+        "scuid": "mWpq607yRXh",
+        "cuid": "kphDeKClFch"
+      },
+      "candidates": [
+        {
+          "ward": "LAKE ZONE",
+          "constituency": "TURKANA NORTH",
+          "code": "023-123-0612",
+          "officialCode": "0612",
+          "score": 0.8889
+        },
+        {
+          "ward": "NAKALALE",
+          "constituency": "TURKANA NORTH",
+          "code": "023-123-0616",
+          "officialCode": "0616",
+          "score": 0.375
+        },
+        {
+          "ward": "KAPEDO/NAPEITOM",
+          "constituency": "TURKANA EAST",
+          "code": "023-128-0638",
+          "officialCode": "0638",
+          "score": 0.3333
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2113,
+        "uid": "H7KVdIvj4Sp",
+        "county": "Muranga",
+        "subcounty": "Muranga South Sub County",
+        "ward": "Kamahuhu Ward",
+        "scuid": "l46g2PZUjoh",
+        "cuid": "ahwTMNAJvrL"
+      },
+      "candidates": [
+        {
+          "ward": "KAMAHUHA",
+          "constituency": "MARAGWA",
+          "code": "021-108-0536",
+          "officialCode": "0536",
+          "score": 0.875
+        },
+        {
+          "ward": "KAMACHARIA",
+          "constituency": "MATHIOYA",
+          "code": "021-105-0521",
+          "officialCode": "0521",
+          "score": 0.5
+        },
+        {
+          "ward": "KAHUMBU",
+          "constituency": "KIGUMO",
+          "code": "021-107-0528",
+          "officialCode": "0528",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 346,
+        "uid": "IgBhlSMshmk",
+        "county": "KITUI",
+        "subcounty": "Kitui West  Sub County",
+        "ward": "Mutongoni Ward",
+        "scuid": "cmWAJB5kCDW",
+        "cuid": "j8o6iO4Njsi"
+      },
+      "candidates": [
+        {
+          "ward": "MUTONGUNI",
+          "constituency": "KITUI WEST",
+          "code": "015-070-0346",
+          "officialCode": "0346",
+          "score": 0.8889
+        },
+        {
+          "ward": "MUMONI",
+          "constituency": "MWINGI NORTH",
+          "code": "015-067-0333",
+          "officialCode": "0333",
+          "score": 0.5556
+        },
+        {
+          "ward": "MATINYANI",
+          "constituency": "KITUI WEST",
+          "code": "015-070-0348",
+          "officialCode": "0348",
+          "score": 0.5556
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 349,
+        "uid": "rWDqxS3mGCY",
+        "county": "KITUI",
+        "subcounty": "Kitui West  Sub County",
+        "ward": "Kwamutonga/kithumula Ward",
+        "scuid": "cmWAJB5kCDW",
+        "cuid": "j8o6iO4Njsi"
+      },
+      "candidates": [
+        {
+          "ward": "KWA MUTONGA/KITHUMULA",
+          "constituency": "KITUI WEST",
+          "code": "015-070-0349",
+          "officialCode": "0349",
+          "score": 0.9524
+        },
+        {
+          "ward": "KWAVONZA/YATTA",
+          "constituency": "KITUI RURAL",
+          "code": "015-071-0352",
+          "officialCode": "0352",
+          "score": 0.45
+        },
+        {
+          "ward": "MUTONGUNI",
+          "constituency": "KITUI WEST",
+          "code": "015-070-0346",
+          "officialCode": "0346",
+          "score": 0.35
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 364,
+        "uid": "qWZAzrzTN2v",
+        "county": "KITUI",
+        "subcounty": "Kitui East Sub County",
+        "ward": "Mutitu/kaliku Ward",
+        "scuid": "d0Gu8FrRM0Y",
+        "cuid": "j8o6iO4Njsi"
+      },
+      "candidates": [
+        {
+          "ward": "MUTITO/KALIKU",
+          "constituency": "KITUI EAST",
+          "code": "015-073-0364",
+          "officialCode": "0364",
+          "score": 0.9231
+        },
+        {
+          "ward": "MATINYANI",
+          "constituency": "KITUI WEST",
+          "code": "015-070-0348",
+          "officialCode": "0348",
+          "score": 0.3846
+        },
+        {
+          "ward": "MIGWANI",
+          "constituency": "MWINGI WEST",
+          "code": "015-068-0338",
+          "officialCode": "0338",
+          "score": 0.3077
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1754,
+        "uid": "fRDUt04TIg5",
+        "county": "Nakuru",
+        "subcounty": "Naivasha  Sub County",
+        "ward": "Maeilla Ward",
+        "scuid": "yZJJPoSGhY6",
+        "cuid": "ob6SxuRcqU4"
+      },
+      "candidates": [
+        {
+          "ward": "MAIELLA",
+          "constituency": "NAIVASHA",
+          "code": "032-168-0840",
+          "officialCode": "0840",
+          "score": 0.7143
+        },
+        {
+          "ward": "MAI MAHIU",
+          "constituency": "NAIVASHA",
+          "code": "032-168-0839",
+          "officialCode": "0839",
+          "score": 0.3333
+        },
+        {
+          "ward": "MURINDATI",
+          "constituency": "GILGIL",
+          "code": "032-169-0848",
+          "officialCode": "0848",
+          "score": 0.3333
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1762,
+        "uid": "mxshI67tMFJ",
+        "county": "Nakuru",
+        "subcounty": "Gilgil Sub County",
+        "ward": "Murindat Ward",
+        "scuid": "hBU8B1KI12P",
+        "cuid": "ob6SxuRcqU4"
+      },
+      "candidates": [
+        {
+          "ward": "MURINDATI",
+          "constituency": "GILGIL",
+          "code": "032-169-0848",
+          "officialCode": "0848",
+          "score": 0.8889
+        },
+        {
+          "ward": "KERINGET",
+          "constituency": "KURESOI SOUTH",
+          "code": "032-170-0850",
+          "officialCode": "0850",
+          "score": 0.5
+        },
+        {
+          "ward": "TURI",
+          "constituency": "MOLO",
+          "code": "032-166-0828",
+          "officialCode": "0828",
+          "score": 0.375
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 650,
+        "uid": "hS0lXNVsykJ",
+        "county": "WEST POKOT",
+        "subcounty": "Pokot Central Sub County",
+        "ward": "Wei wei Ward",
+        "scuid": "SCbMzaOeTuR",
+        "cuid": "XWALbfAPa6n"
+      },
+      "candidates": [
+        {
+          "ward": "WEIWEI",
+          "constituency": "SIGOR",
+          "code": "024-130-0650",
+          "officialCode": "0650",
+          "score": 0.8571
+        },
+        {
+          "ward": "CHEPARERIA",
+          "constituency": "POKOT SOUTH",
+          "code": "024-132-0657",
+          "officialCode": "0657",
+          "score": 0.3
+        },
+        {
+          "ward": "RIWO",
+          "constituency": "KAPENGURIA",
+          "code": "024-129-0641",
+          "officialCode": "0641",
+          "score": 0.2857
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2178,
+        "uid": "u5iwkT3DDNJ",
+        "county": "Narok",
+        "subcounty": "Narok South Sub County",
+        "ward": "Maji Moto/naroosura Ward",
+        "scuid": "bnYzgzYe2Z7",
+        "cuid": "kqJ83J2D72s"
+      },
+      "candidates": [
+        {
+          "ward": "MAJIMOTO/NAROOSURA",
+          "constituency": "NAROK SOUTH",
+          "code": "033-181-0901",
+          "officialCode": "0901",
+          "score": 0.9474
+        },
+        {
+          "ward": "NAIKARRA",
+          "constituency": "NAROK WEST",
+          "code": "033-182-0910",
+          "officialCode": "0910",
+          "score": 0.3158
+        },
+        {
+          "ward": "ANGATA BARIKOI",
+          "constituency": "KILGORIS",
+          "code": "033-177-0883",
+          "officialCode": "0883",
+          "score": 0.2632
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2184,
+        "uid": "ckpYcQagZdJ",
+        "county": "Narok",
+        "subcounty": "Narok West Sub County",
+        "ward": "Ilmotiook Ward",
+        "scuid": "ouA247cg58A",
+        "cuid": "kqJ83J2D72s"
+      },
+      "candidates": [
+        {
+          "ward": "ILMOTIOK",
+          "constituency": "NAROK WEST",
+          "code": "033-182-0907",
+          "officialCode": "0907",
+          "score": 0.8889
+        },
+        {
+          "ward": "MOSIRO",
+          "constituency": "NAROK EAST",
+          "code": "033-180-0897",
+          "officialCode": "0897",
+          "score": 0.4444
+        },
+        {
+          "ward": "ILKERIN",
+          "constituency": "EMURUA DIKIRR",
+          "code": "033-178-0887",
+          "officialCode": "0887",
+          "score": 0.3333
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2195,
+        "uid": "byxif4bfwvo",
+        "county": "Kiambu",
+        "subcounty": "Kiambu Town Sub County",
+        "ward": "Kiambu Township Ward",
+        "scuid": "SBz4c48i24Y",
+        "cuid": "qKzosKQPl6G"
+      },
+      "candidates": [
+        {
+          "ward": "TOWNSHIP",
+          "constituency": "THIKA TOWN",
+          "code": "022-114-0564",
+          "officialCode": "0564",
+          "score": 0.5333
+        },
+        {
+          "ward": "TOWNSHIP",
+          "constituency": "KIAMBU",
+          "code": "022-117-0585",
+          "officialCode": "0585",
+          "score": 0.5333
+        },
+        {
+          "ward": "KIAMWANGI",
+          "constituency": "GATUNDU SOUTH",
+          "code": "022-111-0551",
+          "officialCode": "0551",
+          "score": 0.4
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2234,
+        "uid": "x1SnGzy9rZL",
+        "county": "Kiambu",
+        "subcounty": "Thika Town Sub County",
+        "ward": "Thika Township Ward",
+        "scuid": "YZAZ1a9MIvX",
+        "cuid": "qKzosKQPl6G"
+      },
+      "candidates": [
+        {
+          "ward": "TOWNSHIP",
+          "constituency": "THIKA TOWN",
+          "code": "022-114-0564",
+          "officialCode": "0564",
+          "score": 0.5714
+        },
+        {
+          "ward": "TOWNSHIP",
+          "constituency": "KIAMBU",
+          "code": "022-117-0585",
+          "officialCode": "0585",
+          "score": 0.5714
+        },
+        {
+          "ward": "KIAMWANGI",
+          "constituency": "GATUNDU SOUTH",
+          "code": "022-111-0551",
+          "officialCode": "0551",
+          "score": 0.2857
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1842,
+        "uid": "u36eldinqnE",
+        "county": "Kilifi",
+        "subcounty": "Rabai Sub County",
+        "ward": "Rurumaward",
+        "scuid": "hJf4rt7cvI6",
+        "cuid": "nrI2khZx3d0"
+      },
+      "candidates": [
+        {
+          "ward": "RURUMA",
+          "constituency": "RABAI",
+          "code": "003-014-0068",
+          "officialCode": "0068",
+          "score": 0.6
+        },
+        {
+          "ward": "MARIAKANI",
+          "constituency": "KALOLENI",
+          "code": "003-013-0063",
+          "officialCode": "0063",
+          "score": 0.3
+        },
+        {
+          "ward": "MARAFA",
+          "constituency": "MAGARINI",
+          "code": "003-017-0080",
+          "officialCode": "0080",
+          "score": 0.3
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1899,
+        "uid": "XZNJ3zaiaZH",
+        "county": "Kwale",
+        "subcounty": "Matuga Sub County",
+        "ward": "Waa Ngombeni Ward",
+        "scuid": "wUNEDOnx9uB",
+        "cuid": "N7YETT3A9r1"
+      },
+      "candidates": [
+        {
+          "ward": "KASEMENI",
+          "constituency": "KINANGO",
+          "code": "002-010-0050",
+          "officialCode": "0050",
+          "score": 0.4167
+        },
+        {
+          "ward": "MKONGANI",
+          "constituency": "MATUGA",
+          "code": "002-009-0043",
+          "officialCode": "0043",
+          "score": 0.3333
+        },
+        {
+          "ward": "TSIMBA GOLINI",
+          "constituency": "MATUGA",
+          "code": "002-009-0039",
+          "officialCode": "0039",
+          "score": 0.3077
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1906,
+        "uid": "wfUbX2QagwS",
+        "county": "Kwale",
+        "subcounty": "Kinango Sub County",
+        "ward": "Mackinon Road Ward",
+        "scuid": "LOgbecTRkbp",
+        "cuid": "N7YETT3A9r1"
+      },
+      "candidates": [
+        {
+          "ward": "MACKINNON ROAD",
+          "constituency": "KINANGO",
+          "code": "002-010-0047",
+          "officialCode": "0047",
+          "score": 0.9286
+        },
+        {
+          "ward": "KINONDO",
+          "constituency": "MSAMBWENI",
+          "code": "002-007-0033",
+          "officialCode": "0033",
+          "score": 0.4615
+        },
+        {
+          "ward": "KINANGO",
+          "constituency": "KINANGO",
+          "code": "002-010-0046",
+          "officialCode": "0046",
+          "score": 0.3846
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 305,
+        "uid": "SYuNHyY118o",
+        "county": "THARAKA-NITHI",
+        "subcounty": "Igambang'ombe Sub County",
+        "ward": "Igambang`ombe Ward",
+        "scuid": "yXwsnpFBIPW",
+        "cuid": "T4urHM47nlm"
+      },
+      "candidates": [
+        {
+          "ward": "IGAMBANG'OMBE",
+          "constituency": "CHUKA/IGAMBANG'OMBE",
+          "code": "013-061-0305",
+          "officialCode": "0305",
+          "score": 0.9231
+        },
+        {
+          "ward": "GANGA",
+          "constituency": "MAARA",
+          "code": "013-060-0299",
+          "officialCode": "0299",
+          "score": 0.3077
+        },
+        {
+          "ward": "GATUNGA",
+          "constituency": "THARAKA",
+          "code": "013-062-0306",
+          "officialCode": "0306",
+          "score": 0.3077
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 767,
+        "uid": "iZNVvlnVxm6",
+        "county": "NANDI",
+        "subcounty": "Chesumei Sub County",
+        "ward": "Lelmoko/ngechek Ward",
+        "scuid": "xLWuQq3DjOR",
+        "cuid": "t0J75eHKxz5"
+      },
+      "candidates": [
+        {
+          "ward": "LELMOKWO/NGECHEK",
+          "constituency": "CHESUMEI",
+          "code": "029-154-0767",
+          "officialCode": "0767",
+          "score": 0.9375
+        },
+        {
+          "ward": "KOYO-NDURIO",
+          "constituency": "ALDAI",
+          "code": "029-152-0760",
+          "officialCode": "0760",
+          "score": 0.2667
+        },
+        {
+          "ward": "CHEMUNDU/KAPNG'ETUNY",
+          "constituency": "CHESUMEI",
+          "code": "029-154-0765",
+          "officialCode": "0765",
+          "score": 0.2632
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1790,
+        "uid": "BA2zKL0pmeI",
+        "county": "Nakuru",
+        "subcounty": "Nakuru East  Sub County",
+        "ward": "Biashara Ward",
+        "scuid": "FBJ9Y11esHS",
+        "cuid": "ob6SxuRcqU4"
+      },
+      "candidates": []
+    },
+    {
+      "source": {
+        "gid": 785,
+        "uid": "A7kJTCLxqNq",
+        "county": "BARINGO",
+        "subcounty": "Tiaty Sub County",
+        "ward": "Loiyamorok Ward",
+        "scuid": "Mk4bMOSMRTB",
+        "cuid": "vvOK1BxTbet"
+      },
+      "candidates": [
+        {
+          "ward": "LOIYAMOROCK",
+          "constituency": "TIATY",
+          "code": "030-157-0785",
+          "officialCode": "0785",
+          "score": 0.9091
+        },
+        {
+          "ward": "KOIBATEK",
+          "constituency": "ELDAMA RAVINE",
+          "code": "030-162-0810",
+          "officialCode": "0810",
+          "score": 0.4
+        },
+        {
+          "ward": "TIRIOKO",
+          "constituency": "TIATY",
+          "code": "030-157-0781",
+          "officialCode": "0781",
+          "score": 0.3
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1922,
+        "uid": "UqLylL8NY0G",
+        "county": "Kisumu",
+        "subcounty": "Kisumu Central Sub County",
+        "ward": "Shauri Moyo Kaloleni Ward",
+        "scuid": "OpLt8IgyHop",
+        "cuid": "tAbBVBbueqD"
+      },
+      "candidates": [
+        {
+          "ward": "SHAURIMOYO KALOLENI",
+          "constituency": "KISUMU CENTRAL",
+          "code": "042-240-1198",
+          "officialCode": "1198",
+          "score": 0.95
+        },
+        {
+          "ward": "MARKET MILIMANI",
+          "constituency": "KISUMU CENTRAL",
+          "code": "042-240-1199",
+          "officialCode": "1199",
+          "score": 0.3
+        },
+        {
+          "ward": "EAST KANO/WAWIDHI",
+          "constituency": "NYANDO",
+          "code": "042-242-1206",
+          "officialCode": "1206",
+          "score": 0.3
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 126,
+        "uid": "IawwjaYnKtR",
+        "county": "TAITA TAVETA",
+        "subcounty": "Voi Sub County",
+        "ward": "Sagala Ward",
+        "scuid": "yoGLpCTgjed",
+        "cuid": "QyGNX2DpR4h"
+      },
+      "candidates": [
+        {
+          "ward": "SAGALLA",
+          "constituency": "VOI",
+          "code": "006-026-0126",
+          "officialCode": "0126",
+          "score": 0.8571
+        },
+        {
+          "ward": "CHALA",
+          "constituency": "TAVETA",
+          "code": "006-023-0111",
+          "officialCode": "0111",
+          "score": 0.5
+        },
+        {
+          "ward": "MATA",
+          "constituency": "TAVETA",
+          "code": "006-023-0115",
+          "officialCode": "0115",
+          "score": 0.3333
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2006,
+        "uid": "erVsVGwRwBc",
+        "county": "Kisii",
+        "subcounty": "Kitutu Chache South Sub County",
+        "ward": "Kisii Central Ward",
+        "scuid": "gPR82w2xgJZ",
+        "cuid": "sPkRcDvhGWA"
+      },
+      "candidates": []
+    },
+    {
+      "source": {
+        "gid": 1947,
+        "uid": "ZJdVAPAukav",
+        "county": "Nyamira",
+        "subcounty": "Manga Sub County",
+        "ward": "Kamera Ward",
+        "scuid": "f3AcdRzgTwz",
+        "cuid": "uepLTG8wGWJ"
+      },
+      "candidates": [
+        {
+          "ward": "KEMERA",
+          "constituency": "KITUTU MASABA",
+          "code": "046-270-1348",
+          "officialCode": "1348",
+          "score": 0.8333
+        },
+        {
+          "ward": "BOKEIRA",
+          "constituency": "NORTH MUGIRANGO",
+          "code": "046-272-1359",
+          "officialCode": "1359",
+          "score": 0.4286
+        },
+        {
+          "ward": "NYAMAIYA",
+          "constituency": "WEST MUGIRANGO",
+          "code": "046-271-1352",
+          "officialCode": "1352",
+          "score": 0.375
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1981,
+        "uid": "u15fCmBOYHT",
+        "county": "Kisii",
+        "subcounty": "Bobasi Sub County",
+        "ward": "Bassi Bogetaorio Ward",
+        "scuid": "cooDDG3Lh3A",
+        "cuid": "sPkRcDvhGWA"
+      },
+      "candidates": [
+        {
+          "ward": "BASI BOGETAORIO",
+          "constituency": "BOBASI",
+          "code": "045-264-1319",
+          "officialCode": "1319",
+          "score": 0.9375
+        },
+        {
+          "ward": "BASI CENTRAL",
+          "constituency": "BOBASI",
+          "code": "045-264-1317",
+          "officialCode": "1317",
+          "score": 0.4375
+        },
+        {
+          "ward": "BOBASI BOITANGARE",
+          "constituency": "BOBASI",
+          "code": "045-264-1322",
+          "officialCode": "1322",
+          "score": 0.4118
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1994,
+        "uid": "IO0zXx5HVO2",
+        "county": "Kisii",
+        "subcounty": "Nyaribari Chache  Sub County",
+        "ward": "Kisii Central Ward",
+        "scuid": "fFh3beH29fD",
+        "cuid": "sPkRcDvhGWA"
+      },
+      "candidates": []
+    },
+    {
+      "source": {
+        "gid": 2063,
+        "uid": "Qjd5eRv25sb",
+        "county": "Nairobi",
+        "subcounty": "Embakasi East Sub County",
+        "ward": "Lower Savanna Ward",
+        "scuid": "gD4xxgDGJ4Y",
+        "cuid": "jkG3zaihdSs"
+      },
+      "candidates": [
+        {
+          "ward": "LOWER SAVANNAH",
+          "constituency": "EMBAKASI EAST",
+          "code": "047-285-1422",
+          "officialCode": "1422",
+          "score": 0.9286
+        },
+        {
+          "ward": "UPPER SAVANNAH",
+          "constituency": "EMBAKASI EAST",
+          "code": "047-285-1421",
+          "officialCode": "1421",
+          "score": 0.7143
+        },
+        {
+          "ward": "LAINI SABA",
+          "constituency": "KIBRA",
+          "code": "047-278-1386",
+          "officialCode": "1386",
+          "score": 0.3846
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 765,
+        "uid": "G1AXnlrNy7a",
+        "county": "NANDI",
+        "subcounty": "Chesumei Sub County",
+        "ward": "Chemundu/kapng'etunyi Ward",
+        "scuid": "xLWuQq3DjOR",
+        "cuid": "t0J75eHKxz5"
+      },
+      "candidates": [
+        {
+          "ward": "CHEMUNDU/KAPNG'ETUNY",
+          "constituency": "CHESUMEI",
+          "code": "029-154-0765",
+          "officialCode": "0765",
+          "score": 0.95
+        },
+        {
+          "ward": "CHEMELIL/CHEMASE",
+          "constituency": "TINDERET",
+          "code": "029-151-0753",
+          "officialCode": "0753",
+          "score": 0.3
+        },
+        {
+          "ward": "CHEPKUNYUK",
+          "constituency": "NANDI HILLS",
+          "code": "029-153-0762",
+          "officialCode": "0762",
+          "score": 0.3
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2131,
+        "uid": "LXgF3A1KBLn",
+        "county": "Uasin Gishu",
+        "subcounty": "Soy Sub County",
+        "ward": "Segeroi/barsombe Ward",
+        "scuid": "lmr1q6dTaso",
+        "cuid": "pZqQRRW7PHP"
+      },
+      "candidates": [
+        {
+          "ward": "SEGERO/BARSOMBE",
+          "constituency": "SOY",
+          "code": "027-141-0704",
+          "officialCode": "0704",
+          "score": 0.9375
+        },
+        {
+          "ward": "MOI'S BRIDGE",
+          "constituency": "SOY",
+          "code": "027-141-0701",
+          "officialCode": "0701",
+          "score": 0.3125
+        },
+        {
+          "ward": "KIPSOMBA",
+          "constituency": "SOY",
+          "code": "027-141-0705",
+          "officialCode": "0705",
+          "score": 0.3125
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2164,
+        "uid": "lQwlJ2oi5zA",
+        "county": "Narok",
+        "subcounty": "Transmara East Sub County",
+        "ward": "Iikerin Ward",
+        "scuid": "PGTkGnIAZuy",
+        "cuid": "kqJ83J2D72s"
+      },
+      "candidates": [
+        {
+          "ward": "ILKERIN",
+          "constituency": "EMURUA DIKIRR",
+          "code": "033-178-0887",
+          "officialCode": "0887",
+          "score": 0.8571
+        },
+        {
+          "ward": "KEYIAN",
+          "constituency": "KILGORIS",
+          "code": "033-177-0882",
+          "officialCode": "0882",
+          "score": 0.4286
+        },
+        {
+          "ward": "NAIKARRA",
+          "constituency": "NAROK WEST",
+          "code": "033-182-0910",
+          "officialCode": "0910",
+          "score": 0.375
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 242,
+        "uid": "aVUy55683jB",
+        "county": "ISIOLO",
+        "subcounty": "Isiolo Sub County",
+        "ward": "BULA PESA",
+        "scuid": "I2LYLqKU6AW",
+        "cuid": "bzOfj0iwfDH"
+      },
+      "candidates": [
+        {
+          "ward": "BULLA PESA",
+          "constituency": "ISIOLO NORTH",
+          "code": "011-049-0242",
+          "officialCode": "0242",
+          "score": 0.9
+        },
+        {
+          "ward": "WABERA",
+          "constituency": "ISIOLO NORTH",
+          "code": "011-049-0241",
+          "officialCode": "0241",
+          "score": 0.3333
+        },
+        {
+          "ward": "BURAT",
+          "constituency": "ISIOLO NORTH",
+          "code": "011-049-0246",
+          "officialCode": "0246",
+          "score": 0.3333
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 247,
+        "uid": "ZJgywSuefy6",
+        "county": "ISIOLO",
+        "subcounty": "Isiolo Sub County",
+        "ward": "OLDONYIRO",
+        "scuid": "I2LYLqKU6AW",
+        "cuid": "bzOfj0iwfDH"
+      },
+      "candidates": [
+        {
+          "ward": "OLDO/NYIRO",
+          "constituency": "ISIOLO NORTH",
+          "code": "011-049-0247",
+          "officialCode": "0247",
+          "score": 0.9
+        },
+        {
+          "ward": "WABERA",
+          "constituency": "ISIOLO NORTH",
+          "code": "011-049-0241",
+          "officialCode": "0241",
+          "score": 0.1111
+        },
+        {
+          "ward": "CHARI",
+          "constituency": "ISIOLO NORTH",
+          "code": "011-049-0243",
+          "officialCode": "0243",
+          "score": 0.1111
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 193,
+        "uid": "rBlQZ6By4ru",
+        "county": "MANDERA",
+        "subcounty": "MANDERA WEST",
+        "ward": "LAGHSURE",
+        "scuid": "H5RvDZkoDJL",
+        "cuid": "R6f9znhg37c"
+      },
+      "candidates": [
+        {
+          "ward": "LAGSURE",
+          "constituency": "MANDERA WEST",
+          "code": "009-039-0193",
+          "officialCode": "0193",
+          "score": 0.875
+        },
+        {
+          "ward": "ELWAK SOUTH",
+          "constituency": "MANDERA SOUTH",
+          "code": "009-042-0208",
+          "officialCode": "0208",
+          "score": 0.3636
+        },
+        {
+          "ward": "ALANGO GOF",
+          "constituency": "LAFEY",
+          "code": "009-044-0220",
+          "officialCode": "0220",
+          "score": 0.3
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 212,
+        "uid": "g1daXHb0Lz0",
+        "county": "MANDERA",
+        "subcounty": "MANDERA EAST",
+        "ward": "BULLA MPYA",
+        "scuid": "fGr9rRvaovO",
+        "cuid": "R6f9znhg37c"
+      },
+      "candidates": [
+        {
+          "ward": "BANISSA",
+          "constituency": "BANISSA",
+          "code": "009-040-0196",
+          "officialCode": "0196",
+          "score": 0.3
+        },
+        {
+          "ward": "MALKAMARI",
+          "constituency": "BANISSA",
+          "code": "009-040-0199",
+          "officialCode": "0199",
+          "score": 0.3
+        },
+        {
+          "ward": "LAFEY",
+          "constituency": "LAFEY",
+          "code": "009-044-0218",
+          "officialCode": "0218",
+          "score": 0.3
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 219,
+        "uid": "k3FtDRPwlPG",
+        "county": "MANDERA",
+        "subcounty": "LAFEY",
+        "ward": "WARANKARA",
+        "scuid": "nsfbHBS9tMT",
+        "cuid": "R6f9znhg37c"
+      },
+      "candidates": [
+        {
+          "ward": "WARANQARA",
+          "constituency": "LAFEY",
+          "code": "009-044-0219",
+          "officialCode": "0219",
+          "score": 0.8889
+        },
+        {
+          "ward": "TAKABA",
+          "constituency": "MANDERA WEST",
+          "code": "009-039-0192",
+          "officialCode": "0192",
+          "score": 0.4444
+        },
+        {
+          "ward": "ARABIA",
+          "constituency": "MANDERA EAST",
+          "code": "009-043-0211",
+          "officialCode": "0211",
+          "score": 0.4444
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 445,
+        "uid": "WntjnQMsI6t",
+        "county": "NYANDARUA",
+        "subcounty": "Kinangop Sub County",
+        "ward": "Njabani/kiburu Ward",
+        "scuid": "RAnL5kBKMIt",
+        "cuid": "mYZacFNIB3h"
+      },
+      "candidates": [
+        {
+          "ward": "NJABINI\\KIBURU",
+          "constituency": "KINANGOP",
+          "code": "018-089-0445",
+          "officialCode": "0445",
+          "score": 0.9286
+        },
+        {
+          "ward": "NYAKIO",
+          "constituency": "KINANGOP",
+          "code": "018-089-0446",
+          "officialCode": "0446",
+          "score": 0.2857
+        },
+        {
+          "ward": "MURUNGARU",
+          "constituency": "KINANGOP",
+          "code": "018-089-0444",
+          "officialCode": "0444",
+          "score": 0.2143
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1820,
+        "uid": "lZiLgEqsjq5",
+        "county": "Mombasa",
+        "subcounty": "Mvita  Sub County",
+        "ward": "Makadara Ward-mji Wa Kale Ward",
+        "scuid": "C1xuoa1NAMm",
+        "cuid": "wsBsC6gjHvn"
+      },
+      "candidates": [
+        {
+          "ward": "CHANGAMWE",
+          "constituency": "CHANGAMWE",
+          "code": "001-001-0004",
+          "officialCode": "0004",
+          "score": 0.25
+        },
+        {
+          "ward": "KADZANDANI",
+          "constituency": "NYALI",
+          "code": "001-004-0020",
+          "officialCode": "0020",
+          "score": 0.25
+        },
+        {
+          "ward": "MIKINDANI",
+          "constituency": "JOMVU",
+          "code": "001-002-0008",
+          "officialCode": "0008",
+          "score": 0.2
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1823,
+        "uid": "I1ioJIBPdpG",
+        "county": "Mombasa",
+        "subcounty": "Mvita  Sub County",
+        "ward": "Ganjoni Ward-shimanzi Ward",
+        "scuid": "C1xuoa1NAMm",
+        "cuid": "wsBsC6gjHvn"
+      },
+      "candidates": [
+        {
+          "ward": "SHANZU",
+          "constituency": "KISAUNI",
+          "code": "001-003-0015",
+          "officialCode": "0015",
+          "score": 0.3125
+        },
+        {
+          "ward": "MKOMANI",
+          "constituency": "NYALI",
+          "code": "001-004-0018",
+          "officialCode": "0018",
+          "score": 0.3125
+        },
+        {
+          "ward": "KADZANDANI",
+          "constituency": "NYALI",
+          "code": "001-004-0020",
+          "officialCode": "0020",
+          "score": 0.3125
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 1917,
+        "uid": "SPH4pigpmjD",
+        "county": "Kisumu",
+        "subcounty": "Kisumu West Sub County",
+        "ward": "North Kisumu Ward",
+        "scuid": "YzEDO9Mq4TR",
+        "cuid": "tAbBVBbueqD"
+      },
+      "candidates": [
+        {
+          "ward": "NORTH WEST KISUMU",
+          "constituency": "KISUMU WEST",
+          "code": "042-239-1195",
+          "officialCode": "1195",
+          "score": 0.7059
+        },
+        {
+          "ward": "WEST KISUMU",
+          "constituency": "KISUMU WEST",
+          "code": "042-239-1194",
+          "officialCode": "1194",
+          "score": 0.6667
+        },
+        {
+          "ward": "NORTH SEME",
+          "constituency": "SEME",
+          "code": "042-241-1205",
+          "officialCode": "1205",
+          "score": 0.6667
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2024,
+        "uid": "oFPmL4TCoWb",
+        "county": "Nairobi",
+        "subcounty": "Langata  Sub County",
+        "ward": "Mugumo-ini Ward",
+        "scuid": "aTGYlhEw2Xx",
+        "cuid": "jkG3zaihdSs"
+      },
+      "candidates": [
+        {
+          "ward": "MUGUMU-INI",
+          "constituency": "LANGATA",
+          "code": "047-277-1383",
+          "officialCode": "1383",
+          "score": 0.9
+        },
+        {
+          "ward": "MUTU-INI",
+          "constituency": "DAGORETTI SOUTH",
+          "code": "047-276-1376",
+          "officialCode": "1376",
+          "score": 0.7
+        },
+        {
+          "ward": "UMOJA I",
+          "constituency": "EMBAKASI WEST",
+          "code": "047-286-1426",
+          "officialCode": "1426",
+          "score": 0.4
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 790,
+        "uid": "PS4XNPha7bO",
+        "county": "BARINGO",
+        "subcounty": "Baringo North Sub County",
+        "ward": "Saimoi/kipsaraman Ward",
+        "scuid": "bqtTmWcikTN",
+        "cuid": "vvOK1BxTbet"
+      },
+      "candidates": [
+        {
+          "ward": "SAIMO/KIPSARAMAN",
+          "constituency": "BARINGO NORTH",
+          "code": "030-158-0790",
+          "officialCode": "0790",
+          "score": 0.9412
+        },
+        {
+          "ward": "SAIMO/SOI",
+          "constituency": "BARINGO NORTH",
+          "code": "030-158-0791",
+          "officialCode": "0791",
+          "score": 0.4118
+        },
+        {
+          "ward": "KISANANA",
+          "constituency": "MOGOTIO",
+          "code": "030-161-0804",
+          "officialCode": "0804",
+          "score": 0.3529
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 799,
+        "uid": "zI7CuvCQcos",
+        "county": "BARINGO",
+        "subcounty": "Marigat Sub County",
+        "ward": "Iichamus Ward",
+        "scuid": "dSLnPmNlm8Q",
+        "cuid": "vvOK1BxTbet"
+      },
+      "candidates": [
+        {
+          "ward": "ILCHAMUS",
+          "constituency": "BARINGO SOUTH",
+          "code": "030-160-0799",
+          "officialCode": "0799",
+          "score": 0.875
+        },
+        {
+          "ward": "SILALE",
+          "constituency": "TIATY",
+          "code": "030-157-0784",
+          "officialCode": "0784",
+          "score": 0.25
+        },
+        {
+          "ward": "SAIMO/KIPSARAMAN",
+          "constituency": "BARINGO NORTH",
+          "code": "030-158-0790",
+          "officialCode": "0790",
+          "score": 0.25
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 931,
+        "uid": "u3IXGUmWgZ2",
+        "county": "KAJIADO",
+        "subcounty": "Loitokitok Sub County",
+        "ward": "Entonet/lenkism Ward",
+        "scuid": "eyADpAXM834",
+        "cuid": "Hsk1YV8kHkT"
+      },
+      "candidates": [
+        {
+          "ward": "ENTONET/LENKISIM",
+          "constituency": "KAJIADO SOUTH",
+          "code": "034-187-0931",
+          "officialCode": "0931",
+          "score": 0.9375
+        },
+        {
+          "ward": "KEEKONYOKIE",
+          "constituency": "KAJIADO WEST",
+          "code": "034-186-0926",
+          "officialCode": "0926",
+          "score": 0.2667
+        },
+        {
+          "ward": "ILOODOKILANI",
+          "constituency": "KAJIADO WEST",
+          "code": "034-186-0927",
+          "officialCode": "0927",
+          "score": 0.2667
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 932,
+        "uid": "fBbEs297NMY",
+        "county": "KAJIADO",
+        "subcounty": "Loitokitok Sub County",
+        "ward": "Imbrikani/eselelnkei Ward",
+        "scuid": "eyADpAXM834",
+        "cuid": "Hsk1YV8kHkT"
+      },
+      "candidates": [
+        {
+          "ward": "MBIRIKANI/ESELENKEI",
+          "constituency": "KAJIADO SOUTH",
+          "code": "034-187-0932",
+          "officialCode": "0932",
+          "score": 0.85
+        },
+        {
+          "ward": "OLOOSIRKON/SHOLINKE",
+          "constituency": "KAJIADO EAST",
+          "code": "034-185-0923",
+          "officialCode": "0923",
+          "score": 0.3
+        },
+        {
+          "ward": "KITENGELA",
+          "constituency": "KAJIADO EAST",
+          "code": "034-185-0922",
+          "officialCode": "0922",
+          "score": 0.25
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2042,
+        "uid": "OObzseEJrMs",
+        "county": "Nairobi",
+        "subcounty": "Ruaraka  Sub County",
+        "ward": "Babandogo",
+        "scuid": "Cc8uEFkzfVf",
+        "cuid": "jkG3zaihdSs"
+      },
+      "candidates": [
+        {
+          "ward": "BABA DOGO",
+          "constituency": "RUARAKA",
+          "code": "047-281-1401",
+          "officialCode": "1401",
+          "score": 0.8889
+        },
+        {
+          "ward": "NGANDO",
+          "constituency": "DAGORETTI SOUTH",
+          "code": "047-276-1377",
+          "officialCode": "1377",
+          "score": 0.4444
+        },
+        {
+          "ward": "MIHANGO",
+          "constituency": "EMBAKASI EAST",
+          "code": "047-285-1425",
+          "officialCode": "1425",
+          "score": 0.4444
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2062,
+        "uid": "OaqOHmb6jNs",
+        "county": "Nairobi",
+        "subcounty": "Embakasi East Sub County",
+        "ward": "Upper Savanna Ward",
+        "scuid": "gD4xxgDGJ4Y",
+        "cuid": "jkG3zaihdSs"
+      },
+      "candidates": [
+        {
+          "ward": "UPPER SAVANNAH",
+          "constituency": "EMBAKASI EAST",
+          "code": "047-285-1421",
+          "officialCode": "1421",
+          "score": 0.9286
+        },
+        {
+          "ward": "LOWER SAVANNAH",
+          "constituency": "EMBAKASI EAST",
+          "code": "047-285-1422",
+          "officialCode": "1422",
+          "score": 0.7143
+        },
+        {
+          "ward": "LAINI SABA",
+          "constituency": "KIBRA",
+          "code": "047-278-1386",
+          "officialCode": "1386",
+          "score": 0.3077
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 148,
+        "uid": "IqrzDYsRJpA",
+        "county": "GARISSA",
+        "subcounty": "Dadaab Sub County",
+        "ward": "LABISGALE Ward",
+        "scuid": "EW4Jw4dVWBt",
+        "cuid": "uyOrcHZBpW0"
+      },
+      "candidates": [
+        {
+          "ward": "LABASIGALE",
+          "constituency": "DADAAB",
+          "code": "007-030-0148",
+          "officialCode": "0148",
+          "score": 0.8
+        },
+        {
+          "ward": "DAMAJALE",
+          "constituency": "DADAAB",
+          "code": "007-030-0149",
+          "officialCode": "0149",
+          "score": 0.4444
+        },
+        {
+          "ward": "ABAKAILE",
+          "constituency": "DADAAB",
+          "code": "007-030-0151",
+          "officialCode": "0151",
+          "score": 0.4444
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2156,
+        "uid": "M2Y9JtFNd0u",
+        "county": "Uasin Gishu",
+        "subcounty": "Kesses Sub County",
+        "ward": "Tulwet/chiyat Ward",
+        "scuid": "dKHnvt7gleN",
+        "cuid": "pZqQRRW7PHP"
+      },
+      "candidates": [
+        {
+          "ward": "TULWET/CHUIYAT",
+          "constituency": "KESSES",
+          "code": "027-146-0729",
+          "officialCode": "0729",
+          "score": 0.9286
+        },
+        {
+          "ward": "KUINET/KAPSUSWA",
+          "constituency": "SOY",
+          "code": "027-141-0707",
+          "officialCode": "0707",
+          "score": 0.2667
+        },
+        {
+          "ward": "TEMBELIO",
+          "constituency": "MOIBEN",
+          "code": "027-143-0714",
+          "officialCode": "0714",
+          "score": 0.2308
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 2168,
+        "uid": "gzHtPrtr6nU",
+        "county": "Narok",
+        "subcounty": "Narok North Sub County",
+        "ward": "Olposimoru Ward",
+        "scuid": "fNROL0qm8De",
+        "cuid": "kqJ83J2D72s"
+      },
+      "candidates": [
+        {
+          "ward": "OLPUSIMORU",
+          "constituency": "NAROK NORTH",
+          "code": "033-179-0891",
+          "officialCode": "0891",
+          "score": 0.9
+        },
+        {
+          "ward": "MOSIRO",
+          "constituency": "NAROK EAST",
+          "code": "033-180-0897",
+          "officialCode": "0897",
+          "score": 0.4
+        },
+        {
+          "ward": "ILMOTIOK",
+          "constituency": "NAROK WEST",
+          "code": "033-182-0907",
+          "officialCode": "0907",
+          "score": 0.4
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 188,
+        "uid": "feWwmqlVMEq",
+        "county": "WAJIR",
+        "subcounty": "Wajir South Sub County",
+        "ward": "Lagboghoi south Ward",
+        "scuid": "U7KFQn3Up3o",
+        "cuid": "CeLsrJOH0g9"
+      },
+      "candidates": [
+        {
+          "ward": "LAGBOGHOL SOUTH",
+          "constituency": "WAJIR SOUTH",
+          "code": "008-038-0188",
+          "officialCode": "0188",
+          "score": 0.9333
+        },
+        {
+          "ward": "LAKOLEY SOUTH/BASIR",
+          "constituency": "ELDAS",
+          "code": "008-037-0182",
+          "officialCode": "0182",
+          "score": 0.3684
+        },
+        {
+          "ward": "WAGBERI",
+          "constituency": "WAJIR EAST",
+          "code": "008-034-0168",
+          "officialCode": "0168",
+          "score": 0.2667
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 309,
+        "uid": "rZ0Io1sU38M",
+        "county": "THARAKA-NITHI",
+        "subcounty": "Tharaka South Sub County",
+        "ward": "Chiakagira Ward",
+        "scuid": "Yz1V5Cx8CO2",
+        "cuid": "T4urHM47nlm"
+      },
+      "candidates": [
+        {
+          "ward": "CHIAKARIGA",
+          "constituency": "THARAKA",
+          "code": "013-062-0309",
+          "officialCode": "0309",
+          "score": 0.8
+        },
+        {
+          "ward": "CHOGORIA",
+          "constituency": "MAARA",
+          "code": "013-060-0300",
+          "officialCode": "0300",
+          "score": 0.4
+        },
+        {
+          "ward": "GANGA",
+          "constituency": "MAARA",
+          "code": "013-060-0299",
+          "officialCode": "0299",
+          "score": 0.3
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 318,
+        "uid": "QpKvk4GkYRI",
+        "county": "EMBU",
+        "subcounty": "Runyenjes  Sub County",
+        "ward": "Kaagari South Ward",
+        "scuid": "kMSLkN4nsRl",
+        "cuid": "PFu8alU2KWG"
+      },
+      "candidates": [
+        {
+          "ward": "KAGAARI SOUTH",
+          "constituency": "RUNYENJES",
+          "code": "014-064-0318",
+          "officialCode": "0318",
+          "score": 0.8462
+        },
+        {
+          "ward": "GATURI SOUTH",
+          "constituency": "MANYATTA",
+          "code": "014-063-0316",
+          "officialCode": "0316",
+          "score": 0.6923
+        },
+        {
+          "ward": "KAGAARI NORTH",
+          "constituency": "RUNYENJES",
+          "code": "014-064-0320",
+          "officialCode": "0320",
+          "score": 0.6923
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 320,
+        "uid": "kiVPb44vhiR",
+        "county": "EMBU",
+        "subcounty": "Runyenjes  Sub County",
+        "ward": "Kaagari North Ward",
+        "scuid": "kMSLkN4nsRl",
+        "cuid": "PFu8alU2KWG"
+      },
+      "candidates": [
+        {
+          "ward": "KAGAARI NORTH",
+          "constituency": "RUNYENJES",
+          "code": "014-064-0320",
+          "officialCode": "0320",
+          "score": 0.8462
+        },
+        {
+          "ward": "GATURI NORTH",
+          "constituency": "RUNYENJES",
+          "code": "014-064-0317",
+          "officialCode": "0317",
+          "score": 0.6923
+        },
+        {
+          "ward": "KAGAARI SOUTH",
+          "constituency": "RUNYENJES",
+          "code": "014-064-0318",
+          "officialCode": "0318",
+          "score": 0.6923
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 200,
+        "uid": "ZEJu2asfUfk",
+        "county": "MANDERA",
+        "subcounty": "BANISSA",
+        "ward": "KILIWAHERI",
+        "scuid": "hCvlJNjyZna",
+        "cuid": "R6f9znhg37c"
+      },
+      "candidates": [
+        {
+          "ward": "KILIWEHIRI",
+          "constituency": "BANISSA",
+          "code": "009-040-0200",
+          "officialCode": "0200",
+          "score": 0.8
+        },
+        {
+          "ward": "GITHER",
+          "constituency": "MANDERA WEST",
+          "code": "009-039-0195",
+          "officialCode": "0195",
+          "score": 0.4
+        },
+        {
+          "ward": "MALKAMARI",
+          "constituency": "BANISSA",
+          "code": "009-040-0199",
+          "officialCode": "0199",
+          "score": 0.4
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 239,
+        "uid": "ooyM9K6FAXE",
+        "county": "MARSABIT",
+        "subcounty": "LAISAMIS",
+        "ward": "LOGOLOGO",
+        "scuid": "eZpy65ooW0m",
+        "cuid": "Eey8fT4Im3y"
+      },
+      "candidates": [
+        {
+          "ward": "LOGO LOGO",
+          "constituency": "LAISAMIS",
+          "code": "010-048-0239",
+          "officialCode": "0239",
+          "score": 0.8889
+        },
+        {
+          "ward": "SOLOLO",
+          "constituency": "MOYALE",
+          "code": "010-045-0222",
+          "officialCode": "0222",
+          "score": 0.5
+        },
+        {
+          "ward": "GOLBO",
+          "constituency": "MOYALE",
+          "code": "010-045-0224",
+          "officialCode": "0224",
+          "score": 0.5
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 170,
+        "uid": "x1BOzSCIanu",
+        "county": "WAJIR",
+        "subcounty": "Wajir East Sub County",
+        "ward": "Barwaqo Ward",
+        "scuid": "uov0yFMw9Qm",
+        "cuid": "CeLsrJOH0g9"
+      },
+      "candidates": [
+        {
+          "ward": "BARWAGO",
+          "constituency": "WAJIR EAST",
+          "code": "008-034-0170",
+          "officialCode": "0170",
+          "score": 0.8571
+        },
+        {
+          "ward": "BATALU",
+          "constituency": "WAJIR NORTH",
+          "code": "008-033-0165",
+          "officialCode": "0165",
+          "score": 0.4286
+        },
+        {
+          "ward": "SARMAN",
+          "constituency": "TARBAJ",
+          "code": "008-035-0173",
+          "officialCode": "0173",
+          "score": 0.4286
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 178,
+        "uid": "BMKDCdHbiHL",
+        "county": "WAJIR",
+        "subcounty": "Wajir West Sub County",
+        "ward": "ADEMASAJIDE Ward",
+        "scuid": "X98G0eIWdmP",
+        "cuid": "CeLsrJOH0g9"
+      },
+      "candidates": [
+        {
+          "ward": "ADAMASAJIDE",
+          "constituency": "WAJIR WEST",
+          "code": "008-036-0178",
+          "officialCode": "0178",
+          "score": 0.9091
+        },
+        {
+          "ward": "DANABA",
+          "constituency": "WAJIR NORTH",
+          "code": "008-033-0166",
+          "officialCode": "0166",
+          "score": 0.2727
+        },
+        {
+          "ward": "ARBAJAHAN",
+          "constituency": "WAJIR WEST",
+          "code": "008-036-0176",
+          "officialCode": "0176",
+          "score": 0.2727
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 463,
+        "uid": "xzY6X2bhxaT",
+        "county": "NYANDARUA",
+        "subcounty": "Ndaragwa Sub County",
+        "ward": "Kiritta Ward",
+        "scuid": "EESGLsSLTqH",
+        "cuid": "mYZacFNIB3h"
+      },
+      "candidates": [
+        {
+          "ward": "KIRIITA",
+          "constituency": "NDARAGWA",
+          "code": "018-093-0463",
+          "officialCode": "0463",
+          "score": 0.8571
+        },
+        {
+          "ward": "KIPIPIRI",
+          "constituency": "KIPIPIRI",
+          "code": "018-090-0450",
+          "officialCode": "0450",
+          "score": 0.375
+        },
+        {
+          "ward": "KAIMBAGA",
+          "constituency": "OL KALOU",
+          "code": "018-091-0456",
+          "officialCode": "0456",
+          "score": 0.375
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 466,
+        "uid": "LDPAHGr7qUm",
+        "county": "NYERI",
+        "subcounty": "Tetu Sub County",
+        "ward": "Dedan kimathi Ward",
+        "scuid": "YT3tecc4atw",
+        "cuid": "ptWVfaCIdVx"
+      },
+      "candidates": [
+        {
+          "ward": "DEDAN KIMANTHI",
+          "constituency": "TETU",
+          "code": "019-094-0466",
+          "officialCode": "0466",
+          "score": 0.9286
+        },
+        {
+          "ward": "KIGANJO/MATHARI",
+          "constituency": "NYERI TOWN",
+          "code": "019-099-0491",
+          "officialCode": "0491",
+          "score": 0.4667
+        },
+        {
+          "ward": "NAROMORU KIAMATHAGA",
+          "constituency": "KIENI",
+          "code": "019-095-0470",
+          "officialCode": "0470",
+          "score": 0.3684
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 737,
+        "uid": "z5brnaiDs4p",
+        "county": "ELGEYO-MARAKWET",
+        "subcounty": "Marakwet West Sub County",
+        "ward": "Cherangany  Ward",
+        "scuid": "fNCuk4Lpsnh",
+        "cuid": "MqnLxQBigG0"
+      },
+      "candidates": [
+        {
+          "ward": "CHERANG'ANY/CHEBORORWA",
+          "constituency": "MARAKWET WEST",
+          "code": "028-148-0737",
+          "officialCode": "0737",
+          "score": 0.4762
+        },
+        {
+          "ward": "LELAN",
+          "constituency": "MARAKWET WEST",
+          "code": "028-148-0735",
+          "officialCode": "0735",
+          "score": 0.3
+        },
+        {
+          "ward": "SENGWER",
+          "constituency": "MARAKWET WEST",
+          "code": "028-148-0736",
+          "officialCode": "0736",
+          "score": 0.3
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 752,
+        "uid": "f2OJrvgkEuq",
+        "county": "NANDI",
+        "subcounty": "Tinderet Sub County",
+        "ward": "Tinderet Ward",
+        "scuid": "NPYRMdqrK6L",
+        "cuid": "t0J75eHKxz5"
+      },
+      "candidates": [
+        {
+          "ward": "TINDIRET",
+          "constituency": "TINDERET",
+          "code": "029-151-0752",
+          "officialCode": "0752",
+          "score": 0.875
+        },
+        {
+          "ward": "TERIK",
+          "constituency": "ALDAI",
+          "code": "029-152-0756",
+          "officialCode": "0756",
+          "score": 0.375
+        },
+        {
+          "ward": "KIPKAREN",
+          "constituency": "MOSOP",
+          "code": "029-156-0775",
+          "officialCode": "0775",
+          "score": 0.375
+        }
+      ]
+    },
+    {
+      "source": {
+        "gid": 769,
+        "uid": "KfApxlzUoLn",
+        "county": "NANDI",
+        "subcounty": "Chesumei Sub County",
+        "ward": "Kiptuiya Ward",
+        "scuid": "xLWuQq3DjOR",
+        "cuid": "t0J75eHKxz5"
+      },
+      "candidates": [
+        {
+          "ward": "KIPTUYA",
+          "constituency": "CHESUMEI",
+          "code": "029-154-0769",
+          "officialCode": "0769",
+          "score": 0.875
+        },
+        {
+          "ward": "KAPTUMO-KABOI",
+          "constituency": "ALDAI",
+          "code": "029-152-0759",
+          "officialCode": "0759",
+          "score": 0.3846
+        },
+        {
+          "ward": "KIPKAREN",
+          "constituency": "MOSOP",
+          "code": "029-156-0775",
+          "officialCode": "0775",
+          "score": 0.375
+        }
+      ]
+    }
+  ],
+  "unmatchedDatabaseWards": [
+    {
+      "id": "933a7b82-b6c8-4edf-aa55-ef34f152b84c",
+      "code": "001-006-0026",
+      "officialCode": "0026",
+      "name": "MJI WA KALE/MAKADARA",
+      "constituency": {
+        "name": "MVITA",
+        "county": {
+          "name": "MOMBASA"
+        }
+      }
+    },
+    {
+      "id": "de4c3c77-7d80-4531-880f-4cadf7d5be66",
+      "code": "001-006-0029",
+      "officialCode": "0029",
+      "name": "SHIMANZI/GANJONI",
+      "constituency": {
+        "name": "MVITA",
+        "county": {
+          "name": "MOMBASA"
+        }
+      }
+    },
+    {
+      "id": "ccb1b1b0-da46-4942-884f-8a31c911d90c",
+      "code": "002-009-0040",
+      "officialCode": "0040",
+      "name": "WAA",
+      "constituency": {
+        "name": "MATUGA",
+        "county": {
+          "name": "KWALE"
+        }
+      }
+    },
+    {
+      "id": "797f7e09-bfee-403d-93b9-d7b8ab365522",
+      "code": "002-010-0047",
+      "officialCode": "0047",
+      "name": "MACKINNON ROAD",
+      "constituency": {
+        "name": "KINANGO",
+        "county": {
+          "name": "KWALE"
+        }
+      }
+    },
+    {
+      "id": "0db619f5-a03a-4ed1-8aa3-31821cf05865",
+      "code": "003-014-0068",
+      "officialCode": "0068",
+      "name": "RURUMA",
+      "constituency": {
+        "name": "RABAI",
+        "county": {
+          "name": "KILIFI"
+        }
+      }
+    },
+    {
+      "id": "65f0a4c4-0034-4b36-9d24-fb1c03ad6317",
+      "code": "005-022-0105",
+      "officialCode": "0105",
+      "name": "MKOMANI",
+      "constituency": {
+        "name": "LAMU WEST",
+        "county": {
+          "name": "LAMU"
+        }
+      }
+    },
+    {
+      "id": "36eb0212-55f8-4e07-a6ef-3bcea98b92e8",
+      "code": "006-026-0126",
+      "officialCode": "0126",
+      "name": "SAGALLA",
+      "constituency": {
+        "name": "VOI",
+        "county": {
+          "name": "TAITA TAVETA"
+        }
+      }
+    },
+    {
+      "id": "82e996b3-c75b-4560-bce9-241b50989d04",
+      "code": "007-028-0137",
+      "officialCode": "0137",
+      "name": "JARA JARA",
+      "constituency": {
+        "name": "BALAMBALA",
+        "county": {
+          "name": "GARISSA"
+        }
+      }
+    },
+    {
+      "id": "04330700-392b-4fa6-abc4-9003cdb4349e",
+      "code": "007-030-0148",
+      "officialCode": "0148",
+      "name": "LABASIGALE",
+      "constituency": {
+        "name": "DADAAB",
+        "county": {
+          "name": "GARISSA"
+        }
+      }
+    },
+    {
+      "id": "83449c53-9c62-4523-bd2d-f001c7cfd27e",
+      "code": "008-034-0170",
+      "officialCode": "0170",
+      "name": "BARWAGO",
+      "constituency": {
+        "name": "WAJIR EAST",
+        "county": {
+          "name": "WAJIR"
+        }
+      }
+    },
+    {
+      "id": "f24d60eb-845a-4ff3-afcd-b8085512ace4",
+      "code": "008-036-0178",
+      "officialCode": "0178",
+      "name": "ADAMASAJIDE",
+      "constituency": {
+        "name": "WAJIR WEST",
+        "county": {
+          "name": "WAJIR"
+        }
+      }
+    },
+    {
+      "id": "48275f55-7dcc-4d92-9ee2-f5b4240299d6",
+      "code": "008-038-0188",
+      "officialCode": "0188",
+      "name": "LAGBOGHOL SOUTH",
+      "constituency": {
+        "name": "WAJIR SOUTH",
+        "county": {
+          "name": "WAJIR"
+        }
+      }
+    },
+    {
+      "id": "821f690a-d13e-478b-ba02-2e0357f18058",
+      "code": "009-039-0193",
+      "officialCode": "0193",
+      "name": "LAGSURE",
+      "constituency": {
+        "name": "MANDERA WEST",
+        "county": {
+          "name": "MANDERA"
+        }
+      }
+    },
+    {
+      "id": "04602514-1727-4ea1-a437-6200cded7110",
+      "code": "009-040-0200",
+      "officialCode": "0200",
+      "name": "KILIWEHIRI",
+      "constituency": {
+        "name": "BANISSA",
+        "county": {
+          "name": "MANDERA"
+        }
+      }
+    },
+    {
+      "id": "80a1e488-59e7-4eb7-bf1f-8d97d1c72500",
+      "code": "009-041-0203",
+      "officialCode": "0203",
+      "name": "MOROTHILE",
+      "constituency": {
+        "name": "MANDERA NORTH",
+        "county": {
+          "name": "MANDERA"
+        }
+      }
+    },
+    {
+      "id": "a157fd0e-aced-4eeb-b883-01d94d1a6d7d",
+      "code": "009-042-0207",
+      "officialCode": "0207",
+      "name": "KUTULO",
+      "constituency": {
+        "name": "MANDERA SOUTH",
+        "county": {
+          "name": "MANDERA"
+        }
+      }
+    },
+    {
+      "id": "5a8cc2ed-a1bb-4fbc-b7d5-732f49772a34",
+      "code": "009-042-0210",
+      "officialCode": "0210",
+      "name": "SHIMBIR FATUMA",
+      "constituency": {
+        "name": "MANDERA SOUTH",
+        "county": {
+          "name": "MANDERA"
+        }
+      }
+    },
+    {
+      "id": "0bfb20d3-a919-455c-8721-bd023d8d5721",
+      "code": "009-044-0216",
+      "officialCode": "0216",
+      "name": "SALA",
+      "constituency": {
+        "name": "LAFEY",
+        "county": {
+          "name": "MANDERA"
+        }
+      }
+    },
+    {
+      "id": "fad7efa5-4fad-47d2-a7d8-5a70bbdb3b81",
+      "code": "009-044-0219",
+      "officialCode": "0219",
+      "name": "WARANQARA",
+      "constituency": {
+        "name": "LAFEY",
+        "county": {
+          "name": "MANDERA"
+        }
+      }
+    },
+    {
+      "id": "b14dd9f9-6924-446d-b5a7-4f91df5c86f5",
+      "code": "010-048-0239",
+      "officialCode": "0239",
+      "name": "LOGO LOGO",
+      "constituency": {
+        "name": "LAISAMIS",
+        "county": {
+          "name": "MARSABIT"
+        }
+      }
+    },
+    {
+      "id": "f9b3213f-eea5-4267-bd33-72b5a614570f",
+      "code": "011-049-0242",
+      "officialCode": "0242",
+      "name": "BULLA PESA",
+      "constituency": {
+        "name": "ISIOLO NORTH",
+        "county": {
+          "name": "ISIOLO"
+        }
+      }
+    },
+    {
+      "id": "88003576-2585-4bb5-9d6b-fe28a322a821",
+      "code": "011-049-0247",
+      "officialCode": "0247",
+      "name": "OLDO/NYIRO",
+      "constituency": {
+        "name": "ISIOLO NORTH",
+        "county": {
+          "name": "ISIOLO"
+        }
+      }
+    },
+    {
+      "id": "6f808c8d-9612-403c-a8c5-a47ea4255c5a",
+      "code": "012-052-0258",
+      "officialCode": "0258",
+      "name": "IGEMBE EAST",
+      "constituency": {
+        "name": "IGEMBE CENTRAL",
+        "county": {
+          "name": "MERU"
+        }
+      }
+    },
+    {
+      "id": "2b7b6cac-b57d-42fb-8fca-7811dc376e20",
+      "code": "012-057-0284",
+      "officialCode": "0284",
+      "name": "RUIRI/RWARERA",
+      "constituency": {
+        "name": "BUURI",
+        "county": {
+          "name": "MERU"
+        }
+      }
+    },
+    {
+      "id": "e38c868b-85f1-47d7-a8e1-986d851648fc",
+      "code": "012-058-0285",
+      "officialCode": "0285",
+      "name": "MWANGANTHIA",
+      "constituency": {
+        "name": "CENTRAL IMENTI",
+        "county": {
+          "name": "MERU"
+        }
+      }
+    },
+    {
+      "id": "ace9ad40-9b62-467a-b8ee-f23bfb3780e4",
+      "code": "013-061-0305",
+      "officialCode": "0305",
+      "name": "IGAMBANG'OMBE",
+      "constituency": {
+        "name": "CHUKA/IGAMBANG'OMBE",
+        "county": {
+          "name": "THARAKA - NITHI"
+        }
+      }
+    },
+    {
+      "id": "e36020c1-33f3-4101-a53d-772d83c32f02",
+      "code": "013-062-0309",
+      "officialCode": "0309",
+      "name": "CHIAKARIGA",
+      "constituency": {
+        "name": "THARAKA",
+        "county": {
+          "name": "THARAKA - NITHI"
+        }
+      }
+    },
+    {
+      "id": "23a543dd-8c62-4acb-85f5-6ac52f9ccba2",
+      "code": "014-064-0318",
+      "officialCode": "0318",
+      "name": "KAGAARI SOUTH",
+      "constituency": {
+        "name": "RUNYENJES",
+        "county": {
+          "name": "EMBU"
+        }
+      }
+    },
+    {
+      "id": "331cccff-a260-4597-9cf8-f41ad7e6cfa4",
+      "code": "014-064-0320",
+      "officialCode": "0320",
+      "name": "KAGAARI NORTH",
+      "constituency": {
+        "name": "RUNYENJES",
+        "county": {
+          "name": "EMBU"
+        }
+      }
+    },
+    {
+      "id": "c36af982-fef0-49b6-bbad-a4184dcf0d3c",
+      "code": "015-070-0346",
+      "officialCode": "0346",
+      "name": "MUTONGUNI",
+      "constituency": {
+        "name": "KITUI WEST",
+        "county": {
+          "name": "KITUI"
+        }
+      }
+    },
+    {
+      "id": "66c8eadb-c65e-4122-bc30-940402bc42b2",
+      "code": "015-070-0349",
+      "officialCode": "0349",
+      "name": "KWA MUTONGA/KITHUMULA",
+      "constituency": {
+        "name": "KITUI WEST",
+        "county": {
+          "name": "KITUI"
+        }
+      }
+    },
+    {
+      "id": "306b5c3f-bb27-4d52-8468-e296a981acdf",
+      "code": "015-073-0364",
+      "officialCode": "0364",
+      "name": "MUTITO/KALIKU",
+      "constituency": {
+        "name": "KITUI EAST",
+        "county": {
+          "name": "KITUI"
+        }
+      }
+    },
+    {
+      "id": "80423e20-781a-4cd6-91d5-8f089156186b",
+      "code": "016-075-0375",
+      "officialCode": "0375",
+      "name": "NDITHINI",
+      "constituency": {
+        "name": "MASINGA",
+        "county": {
+          "name": "MACHAKOS"
+        }
+      }
+    },
+    {
+      "id": "fd641985-f486-42d4-93d3-2fffa549566a",
+      "code": "016-079-0390",
+      "officialCode": "0390",
+      "name": "MITABONI",
+      "constituency": {
+        "name": "KATHIANI",
+        "county": {
+          "name": "MACHAKOS"
+        }
+      }
+    },
+    {
+      "id": "13b0a5f4-47ac-43e7-b961-067abb671e03",
+      "code": "016-080-0396",
+      "officialCode": "0396",
+      "name": "MUTHWANI",
+      "constituency": {
+        "name": "MAVOKO",
+        "county": {
+          "name": "MACHAKOS"
+        }
+      }
+    },
+    {
+      "id": "b60f1b81-9080-415e-a2c8-e9e275c3fb07",
+      "code": "016-081-0401",
+      "officialCode": "0401",
+      "name": "MACHAKOS CENTRAL",
+      "constituency": {
+        "name": "MACHAKOS TOWN",
+        "county": {
+          "name": "MACHAKOS"
+        }
+      }
+    },
+    {
+      "id": "7df483de-dfcb-496a-9ab6-57a96c69dc89",
+      "code": "017-083-0416",
+      "officialCode": "0416",
+      "name": "KALAWA",
+      "constituency": {
+        "name": "MBOONI",
+        "county": {
+          "name": "MAKUENI"
+        }
+      }
+    },
+    {
+      "id": "a7b0e299-7a6b-416d-9e27-2dac6a112b74",
+      "code": "017-086-0425",
+      "officialCode": "0425",
+      "name": "MUVAU/KIKUUMINI",
+      "constituency": {
+        "name": "MAKUENI",
+        "county": {
+          "name": "MAKUENI"
+        }
+      }
+    },
+    {
+      "id": "c5a8db1b-a53c-402d-8ed6-8fb057bd938f",
+      "code": "018-089-0445",
+      "officialCode": "0445",
+      "name": "NJABINI\\KIBURU",
+      "constituency": {
+        "name": "KINANGOP",
+        "county": {
+          "name": "NYANDARUA"
+        }
+      }
+    },
+    {
+      "id": "22e1acc7-174d-406f-8376-dafb25e5667b",
+      "code": "018-093-0463",
+      "officialCode": "0463",
+      "name": "KIRIITA",
+      "constituency": {
+        "name": "NDARAGWA",
+        "county": {
+          "name": "NYANDARUA"
+        }
+      }
+    },
+    {
+      "id": "0aa1b471-5441-43cb-a2e5-69148fc2023a",
+      "code": "019-094-0466",
+      "officialCode": "0466",
+      "name": "DEDAN KIMANTHI",
+      "constituency": {
+        "name": "TETU",
+        "county": {
+          "name": "NYERI"
+        }
+      }
+    },
+    {
+      "id": "bf34865c-98a0-4ec4-a0bc-9e3440200dad",
+      "code": "019-099-0494",
+      "officialCode": "0494",
+      "name": "RURING'U",
+      "constituency": {
+        "name": "NYERI TOWN",
+        "county": {
+          "name": "NYERI"
+        }
+      }
+    },
+    {
+      "id": "c37de66e-ff2e-4619-87de-a33904a3192c",
+      "code": "020-101-0506",
+      "officialCode": "0506",
+      "name": "NJUKIINI",
+      "constituency": {
+        "name": "GICHUGU",
+        "county": {
+          "name": "KIRINYAGA"
+        }
+      }
+    },
+    {
+      "id": "cba29c58-c215-45a5-a69f-dc0bf9b920c0",
+      "code": "021-108-0536",
+      "officialCode": "0536",
+      "name": "KAMAHUHA",
+      "constituency": {
+        "name": "MARAGWA",
+        "county": {
+          "name": "MURANG'A"
+        }
+      }
+    },
+    {
+      "id": "621cf073-c25f-45b4-9b19-621e426e514c",
+      "code": "022-114-0564",
+      "officialCode": "0564",
+      "name": "TOWNSHIP",
+      "constituency": {
+        "name": "THIKA TOWN",
+        "county": {
+          "name": "KIAMBU"
+        }
+      }
+    },
+    {
+      "id": "ecf34be2-fd2f-4ea0-bb87-72091730fe24",
+      "code": "022-117-0585",
+      "officialCode": "0585",
+      "name": "TOWNSHIP",
+      "constituency": {
+        "name": "KIAMBU",
+        "county": {
+          "name": "KIAMBU"
+        }
+      }
+    },
+    {
+      "id": "217bf433-0fa0-4990-bcfd-87295cc459cb",
+      "code": "023-123-0612",
+      "officialCode": "0612",
+      "name": "LAKE ZONE",
+      "constituency": {
+        "name": "TURKANA NORTH",
+        "county": {
+          "name": "TURKANA"
+        }
+      }
+    },
+    {
+      "id": "c735e954-9936-4ac8-9fbd-2c632ea68a72",
+      "code": "024-130-0650",
+      "officialCode": "0650",
+      "name": "WEIWEI",
+      "constituency": {
+        "name": "SIGOR",
+        "county": {
+          "name": "WEST POKOT"
+        }
+      }
+    },
+    {
+      "id": "3e937eaa-b072-4c96-8111-53f554f0be2b",
+      "code": "027-141-0704",
+      "officialCode": "0704",
+      "name": "SEGERO/BARSOMBE",
+      "constituency": {
+        "name": "SOY",
+        "county": {
+          "name": "UASIN GISHU"
+        }
+      }
+    },
+    {
+      "id": "326e4f4d-5403-4c5c-a2e3-875469d5d327",
+      "code": "027-146-0729",
+      "officialCode": "0729",
+      "name": "TULWET/CHUIYAT",
+      "constituency": {
+        "name": "KESSES",
+        "county": {
+          "name": "UASIN GISHU"
+        }
+      }
+    },
+    {
+      "id": "7c971bd4-d677-45e7-8c20-ba99dbc17da0",
+      "code": "028-148-0737",
+      "officialCode": "0737",
+      "name": "CHERANG'ANY/CHEBORORWA",
+      "constituency": {
+        "name": "MARAKWET WEST",
+        "county": {
+          "name": "ELGEYO/MARAKWET"
+        }
+      }
+    },
+    {
+      "id": "1731d45f-0856-4303-844b-698cf0176890",
+      "code": "029-151-0752",
+      "officialCode": "0752",
+      "name": "TINDIRET",
+      "constituency": {
+        "name": "TINDERET",
+        "county": {
+          "name": "NANDI"
+        }
+      }
+    },
+    {
+      "id": "2ef8cc02-c266-4524-bd8d-5d345bd768bf",
+      "code": "029-154-0765",
+      "officialCode": "0765",
+      "name": "CHEMUNDU/KAPNG'ETUNY",
+      "constituency": {
+        "name": "CHESUMEI",
+        "county": {
+          "name": "NANDI"
+        }
+      }
+    },
+    {
+      "id": "174df666-f588-43da-986a-62ce1b783edb",
+      "code": "029-154-0767",
+      "officialCode": "0767",
+      "name": "LELMOKWO/NGECHEK",
+      "constituency": {
+        "name": "CHESUMEI",
+        "county": {
+          "name": "NANDI"
+        }
+      }
+    },
+    {
+      "id": "cff89c23-bbe8-4736-8ab0-ceae18b97d46",
+      "code": "029-154-0769",
+      "officialCode": "0769",
+      "name": "KIPTUYA",
+      "constituency": {
+        "name": "CHESUMEI",
+        "county": {
+          "name": "NANDI"
+        }
+      }
+    },
+    {
+      "id": "294efa88-d56d-4af0-badf-796cf61f8605",
+      "code": "030-157-0785",
+      "officialCode": "0785",
+      "name": "LOIYAMOROCK",
+      "constituency": {
+        "name": "TIATY",
+        "county": {
+          "name": "BARINGO"
+        }
+      }
+    },
+    {
+      "id": "c4a6441d-01a8-4bbf-9520-6d9ae689521c",
+      "code": "030-158-0790",
+      "officialCode": "0790",
+      "name": "SAIMO/KIPSARAMAN",
+      "constituency": {
+        "name": "BARINGO NORTH",
+        "county": {
+          "name": "BARINGO"
+        }
+      }
+    },
+    {
+      "id": "2adf0073-85ae-4e47-93fe-bea2ee6806d5",
+      "code": "030-160-0799",
+      "officialCode": "0799",
+      "name": "ILCHAMUS",
+      "constituency": {
+        "name": "BARINGO SOUTH",
+        "county": {
+          "name": "BARINGO"
+        }
+      }
+    },
+    {
+      "id": "d9ec6086-8b7f-4f1b-b4c3-327914b7ff71",
+      "code": "032-168-0836",
+      "officialCode": "0836",
+      "name": "BIASHARA",
+      "constituency": {
+        "name": "NAIVASHA",
+        "county": {
+          "name": "NAKURU"
+        }
+      }
+    },
+    {
+      "id": "a2180ce6-eeff-4b0a-b879-749538d4cf13",
+      "code": "032-168-0840",
+      "officialCode": "0840",
+      "name": "MAIELLA",
+      "constituency": {
+        "name": "NAIVASHA",
+        "county": {
+          "name": "NAKURU"
+        }
+      }
+    },
+    {
+      "id": "89b59c97-3838-4377-a6c5-fb3d4f503453",
+      "code": "032-169-0848",
+      "officialCode": "0848",
+      "name": "MURINDATI",
+      "constituency": {
+        "name": "GILGIL",
+        "county": {
+          "name": "NAKURU"
+        }
+      }
+    },
+    {
+      "id": "54985324-b0c7-4b93-ac66-8c6eb7c33e1d",
+      "code": "032-176-0876",
+      "officialCode": "0876",
+      "name": "BIASHARA",
+      "constituency": {
+        "name": "NAKURU TOWN EAST",
+        "county": {
+          "name": "NAKURU"
+        }
+      }
+    },
+    {
+      "id": "460e03b5-0910-4747-b30f-207208dd478a",
+      "code": "033-178-0887",
+      "officialCode": "0887",
+      "name": "ILKERIN",
+      "constituency": {
+        "name": "EMURUA DIKIRR",
+        "county": {
+          "name": "NAROK"
+        }
+      }
+    },
+    {
+      "id": "167bc97f-b00a-49c3-89aa-12cb039b517d",
+      "code": "033-179-0891",
+      "officialCode": "0891",
+      "name": "OLPUSIMORU",
+      "constituency": {
+        "name": "NAROK NORTH",
+        "county": {
+          "name": "NAROK"
+        }
+      }
+    },
+    {
+      "id": "67b0b990-4aee-432e-9575-6745403e8063",
+      "code": "033-181-0901",
+      "officialCode": "0901",
+      "name": "MAJIMOTO/NAROOSURA",
+      "constituency": {
+        "name": "NAROK SOUTH",
+        "county": {
+          "name": "NAROK"
+        }
+      }
+    },
+    {
+      "id": "3b08e420-c73a-46bd-b21d-d97e4d9d8273",
+      "code": "033-182-0907",
+      "officialCode": "0907",
+      "name": "ILMOTIOK",
+      "constituency": {
+        "name": "NAROK WEST",
+        "county": {
+          "name": "NAROK"
+        }
+      }
+    },
+    {
+      "id": "e10095aa-01f4-4cbe-a654-26ebfb3a3950",
+      "code": "034-187-0931",
+      "officialCode": "0931",
+      "name": "ENTONET/LENKISIM",
+      "constituency": {
+        "name": "KAJIADO SOUTH",
+        "county": {
+          "name": "KAJIADO"
+        }
+      }
+    },
+    {
+      "id": "cd493b34-b1f9-4e70-9d6b-4ab6106a7aa0",
+      "code": "034-187-0932",
+      "officialCode": "0932",
+      "name": "MBIRIKANI/ESELENKEI",
+      "constituency": {
+        "name": "KAJIADO SOUTH",
+        "county": {
+          "name": "KAJIADO"
+        }
+      }
+    },
+    {
+      "id": "d6f86cb9-97fb-4717-83f1-4b16b6093067",
+      "code": "035-192-0961",
+      "officialCode": "0961",
+      "name": "KAPSUSER",
+      "constituency": {
+        "name": "BELGUT",
+        "county": {
+          "name": "KERICHO"
+        }
+      }
+    },
+    {
+      "id": "3d70928e-4687-4d5c-baf7-c2737921c008",
+      "code": "037-201-1007",
+      "officialCode": "1007",
+      "name": "SHIRUGU-MUGAI",
+      "constituency": {
+        "name": "MALAVA",
+        "county": {
+          "name": "KAKAMEGA"
+        }
+      }
+    },
+    {
+      "id": "842098f6-7111-4b3c-a0b5-1cac82855976",
+      "code": "037-203-1015",
+      "officialCode": "1015",
+      "name": "INGOSTSE-MATHIA",
+      "constituency": {
+        "name": "NAVAKHOLO",
+        "county": {
+          "name": "KAKAMEGA"
+        }
+      }
+    },
+    {
+      "id": "6f907c68-f917-4c64-9d23-b8c584129c45",
+      "code": "037-203-1016",
+      "officialCode": "1016",
+      "name": "SHINOYI-SHIKOMARI-ESUMEYIA",
+      "constituency": {
+        "name": "NAVAKHOLO",
+        "county": {
+          "name": "KAKAMEGA"
+        }
+      }
+    },
+    {
+      "id": "64838822-fe48-4e7d-8279-30f9af6d2845",
+      "code": "039-216-1079",
+      "officialCode": "1079",
+      "name": "KAPKATENY",
+      "constituency": {
+        "name": "MT. ELGON",
+        "county": {
+          "name": "BUNGOMA"
+        }
+      }
+    },
+    {
+      "id": "abc5de5c-7ed5-42be-9a59-024b1d753bef",
+      "code": "040-227-1134",
+      "officialCode": "1134",
+      "name": "BUKHAYO NORTH/WALTSI",
+      "constituency": {
+        "name": "NAMBALE",
+        "county": {
+          "name": "BUSIA"
+        }
+      }
+    },
+    {
+      "id": "c77c54a1-4e5c-4b98-8456-00b649ac39cc",
+      "code": "042-239-1193",
+      "officialCode": "1193",
+      "name": "KISUMU NORTH",
+      "constituency": {
+        "name": "KISUMU WEST",
+        "county": {
+          "name": "KISUMU"
+        }
+      }
+    },
+    {
+      "id": "88c40f73-c71c-46c9-aa70-2c51e0b308a8",
+      "code": "042-240-1198",
+      "officialCode": "1198",
+      "name": "SHAURIMOYO KALOLENI",
+      "constituency": {
+        "name": "KISUMU CENTRAL",
+        "county": {
+          "name": "KISUMU"
+        }
+      }
+    },
+    {
+      "id": "f5ad734e-52ca-4e68-a8a2-e8dc28070e2f",
+      "code": "043-250-1248",
+      "officialCode": "1248",
+      "name": "KABUOCH NORTH",
+      "constituency": {
+        "name": "NDHIWA",
+        "county": {
+          "name": "HOMA BAY"
+        }
+      }
+    },
+    {
+      "id": "ad650d91-99a5-46f4-acae-a148c2a0837b",
+      "code": "043-252-1259",
+      "officialCode": "1259",
+      "name": "KAKSINGRI WEST",
+      "constituency": {
+        "name": "SUBA SOUTH",
+        "county": {
+          "name": "HOMA BAY"
+        }
+      }
+    },
+    {
+      "id": "499901d1-fd58-4733-bd3e-14bbd5294c57",
+      "code": "043-252-1260",
+      "officialCode": "1260",
+      "name": "RUMA-KAKSINGRI",
+      "constituency": {
+        "name": "SUBA SOUTH",
+        "county": {
+          "name": "HOMA BAY"
+        }
+      }
+    },
+    {
+      "id": "191ab7fe-8efc-432c-8341-fd42ada198b9",
+      "code": "044-256-1274",
+      "officialCode": "1274",
+      "name": "WASWETA II",
+      "constituency": {
+        "name": "SUNA WEST",
+        "county": {
+          "name": "MIGORI"
+        }
+      }
+    },
+    {
+      "id": "9da96689-2af9-4d0e-a600-c3ca5df30e85",
+      "code": "044-259-1290",
+      "officialCode": "1290",
+      "name": "BUKIRA CENTRL/IKEREGE",
+      "constituency": {
+        "name": "KURIA WEST",
+        "county": {
+          "name": "MIGORI"
+        }
+      }
+    },
+    {
+      "id": "37d46dfb-0e99-4a37-871a-d1c95fde6c1f",
+      "code": "044-259-1292",
+      "officialCode": "1292",
+      "name": "MAKERERO",
+      "constituency": {
+        "name": "KURIA WEST",
+        "county": {
+          "name": "MIGORI"
+        }
+      }
+    },
+    {
+      "id": "2a491ae8-a8a0-4868-8a58-23f2e49cd5cd",
+      "code": "045-264-1319",
+      "officialCode": "1319",
+      "name": "BASI BOGETAORIO",
+      "constituency": {
+        "name": "BOBASI",
+        "county": {
+          "name": "KISII"
+        }
+      }
+    },
+    {
+      "id": "f5596c2c-4c49-4fab-bd2b-d4dd12580d73",
+      "code": "045-267-1332",
+      "officialCode": "1332",
+      "name": "KISII CENTRAL",
+      "constituency": {
+        "name": "NYARIBARI CHACHE",
+        "county": {
+          "name": "KISII"
+        }
+      }
+    },
+    {
+      "id": "f7bb668c-667a-4d86-adb1-9fbd88d307de",
+      "code": "045-269-1344",
+      "officialCode": "1344",
+      "name": "KITUTU CENTRAL",
+      "constituency": {
+        "name": "KITUTU CHACHE SOUTH",
+        "county": {
+          "name": "KISII"
+        }
+      }
+    },
+    {
+      "id": "9f30169b-ac51-410b-8dcb-ce242bde28de",
+      "code": "046-270-1348",
+      "officialCode": "1348",
+      "name": "KEMERA",
+      "constituency": {
+        "name": "KITUTU MASABA",
+        "county": {
+          "name": "NYAMIRA"
+        }
+      }
+    },
+    {
+      "id": "75690f5e-ce6e-46d9-82bf-53a41aebbf7c",
+      "code": "047-277-1383",
+      "officialCode": "1383",
+      "name": "MUGUMU-INI",
+      "constituency": {
+        "name": "LANGATA",
+        "county": {
+          "name": "Nairobi"
+        }
+      }
+    },
+    {
+      "id": "fbd6b578-2d5e-4baf-b361-78f65d7fcc4d",
+      "code": "047-281-1401",
+      "officialCode": "1401",
+      "name": "BABA DOGO",
+      "constituency": {
+        "name": "RUARAKA",
+        "county": {
+          "name": "Nairobi"
+        }
+      }
+    },
+    {
+      "id": "721fa180-cb6d-4015-9747-86364cb5149c",
+      "code": "047-285-1421",
+      "officialCode": "1421",
+      "name": "UPPER SAVANNAH",
+      "constituency": {
+        "name": "EMBAKASI EAST",
+        "county": {
+          "name": "Nairobi"
+        }
+      }
+    },
+    {
+      "id": "bee362ee-f2bd-497b-91db-4abd4da1ffa5",
+      "code": "047-285-1422",
+      "officialCode": "1422",
+      "name": "LOWER SAVANNAH",
+      "constituency": {
+        "name": "EMBAKASI EAST",
+        "county": {
+          "name": "Nairobi"
+        }
+      }
+    }
+  ]
+}
