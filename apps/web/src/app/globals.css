@@ -11367,3 +11367,313 @@ body {
     grid-template-columns: 1fr;
   }
 }
+/* ─── Campaign selector ──────────────────────────────────────── */
+
+.campaign-selector {
+  /* Base green — rgb(23, 61, 50) */
+  --campaign-green: rgb(23, 61, 50);
+
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.campaign-selector__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.campaign-selector__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted, #64748b);
+}
+
+.campaign-selector__select {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text, #0f172a);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 0.5rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.campaign-selector__select:focus {
+  outline: none;
+  border-color: var(--campaign-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--campaign-green) 15%, transparent);
+}
+
+/* Card — light green derived from rgb(23, 61, 50) */
+.campaign-selector__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  background: color-mix(in srgb, var(--campaign-green) 8%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--campaign-green) 22%, #ffffff);
+  border-radius: 0.75rem;
+}
+
+.campaign-selector__card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.campaign-selector__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.campaign-selector__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+  line-height: 1.2;
+}
+
+/* Online / status pill */
+.campaign-selector__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.campaign-selector__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.campaign-selector__status--online {
+  color: var(--campaign-green);
+  background: color-mix(in srgb, var(--campaign-green) 14%, transparent);
+}
+
+.campaign-selector__status--offline {
+  color: var(--text-muted, #64748b);
+  background: color-mix(in srgb, var(--text-muted, #64748b) 12%, transparent);
+}
+
+.campaign-selector__card-body {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* Target chip — floated left, light green outline */
+.campaign-selector__target {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.75rem;
+  background: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--campaign-green) 25%, #ffffff);
+  border-left: 3px solid var(--campaign-green);
+  border-radius: 0.5rem;
+}
+
+.campaign-selector__target-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.campaign-selector__target-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted, #64748b);
+}
+
+.campaign-selector__target-sep {
+  font-size: 0.62rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1;
+}
+
+.campaign-selector__target-type {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--campaign-green);
+}
+
+.campaign-selector__target-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+  line-height: 1.25;
+}
+
+.campaign-selector__target-parent {
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+}
+/* Card — lightened green background */
+.campaign-selector__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  background: color-mix(in srgb, var(--success, #16a34a) 5%, var(--surface, #ffffff));
+  border: 1px solid color-mix(in srgb, var(--success, #16a34a) 18%, var(--border, #e2e8f0));
+  border-radius: 0.75rem;
+}
+
+/* Header — title + online inline */
+.campaign-selector__card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.campaign-selector__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.campaign-selector__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+  line-height: 1.2;
+}
+
+/* Online / status pill */
+.campaign-selector__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.campaign-selector__status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.campaign-selector__status--online {
+  color: var(--success, #16a34a);
+  background: color-mix(in srgb, var(--success, #16a34a) 12%, transparent);
+}
+
+.campaign-selector__status--offline {
+  color: var(--text-muted, #64748b);
+  background: color-mix(in srgb, var(--text-muted, #64748b) 12%, transparent);
+}
+
+/* Body — target floated to the left */
+.campaign-selector__card-body {
+  display: flex;
+  align-items: flex-start;
+}
+
+.campaign-selector__target {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--success, #16a34a) 20%, var(--border, #e2e8f0));
+  border-left: 3px solid var(--success, #16a34a);
+  border-radius: 0.5rem;
+}
+
+/* Campaign target — label · type on one line */
+.campaign-selector__target-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.campaign-selector__target-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted, #64748b);
+}
+
+.campaign-selector__target-sep {
+  font-size: 0.62rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1;
+}
+
+.campaign-selector__target-type {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--success, #16a34a);
+}
+
+.campaign-selector__target-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+  line-height: 1.25;
+}
+
+.campaign-selector__target-parent {
+  font-size: 0.72rem;
+  color: var(--text-muted, #64748b);
+}
+/* Card — visible light green background */
+.campaign-selector__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  /* Solid light green — no longer a faint 5% mix */
+  background: var(--success-soft, #ecfdf3);
+  border: 1px solid var(--success-soft-border, #bbf7d0);
+  border-radius: 0.75rem;
+}
+
+/* Target chip — matches the card's green family */
+.campaign-selector__target {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.75rem;
+  background: #ffffff;
+  border: 1px solid var(--success-soft-border, #bbf7d0);
+  border-left: 3px solid var(--success, #16a34a);
+  border-radius: 0.5rem;
+}
+
+/* Keep the rest of the rules as before */
