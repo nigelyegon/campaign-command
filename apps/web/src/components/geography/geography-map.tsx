@@ -1335,16 +1335,29 @@ export function GeographyMap() {
       </div>
 
       {/* Map footer */}
+            {/* Map footer */}
       <div className="geography-map-footer">
-        <span>
-          <strong>Data note:</strong>{" "}
-          Constituency polygons are historical 2012 reference
-          geometries. The ARC ward layer is provisional. County
-          and operational sub-county layers retain their separate
-          source records and classifications.
-        </span>
+        <div className="map-footer-data-notes">
+          <span>
+            <strong>Data note:</strong>{" "}
+            Constituency polygons are historical 2012 reference
+            geometries. The ARC ward layer is provisional. County
+            and operational sub-county layers retain their separate
+            source records and classifications.
+          </span>
+        </div>
 
-        <span>Map tiles: MapLibre tiles</span>
+        <div className="map-footer-meta">
+          <span className="map-dataset-status">
+            <span className="status-dot" />
+            5 datasets imported
+            <span className="meta-separator">·</span>
+            Updated 10/12/2026, 15:55:07
+          </span>
+          <span className="map-tile-attribution">
+            Map tiles: MapLibre
+          </span>
+        </div>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -10,10 +11,12 @@ const navigation = [
     label: "WORKSPACE",
     items: [
       { label: "Overview", href: "/dashboard", icon: "◫" },
+      { label: "Organizations", href: "/dashboard/organizations", icon: "▦" },
+      { label: "Campaigns", href: "/dashboard/campaigns", icon: "▣" },
       { label: "Geography", href: "/dashboard/geography", icon: "⌖" },
-      { label: "Personnel & Teams", href: null, icon: "♧" },
+      { label: "Personnel", href: "/dashboard/personnel", icon: "♧" },
       { label: "Field Operations", href: null, icon: "▤" },
-      { label: "Activities", href: null, icon: "◷" },
+      { label: "Activities", href: "/dashboard/activities", icon: "◷" },
     ],
   },
   {
@@ -26,13 +29,35 @@ const navigation = [
 ];
 
 function pageTitle(pathname: string) {
-  if (pathname === "/dashboard") return "Campaigns";
-  if (pathname.startsWith("/dashboard/geography")) return "Geographic Intelligence";
-  if (pathname.includes("/campaigns/")) return "Campaign Workspace";
+  if (pathname === "/dashboard") return "Overview";
+  if (
+    pathname === "/dashboard/campaigns" ||
+    pathname.startsWith("/dashboard/campaigns/")
+  ) {
+    return pathname.includes("/dashboard/campaigns/")
+      ? "Campaign Workspace"
+      : "Campaigns";
+  }
+  if (pathname.startsWith("/dashboard/geography")) {
+    return "Geographic Intelligence";
+  }
+  if (pathname.startsWith("/dashboard/personnel")) {
+    return "Personnel";
+  }
+  if (pathname.startsWith("/dashboard/activities")) {
+    return "Activities";
+  }
+  if (pathname.startsWith("/dashboard/organizations")) {
+  return "Organizations";
+}
   return "Dashboard";
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
@@ -55,12 +80,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         onClick={() => setMobileOpen(false)}
       />
 
-      <aside className={`dashboard-sidebar ${mobileOpen ? "mobile-open" : ""}`}>
-        <Link href="/dashboard" className="brand-lockup" onClick={() => setMobileOpen(false)}>
-          <span className="brand-mark">C</span>
+      <aside
+        className={`dashboard-sidebar ${mobileOpen ? "mobile-open" : ""}`}
+      >
+        <Link
+          href="/dashboard"
+          className="brand-lockup"
+          onClick={() => setMobileOpen(false)}
+        >
+          <span className="brand-mark">CC</span>
           <span>
-            <strong>Campaign</strong>
-            <strong>Command</strong>
+            <strong>WORKSPACE</strong>
+            {/* <strong>Command</strong> */}
           </span>
         </Link>
 
@@ -75,7 +106,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
         <div className="sidebar-search">
           <span>⌕</span>
-          <input aria-label="Search workspace" placeholder="Search workspace..." />
+          <input
+            aria-label="Search workspace"
+            placeholder="Search workspace..."
+          />
           <kbd>/</kbd>
         </div>
 
@@ -83,6 +117,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           {navigation.map((group) => (
             <div className="nav-group" key={group.label}>
               <p className="nav-group-label">{group.label}</p>
+
               {group.items.map((item) => {
                 const active = item.href ? isActive(item.href) : false;
 
@@ -91,6 +126,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     key={item.label}
                     href={item.href}
                     className={`nav-link ${active ? "active" : ""}`}
+                    aria-current={active ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
                   >
                     <span className="nav-icon">{item.icon}</span>
@@ -127,10 +163,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <div className="user-avatar">
               {(user?.name || user?.email || "U").charAt(0).toUpperCase()}
             </div>
+
             <div className="user-details">
               <strong>{user?.name || "Workspace user"}</strong>
               <span>{user?.email}</span>
             </div>
+
             <button
               className="user-menu-button"
               onClick={handleLogout}
@@ -164,10 +202,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <span className="status-dot" />
               Workspace active
             </span>
+
             <button
               className="topbar-avatar"
               onClick={() => router.push("/dashboard")}
               title={user?.email || "Account"}
+              aria-label="Go to dashboard overview"
             >
               {(user?.name || user?.email || "U").charAt(0).toUpperCase()}
             </button>

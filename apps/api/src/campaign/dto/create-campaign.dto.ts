@@ -1,3 +1,4 @@
+
 import {
   IsString,
   IsEnum,
@@ -9,9 +10,13 @@ import {
   IsArray,
   ArrayUnique,
 } from 'class-validator';
+
 import { CampaignPosition } from '@prisma/client';
 
 export class CreateCampaignDto {
+  @IsUUID('4')
+  organizationId!: string;
+
   @IsString()
   @MinLength(2)
   @MaxLength(100)
@@ -25,17 +30,16 @@ export class CreateCampaignDto {
   electionYear?: number;
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID('4')
   constituencyId?: string;
 
-  // Preferred field: one campaign can target multiple wards.
   @IsOptional()
   @IsArray()
   @ArrayUnique()
   @IsUUID('4', { each: true })
   wardIds?: string[];
 
-  // Temporary compatibility for clients still submitting one ward.
+  // Temporary compatibility for existing clients.
   @IsOptional()
   @IsUUID('4')
   wardId?: string;

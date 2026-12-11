@@ -1,105 +1,254 @@
+
 import {
   Injectable,
   NotFoundException,
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
+
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 
+import {
+  assignCampaignManager,
+  ensurePermissionCatalogue,
+  provisionCampaignRoles,
+} from '../campaign-access/campaign-rbac-provisioner';
+
 @Injectable()
 export class CampaignService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+  ) {}
 
   async create(userId: string, dto: CreateCampaignDto) {
-    let organization = await this.prisma.organization.findFirst({
-      where: {
-        campaigns: {
-          some: {
-            memberships: {
-              some: { userId },
-            },
-          },
-        },
-      },
-    });
+    const constituencyId =
+      dto.constituencyId?.trim() || null;
 
-    if (!organization) {
-      organization = await this.prisma.organization.create({
-        data: {
-          name: `${dto.name} Org`,
-          slug: `org-${Date.now()}`,
-        },
-      });
-    }
-
-    const constituencyId = dto.constituencyId?.trim() || null;
-
-    // Prefer wardIds, but accept the legacy wardId field.
+    // Prefer wardIds, while retaining legacy wardId compatibility.
     const wardIds = [
       ...new Set(
-        (dto.wardIds?.length
-          ? dto.wardIds
-          : dto.wardId
-            ? [dto.wardId]
-            : []
+        (
+          dto.wardIds?.length
+            ? dto.wardIds
+            : dto.wardId
+              ? [dto.wardId]
+              : []
         ).filter(Boolean),
       ),
     ];
 
     return this.prisma.$transaction(async (tx) => {
-      if (wardIds.length > 0) {
-        const existingWards = await tx.ward.findMany({
-          where: { id: { in: wardIds } },
-          select: { id: true },
+      // 1. Verify active organization membership.
+      const organizationMembership =
+        await tx.organizationMembership.findUnique({
+          where: {
+            organizationId_userId: {
+              organizationId: dto.organizationId,
+              userId,
+            },
+          },
+          include: {
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                status: true,
+              },
+            },
+          },
         });
 
-        const existingIds = new Set(existingWards.map((ward) => ward.id));
-        const missingIds = wardIds.filter((id) => !existingIds.has(id));
+      if (
+        !organizationMembership ||
+        organizationMembership.status !== 'ACTIVE'
+      ) {
+        throw new ForbiddenException(
+          'You do not have active membership in this organization.',
+        );
+      }
+
+      if (
+        organizationMembership.organization.status !== 'ACTIVE'
+      ) {
+        throw new ForbiddenException(
+          'This organization is not active.',
+        );
+      }
+
+      // 2. Only organization owners and admins can create campaigns.
+      if (
+        !['OWNER', 'ADMIN'].includes(
+          organizationMembership.role,
+        )
+      ) {
+        throw new ForbiddenException(
+          'Only organization owners and administrators can create campaigns.',
+        );
+      }
+
+      // 3. Verify constituency if supplied.
+      if (constituencyId) {
+        const constituency =
+          await tx.constituency.findUnique({
+            where: { id: constituencyId },
+            select: { id: true },
+          });
+
+        if (!constituency) {
+          throw new BadRequestException(
+            'The selected constituency does not exist.',
+          );
+        }
+      }
+
+      // 4. Validate selected wards.
+      if (wardIds.length > 0) {
+        const existingWards = await tx.ward.findMany({
+          where: {
+            id: { in: wardIds },
+          },
+          select: {
+            id: true,
+            constituencyId: true,
+          },
+        });
+
+        const existingIds = new Set(
+          existingWards.map((ward) => ward.id),
+        );
+
+        const missingIds = wardIds.filter(
+          (id) => !existingIds.has(id),
+        );
 
         if (missingIds.length > 0) {
           throw new BadRequestException(
             `The following ward IDs do not exist: ${missingIds.join(', ')}`,
           );
         }
+
+        if (
+          constituencyId &&
+          existingWards.some(
+            (ward) => ward.constituencyId !== constituencyId,
+          )
+        ) {
+          throw new BadRequestException(
+            'Every selected ward must belong to the selected constituency.',
+          );
+        }
       }
 
+      // 5. Create campaign under the explicitly selected organization.
       const campaign = await tx.campaign.create({
         data: {
-          organizationId: organization.id,
-          name: dto.name,
+          organizationId: dto.organizationId,
+          name: dto.name.trim(),
           positionType: dto.positionType,
           electionYear: dto.electionYear,
           constituencyId,
           status: 'ACTIVE',
           wards: {
             create: wardIds.map((wardId) => ({
-              ward: { connect: { id: wardId } },
+              ward: {
+                connect: { id: wardId },
+              },
             })),
           },
         },
       });
 
-      await tx.membership.create({
+      // 6. Create the creator's active campaign membership.
+      const membership = await tx.membership.create({
         data: {
           campaignId: campaign.id,
           userId,
           role: 'ADMIN',
+          status: 'ACTIVE',
         },
       });
 
+      // 7. Ensure the shared permission catalogue exists.
+      const permissionIds =
+        await ensurePermissionCatalogue(tx);
+
+      // 8. Provision the four campaign system roles.
+      const roleIds = await provisionCampaignRoles(
+        tx,
+        campaign.id,
+        permissionIds,
+      );
+
+      const managerRoleId =
+        roleIds.get('CAMPAIGN_MANAGER');
+
+      if (!managerRoleId) {
+        throw new Error(
+          'Campaign Manager role was not provisioned.',
+        );
+      }
+
+      // 9. Assign Campaign Manager to the creator.
+      await assignCampaignManager(
+        tx,
+        campaign.id,
+        membership.id,
+        managerRoleId,
+        {
+          actorUserId: userId,
+          actorMembershipId: membership.id,
+          source: 'campaign-creation',
+          reason: 'campaign-creator-bootstrap',
+          legacyRole: 'ADMIN',
+        },
+      );
+
+      // 10. Record campaign creation.
+      await tx.campaignAuditEvent.create({
+        data: {
+          campaignId: campaign.id,
+          actorUserId: userId,
+          actorMembershipId: membership.id,
+          action: 'CAMPAIGN_CREATED',
+          entityType: 'Campaign',
+          entityId: campaign.id,
+          after: {
+            organizationId: dto.organizationId,
+            name: campaign.name,
+            positionType: campaign.positionType,
+            electionYear: campaign.electionYear,
+            constituencyId: campaign.constituencyId,
+            wardIds,
+          },
+          metadata: {
+            source: 'campaign-api',
+            organizationMembershipId:
+              organizationMembership.id,
+            organizationRole:
+              organizationMembership.role,
+          },
+        },
+      });
+
+      // 11. Return the fully provisioned campaign.
       return tx.campaign.findUniqueOrThrow({
         where: { id: campaign.id },
         include: {
           organization: {
-            select: { name: true },
+            select: {
+              id: true,
+              name: true,
+            },
           },
           wards: {
             include: {
               ward: {
                 include: {
                   constituency: {
-                    include: { county: true },
+                    include: {
+                      county: true,
+                    },
                   },
                 },
               },
@@ -118,9 +267,21 @@ export class CampaignService {
 
   async findAllForUser(userId: string) {
     return this.prisma.campaign.findMany({
-      where: { memberships: { some: { userId } } },
+      where: {
+        memberships: {
+          some: {
+            userId,
+            status: 'ACTIVE',
+          },
+        },
+      },
       include: {
-        organization: { select: { name: true } },
+        organization: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         wards: {
           include: {
             ward: {
@@ -140,13 +301,17 @@ export class CampaignService {
           },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: {
+        createdAt: 'desc',
+      },
     });
   }
 
   async findOne(userId: string, campaignId: string) {
     const campaign = await this.prisma.campaign.findUnique({
-      where: { id: campaignId },
+      where: {
+        id: campaignId,
+      },
       include: {
         organization: true,
         constituency: true,
@@ -155,7 +320,9 @@ export class CampaignService {
             ward: {
               include: {
                 constituency: {
-                  include: { county: true },
+                  include: {
+                    county: true,
+                  },
                 },
               },
             },
@@ -165,18 +332,21 @@ export class CampaignService {
     });
 
     if (!campaign) {
-      throw new NotFoundException('Campaign not found');
+      throw new NotFoundException('Campaign not found.');
     }
 
     const membership = await this.prisma.membership.findUnique({
       where: {
-        campaignId_userId: { campaignId, userId },
+        campaignId_userId: {
+          campaignId,
+          userId,
+        },
       },
     });
 
-    if (!membership) {
+    if (!membership || membership.status !== 'ACTIVE') {
       throw new ForbiddenException(
-        'You do not have access to this campaign',
+        'You do not have access to this campaign.',
       );
     }
 

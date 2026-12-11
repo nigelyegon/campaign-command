@@ -36,6 +36,24 @@ enum AttendanceStatus {
   EXCUSED
 }
 
+enum OrganizationRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum OrganizationMembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+enum OrganizationInvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
 enum GeographicBoundaryLevel {
   COUNTY
   CONSTITUENCY
@@ -60,27 +78,41 @@ enum PlatformRole {
 // --------------------------------------
 
 model Organization {
-  id        String     @id @default(uuid()) @db.Uuid
-  name      String
-  slug      String     @unique
-  status    String     @default("ACTIVE")
-  campaigns Campaign[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id                      String                   @id @default(uuid()) @db.Uuid
+  name                    String
+  slug                    String                   @unique
+  status                  String                   @default("ACTIVE")
+  campaigns               Campaign[]
+  memberships             OrganizationMembership[]
+  invitations             OrganizationInvitation[]
+  auditEvents             OrganizationAuditEvent[]
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  ownerAssignmentRequired Boolean                  @default(true)
 }
 
 model User {
-  id              String         @id @default(uuid()) @db.Uuid
-  email           String         @unique
-  name            String
-  passwordHash    String
-  isActive        Boolean        @default(true)
-  platformRole    PlatformRole   @default(USER)
-  emailVerifiedAt DateTime?
-  memberships     Membership[]
-  refreshTokens   RefreshToken[]
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  id                      String                   @id @default(uuid()) @db.Uuid
+  email                   String                   @unique
+  name                    String
+  passwordHash            String
+  isActive                Boolean                  @default(true)
+  platformRole            PlatformRole             @default(USER)
+  emailVerifiedAt         DateTime?
+  memberships             Membership[]
+  refreshTokens           RefreshToken[]
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  auditEvents             CampaignAuditEvent[]
+  organizationMemberships OrganizationMembership[]
+
+  deletedPersonnel  Personnel[] @relation("PersonnelDeletedBy")
+  deletedActivities Activity[]  @relation("ActivityDeletedBy")
+  deletedTeams      Team[]      @relation("TeamDeletedBy")
+
+  sentOrganizationInvitations     OrganizationInvitation[] @relation("OrganizationInvitationInviter")
+  acceptedOrganizationInvitations OrganizationInvitation[] @relation("OrganizationInvitationAcceptor")
+  organizationAuditEvents         OrganizationAuditEvent[] @relation("OrganizationAuditActor")
 }
 
 model RefreshToken {
@@ -126,6 +158,10 @@ model Campaign {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  roles       CampaignRole[]
+  auditEvents CampaignAuditEvent[]
+  teams       Team[]
+
   @@index([organizationId, status])
 }
 
@@ -139,8 +175,101 @@ model Membership {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now())
 
+  roleAssignments MembershipRole[]
+
+  @@unique([id, campaignId])
   @@unique([campaignId, userId])
   @@index([userId])
+}
+
+model CampaignRole {
+  id          String  @id @default(uuid()) @db.Uuid
+  campaignId  String  @db.Uuid
+  key         String
+  name        String
+  description String?
+  isSystem    Boolean @default(false)
+  isActive    Boolean @default(true)
+
+  campaign    Campaign                 @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  memberships MembershipRole[]
+  permissions CampaignRolePermission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([campaignId, key])
+  @@unique([id, campaignId])
+  @@index([campaignId, isActive])
+}
+
+model CampaignPermission {
+  id          String  @id @default(uuid()) @db.Uuid
+  code        String  @unique
+  module      String
+  action      String
+  description String?
+  isSensitive Boolean @default(false)
+
+  roles CampaignRolePermission[]
+
+  createdAt DateTime @default(now())
+
+  @@index([module])
+}
+
+model CampaignRolePermission {
+  roleId       String @db.Uuid
+  permissionId String @db.Uuid
+
+  role       CampaignRole       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission CampaignPermission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model MembershipRole {
+  campaignId   String   @db.Uuid
+  membershipId String   @db.Uuid
+  roleId       String   @db.Uuid
+  assignedAt   DateTime @default(now())
+
+  membership Membership   @relation(fields: [membershipId, campaignId], references: [id, campaignId], onDelete: Cascade)
+  role       CampaignRole @relation(fields: [roleId, campaignId], references: [id, campaignId], onDelete: Cascade)
+
+  @@id([membershipId, roleId])
+  @@index([campaignId, roleId])
+}
+
+model CampaignAuditEvent {
+  id                String  @id @default(uuid()) @db.Uuid
+  campaignId        String  @db.Uuid
+  actorUserId       String? @db.Uuid
+  actorMembershipId String? @db.Uuid
+
+  action     String
+  entityType String
+  entityId   String?
+
+  before   Json?
+  after    Json?
+  metadata Json?
+
+  ipAddress String?
+  userAgent String?
+
+  campaign  Campaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  actorUser User?    @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([campaignId, createdAt])
+  @@index([entityType, entityId])
+  @@index([actorUserId])
+  @@index([actorMembershipId])
 }
 
 // --------------------------------------
@@ -176,12 +305,15 @@ model Ward {
   name           String
   constituencyId String  @db.Uuid
 
-  constituency     Constituency                                 @relation(fields: [constituencyId], references: [id])
-  pollingCentres   PollingCentre[]
-  personnel        Personnel[]
-  campaigns        CampaignWard[]
-  boundaries       GeographicBoundary[]                         @relation("WardBoundaries")
+  // Existing database columns
+  boundary         Unsupported("geometry(MultiPolygon, 4326)")?
+  registeredVoters Int?
 
+  constituency   Constituency         @relation(fields: [constituencyId], references: [id])
+  pollingCentres PollingCentre[]
+  personnel      Personnel[]
+  campaigns      CampaignWard[]
+  boundaries     GeographicBoundary[] @relation("WardBoundaries")
 }
 
 model CampaignWard {
@@ -221,13 +353,23 @@ model Personnel {
   status     String  @default("ACTIVE")
   wardId     String? @db.Uuid
 
+  deletedAt      DateTime?
+  deletedBy      String?   @db.Uuid
+  deletionReason String?
+
   campaign    Campaign             @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   ward        Ward?                @relation(fields: [wardId], references: [id])
   assignments ActivityAssignment[]
 
+  teamMemberships TeamMembership[]
+
+  deletedByUser User? @relation("PersonnelDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
 
   @@index([campaignId, status])
+  @@index([campaignId, deletedAt])
+  @@index([deletedBy])
 }
 
 model Activity {
@@ -240,14 +382,22 @@ model Activity {
   endsAt          DateTime?
   pollingCentreId String?   @db.Uuid
 
+  deletedAt      DateTime?
+  deletedBy      String?   @db.Uuid
+  deletionReason String?
+
   campaign      Campaign             @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   pollingCentre PollingCentre?       @relation(fields: [pollingCentreId], references: [id])
   assignments   ActivityAssignment[]
+
+  deletedByUser User? @relation("ActivityDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([campaignId, status])
+  @@index([campaignId, deletedAt])
+  @@index([deletedBy])
 }
 
 model Budget {
@@ -396,4 +546,112 @@ model OperationalZone {
   updatedAt DateTime @updatedAt
 
   @@index([campaignId, status])
+}
+
+model OrganizationMembership {
+  id               String                       @id @default(uuid()) @db.Uuid
+  organizationId   String                       @db.Uuid
+  userId           String                       @db.Uuid
+  role             OrganizationRole             @default(MEMBER)
+  status           OrganizationMembershipStatus @default(ACTIVE)
+  assignmentSource String                       @default("MANUAL")
+  assignmentNote   String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([organizationId, userId])
+  @@index([userId, status])
+  @@index([organizationId, status])
+  @@index([organizationId, role])
+}
+
+model OrganizationInvitation {
+  id               String                       @id @default(uuid()) @db.Uuid
+  organizationId   String                       @db.Uuid
+  email            String
+  role             OrganizationRole             @default(MEMBER)
+  status           OrganizationInvitationStatus @default(PENDING)
+  tokenHash        String                       @unique
+  pendingKey       String?                      @unique
+  expiresAt        DateTime
+  invitedByUserId  String                       @db.Uuid
+  acceptedAt       DateTime?
+  acceptedByUserId String?                      @db.Uuid
+  revokedAt        DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy    User         @relation("OrganizationInvitationInviter", fields: [invitedByUserId], references: [id], onDelete: Restrict)
+  acceptedBy   User?        @relation("OrganizationInvitationAcceptor", fields: [acceptedByUserId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, status, expiresAt])
+  @@index([email, status])
+  @@index([invitedByUserId])
+}
+
+model OrganizationAuditEvent {
+  id             String  @id @default(uuid()) @db.Uuid
+  organizationId String  @db.Uuid
+  actorUserId    String? @db.Uuid
+  action         String
+  entityType     String
+  entityId       String?
+  before         Json?
+  after          Json?
+  metadata       Json?
+  ipAddress      String?
+  userAgent      String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  actorUser    User?        @relation("OrganizationAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([organizationId, entityType, entityId])
+  @@index([organizationId, action])
+}
+
+model Team {
+  id          String  @id @default(uuid()) @db.Uuid
+  campaignId  String  @db.Uuid
+  name        String
+  description String?
+  status      String  @default("ACTIVE")
+
+  deletedAt      DateTime?
+  deletedBy      String?   @db.Uuid
+  deletionReason String?
+
+  campaign      Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  memberships   TeamMembership[]
+  deletedByUser User?            @relation("TeamDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([campaignId, status])
+  @@index([campaignId, deletedAt])
+  @@index([deletedBy])
+}
+
+model TeamMembership {
+  id          String    @id @default(uuid()) @db.Uuid
+  teamId      String    @db.Uuid
+  personnelId String    @db.Uuid
+  joinedAt    DateTime  @default(now())
+  leftAt      DateTime?
+
+  team      Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  personnel Personnel @relation(fields: [personnelId], references: [id], onDelete: Restrict)
+
+  @@index([teamId, leftAt])
+  @@index([personnelId, leftAt])
 }

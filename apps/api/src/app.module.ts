@@ -9,14 +9,20 @@ import { CampaignModule } from "./campaign/campaign.module";
 import { GeographyModule } from "./geography/geography.module";
 import { PersonnelModule } from "./personnel/personnel.module";
 import { ActivityModule } from './activity/activity.module';
+import { CampaignAccessModule } from './campaign-access/campaign-access.module';
+import { OrganizationModule } from './organization/organization.module';
+import { TeamsModule } from './teams/teams.module';
 
 @Module({
   imports: [
     PrismaModule,
+    CampaignAccessModule,
     AuthModule,
+    OrganizationModule,
     CampaignModule,
     GeographyModule,
     PersonnelModule,
+    TeamsModule,
     ActivityModule,
     ThrottlerModule.forRoot([
       { name: "default", ttl: 60_000, limit: 100 }

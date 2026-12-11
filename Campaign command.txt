@@ -76,18 +76,18 @@ Layer 1: Geographic data
 - County, constituency and ward boundaries
 - Polling-centre coordinates
 - Polling streams
-  
+
 Layer 2: Spatial intelligence
 - PostGIS geometry operations
 - GiST spatial indexes
 - Point-in-polygon queries
 - Geographic filtering and GeoJSON responses
-  
+
 Layer 3: Campaign operations
 - Campaign-specific operational zones
 - Personnel and activity mapping
 - Campaign-scoped geographic access
-  
+
 Layer 4: GIS interface
 - MapLibre interactive map
 - Administrative boundary layers
@@ -106,18 +106,18 @@ We'll also preserve historical boundary datasets, including their source, licenc
 
 GIS implementation roadmap
 1. Geographic data model
-   
+
    Dataset provenance, administrative boundaries, polling streams and campaign operational zones.
 2. PostGIS spatial layer
-   
+
    Geometry columns, GiST indexes, spatial constraints and query functions.
 3. NestJS GIS API
-   
+
    GeoJSON endpoints, boundary lookup and campaign-scoped spatial queries.
 4. MapLibre frontend
-   
+
    Interactive Kenya map, administrative layers, polling centres and campaign activity.
-   
+
 We'll add four capabilities:
 1. Geographic datasets: record where boundary data came from, its licence, version and import history.
 2. Geographic boundaries: attach versioned PostGIS polygons to existing administrative records.
@@ -193,20 +193,20 @@ Dataset completion timestamps and duplicate-import protection.
 
 Authoritative source identified
 I found two relevant IEBC publications:
-1. Kenya Gazette, 27 March 2026, Gazette Notice No. 4491. Its First Schedule explicitly lists county codes, constituency codes, county assembly ward codes, names and their parent relationships. It also lists registration centres, which we will leave out of this first seed. 
+1. Kenya Gazette, 27 March 2026, Gazette Notice No. 4491. Its First Schedule explicitly lists county codes, constituency codes, county assembly ward codes, names and their parent relationships. It also lists registration centres, which we will leave out of this first seed.
    iebc.or.ke
-2. Kenya Gazette, 7 August 2026, Gazette Notice No. 12251. Its schedules provide a cross-check for the 290 constituencies and county assembly ward codes/names used for the 2027 general-election spending framework. 
+2. Kenya Gazette, 7 August 2026, Gazette Notice No. 12251. Its schedules provide a cross-check for the 290 constituencies and county assembly ward codes/names used for the 2027 general-election spending framework.
    iebc.or.ke+1
 This gives us a primary-source basis for the administrative hierarchy. We should retain the Gazette notice number, publication date, URL and retrieval date in the seed's provenance.
 
 
 Next phase: geographic boundary imports
 I checked the available Kenya boundary sources. There is a promising primary candidate: UN OCHA's Kenya Common Operational Dataset for Administrative Boundaries (COD-AB), sourced from IEBC.
-The published dataset contains 47 county boundaries and 290 administrative level-2 boundaries. Its metadata records a 2025 accuracy/completeness review, while the source geometry was last edited in 2018. It is attributed to IEBC and published through OCHA/HDX. 
+The published dataset contains 47 county boundaries and 290 administrative level-2 boundaries. Its metadata records a 2025 accuracy/completeness review, while the source geometry was last edited in 2018. It is attributed to IEBC and published through OCHA/HDX.
 Find GIS
 There are two important cautions:
 - The 290 level-2 features need to be checked against our constituency records using official codes, not just names.
-- We should not assume this dataset includes the 1,450 ward boundaries. A separate ward dataset surfaced with 1,452 features, which does not match our gazetted administrative reference data. We must investigate that discrepancy before importing wards. 
+- We should not assume this dataset includes the 1,450 ward boundaries. A separate ward dataset surfaced with 1,452 features, which does not match our gazetted administrative reference data. We must investigate that discrepancy before importing wards.
   GeoCanvas Data+1
 For now, we'll import county boundaries only, validate them, and then proceed to the next level.
 
@@ -257,8 +257,8 @@ GeographyPage
         ├── Operational sub-county boundaries
         ├── IEBC constituency boundaries (future)
         └── IEBC ward boundaries (future)
-        
-        
+
+
 We have the necessary relationships:
 - GeographicBoundary.countyId → County.id
 - GeographicBoundary.constituencyId → Constituency.id
@@ -336,3 +336,793 @@ What we're implementing next:
 - Edit campaign ward selections without losing existing assignments.
 - Restrict personnel and activity operations to the campaign's selected wards.
 - Preserve the existing one-ward personnel assignment behaviour.
+
+
+Proposed UI improvements
+1. Campaign creation
+- Clearer page heading and campaign setup flow.
+- Better grouping of campaign details and geographic targeting.
+- Consistent input styling, spacing and focus states.
+2. Targeted wards selector
+- A dedicated geographic targeting panel.
+- County and constituency selection presented as a clear hierarchy.
+- Searchable ward list.
+- Individual ward selection with custom checkboxes.
+- Visible selected-ward count and selection summary.
+- Select all, clear selection and remove individual wards.
+- Selected wards displayed as compact chips or grouped summaries.
+- Responsive layout for desktop, tablets and phones.
+3. Campaign overview
+- More refined campaign cards.
+- Clearer display of campaign position, election year and geographic coverage.
+- Consistent status indicators and action buttons.
+First, let's work against the exact current source
+
+Ward boundary import pipeline
+1. Download and inspect the original 1,450-ward source archive.
+2. Verify its licence, attribution, coordinate system and feature attributes.
+3. Match source features to existing wards using verified identifiers and parent geography.
+4. Validate and normalize polygon geometry into EPSG:4326 MultiPolygons.
+5. Import into GeographicBoundary without replacing existing ward records.
+6. Run reconciliation checks for missing, duplicate, invalid and unmatched features.
+
+
+
+NEW ENDPOINTS
+
+Your existing routes can remain in place. We can extend the API with campaign-scoped endpoints:
+Module			Proposed routes
+Teams			GET/POST /campaigns/:campaignId/teams
+Team members		POST/DELETE /campaigns/:campaignId/teams/:teamId/members/:personnelId
+Tasks			GET/POST /campaigns/:campaignId/tasks
+Activity tasks		GET/POST /campaigns/:campaignId/activities/:activityId/tasks
+Task assignments	POST/DELETE /campaigns/:campaignId/tasks/:taskId/assignments
+Field user's tasks	GET /campaigns/:campaignId/my-tasks
+Field reports		POST /campaigns/:campaignId/assignments/:assignmentId/reports
+Schedule		GET /campaigns/:campaignId/schedule
+Schedule summary	GET /campaigns/:campaignId/schedule/summary
+
+Phase	Deliverable
+1	Personnel and Teams, including linking personnel to application users
+2	Activities improvements and activity-to-task relationships
+3	Task creation, assignment to individuals and teams, task lifecycle
+4	Flutter My Work, offline reporting and evidence synchronisation
+5	Unified Schedule with calendar and filters
+6	Management dashboards, performance and operational reporting
+
+NOTES: PERSONNEL, ACTIVITIES, TEAMS, TASKS >> SCHEDULE
+
+The two services reveal an important issue we should address before building task allocation: campaign membership currently grants every member the same ability to create, modify and delete operational records.
+
+Both services check whether a membership exists, but neither checks the member's role or status. That means the new Teams and Tasks modules could inherit overly broad permissions if we simply copy the existing pattern.
+
+There is also a data-integrity issue in unassignPersonnel: it deletes by activityId and personnelId without first verifying that the activity belongs to the supplied campaign.
+
+I recommend addressing these as part of the expansion, rather than introducing more modules on top of them.
+1. What I would preserve
+- Existing Personnel records and their IDs.
+- Existing Activity records and their dates.
+- Existing ActivityAssignment records.
+- Existing Attendance records.
+- Existing campaign membership relationships.
+- Existing polling-centre and ward associations.
+We should extend the system, not replace its operational foundation.
+2. Findings in PersonnelService
+Area	Current behaviour	Required improvement
+Campaign access	Checks membership existence	Check membership status and role
+Personnel creation	Accepts name, phone and ward	Validate ward and campaign geographic scope
+User linkage	No application-user relationship	Support optional userId linkage
+Personnel removal	Deletes personnel immediately	Consider deactivation to preserve operational history
+
+One important recommendation: avoid routinely deleting personnel records. A person may already have activity assignments, attendance records, task reports or audit history. Introduce an INACTIVE status and deactivate records instead. Reserve permanent deletion for records that have never been used operationally.
+3. Findings in ActivityService
+There are several improvements worth making:
+
+Activity creation
+- Validate that endsAt is later than startsAt.
+- Verify the polling centre exists.
+- Verify its ward is within the campaign's permitted geographic scope.
+- Consider adding an optional activity manager and team association.
+Activity assignment
+- Your existing validation correctly checks that both the activity and personnel belong to the campaign.
+- Preserve this validation when extending the assignment system.
+- Consider preventing assignments to inactive personnel.
+Activity status
+- The allowed statuses are currently hardcoded.
+- An invalid status should normally produce BadRequestException, not NotFoundException.
+- Eventually, use a Prisma enum for consistent lifecycle management.
+Personnel unassignment
+
+The current implementation:
+await this.prisma.activityAssignment.deleteMany({
+  where: { activityId, personnelId },
+});
+
+
+should first validate the activity's campaign ownership. It should also consider whether an attendance record already exists. Removing an assignment with attendance history can destroy useful operational information.
+
+I would prefer a soft-removal or cancellation approach where historical records need to remain auditable.
+4. Authorization needs a shared foundation
+Rather than implementing campaign access checks independently in every new service, I recommend creating a reusable authorization service.
+
+For example:
+CampaignAuthorizationService
+    ├── assertMembership()
+    ├── assertCampaignRole()
+    ├── assertCampaignAccess()
+    └── assertPersonnelAccess()
+
+
+This will become particularly important when we introduce permissions such as:
+Capability	Campaign manager	Team leader	Field user
+Manage personnel	Yes	No	No
+Create teams	Yes	No	No
+Manage team membership	Yes	Assigned teams	No
+Create activities	Yes	No	No
+Create and allocate tasks	Yes	Limited, if permitted	No
+View assigned tasks	Yes	Team tasks	Own tasks
+Submit field reports	Yes	Yes	Yes
+Verify task completion	Yes	Limited, if permitted	No
+View campaign-wide reports	Yes	Team scope	Own reports
+
+These are proposed permissions, not assumptions about your existing role definitions. We should inspect the actual membership roles before implementing them.
+5. Revised implementation structure
+I would organise the backend as follows:
+apps/api/src/
+├── personnel/
+├── teams/
+├── activities/
+├── tasks/
+├── schedule/
+├── reports/
+├── authorization/
+└── common/
+
+
+The responsibilities would be:
+- personnel: people and application-user linkage.
+- teams: team creation, leadership and membership.
+- activities: operational activities and participation.
+- tasks: task creation, allocation and lifecycle.
+- reports: field submissions, evidence and verification.
+- schedule: aggregated calendar and operational timelines.
+- authorization: shared campaign access and role enforcement.
+The Schedule module should read from the other modules. It should not own duplicate activity or task records.
+
+. Campaign management hierarchy
+Campaign Manager
+
+Full operational control of the campaign
+
+
+Personnel
+
+Manage campaign users and field personnel
+
+
+Teams
+
+Create teams and manage membership
+
+
+Activities
+
+Create, manage and allocate activities
+
+
+Tasks
+
+Create, allocate and track work
+
+
+
+
+Campaign Users / Field Personnel
+
+Receive allocations, execute activities and tasks, submit reports
+
+
+2. Campaign Manager permissions
+Capability	Campaign Manager
+View all campaign personnel	Full
+Add and edit personnel	Full
+Deactivate personnel	Full
+Create and manage teams	Full
+Add/remove team members	Full
+Create and edit activities	Full
+Soft-delete activities	Full
+Create and edit tasks	Full
+Soft-delete tasks	Full
+Assign work to individuals	Full
+Assign work to teams	Full
+Assign work to multiple individuals or teams	Full
+View campaign progress and reports	Full
+Verify submitted work	Full
+
+3. Allocation must support multiple targets
+An activity or task should not be restricted to one assignee.
+
+For example:
+Activity: Ward-wide voter mobilisation
+Multiple allocations
+Assigned personnel and teams
+- Team A: Mobilisation team
+- Team B: Communications team
+- Individual: Field coordinator
+- Individual: Ward supervisor
+
+  Tasks under this activity
+- Map mobilisation locations → Team A
+- Prepare communication materials → Team B
+- Coordinate field reporting → Ward supervisor
+- Submit consolidated report → Field coordinator
+
+The system should allow a manager to assign an activity or task to:
+- One individual.
+- Multiple individuals.
+- One team.
+- Multiple teams.
+- A combination of teams and individual personnel.
+Assignments must be independently tracked, even when several people share the same task.
+4. Important backend design decisions
+I recommend the following safeguards:
+1. Campaign-scoped permissions: A manager can only manage the campaign in which they hold the Campaign Manager role.
+2. Soft deletion: Teams, activities and tasks should have deletedAt, deletedBy and, where useful, a deletion reason. Historical assignments, reports and audit records must remain intact.
+3. Independent assignments: Each task/activity assignment should record its target type, target ID, assigning manager, status and timestamps.
+4. Team membership history: Removing someone from a team must not erase their historical assignments or submitted reports.
+5. Progress accountability: Team assignments and individual assignments should have separately trackable progress. A team's completion should not automatically mark every member's work as complete.
+6. Audit trail: Record creation, editing, deletion, allocation, reassignment, verification and status changes.
+5. Proposed campaign workspace
+The campaign detail page remains:
+
+apps/web/src/app/dashboard/campaigns/[id]/page.tsx
+
+Its workspace navigation should become:
+- Overview
+- Personnel
+- Teams
+- Activities
+- Tasks
+- Schedule
+- Field Reports
+- Performance
+The Flutter application should expose each field user's own assigned activities and tasks, with offline reporting and later synchronization.
+
+1. Campaign roles
+I propose three levels:
+Role	Responsibilities
+Campaign Manager	Full campaign control. Can appoint and revoke other managers.
+Deputy Campaign Manager	Receives delegated management permissions, including creating and managing teams, personnel, activities and tasks.
+Campaign User	Executes assigned activities and tasks, submits reports and views permitted campaign information.
+
+A Campaign Manager can appoint multiple deputies.
+2. Delegated permissions
+The Campaign Manager should be able to grant permissions individually or use a preset.
+Example: Promote a campaign member
+Campaign memberSelected user
+Campaign User
+
+Member of this campaign
+
+
+Access presetDeputy Campaign Manager
+
+All operational management permissions
+
+
+Permissions included
+- Manage personnel and teams
+  Allowed
+- Create and manage activities
+  Allowed
+- Create and allocate tasks
+  Allowed
+- View reports and performance
+  Allowed
+- Appoint other managers
+  Not allowed
+
+
+  Illustrative permission configuration, not an active user-management control.
+
+3. Backend authorization design
+Rather than hardcoding permissions against role names, I recommend campaign-scoped RBAC with granular permissions.
+
+For example:
+enum CampaignRole {
+  CAMPAIGN_MANAGER = 'CAMPAIGN_MANAGER',
+  DEPUTY_CAMPAIGN_MANAGER = 'DEPUTY_CAMPAIGN_MANAGER',
+  CAMPAIGN_USER = 'CAMPAIGN_USER',
+}
+
+enum CampaignPermission {
+  PERSONNEL_MANAGE = 'PERSONNEL_MANAGE',
+  TEAMS_MANAGE = 'TEAMS_MANAGE',
+  ACTIVITIES_MANAGE = 'ACTIVITIES_MANAGE',
+  TASKS_MANAGE = 'TASKS_MANAGE',
+  TASKS_ASSIGN = 'TASKS_ASSIGN',
+  REPORTS_VIEW = 'REPORTS_VIEW',
+  REPORTS_VERIFY = 'REPORTS_VERIFY',
+  MANAGERS_APPOINT = 'MANAGERS_APPOINT',
+}
+
+
+The database should support:
+- Campaign role assignments.
+- Individual permission overrides.
+- Who granted each permission.
+- When permissions were granted or revoked.
+- Audit history of management actions.
+
+This is the foundation of the system.
+
+A Campaign Manager should be able to allocate campaign members to one or several modules, with different permissions in each.
+
+For example:
+Personnel role	Module allocation	Authority
+Deputy Campaign Manager	All modules	Operational management
+Field Operations Coordinator	Personnel, Teams, Activities, Tasks, Schedule	Manage field operations
+Finance Manager	Finance	Manage financial records
+Reporting Officer	Reporting	Prepare and manage reports
+Field Coordinator	Activities, Tasks, Schedule	Execute and report assigned work
+
+These are examples of configurable roles, not fixed restrictions.
+
+A person could be a Finance Manager and also a Field Coordinator within the same campaign.
+3. Permission architecture
+We should separate four concepts:
+1. Campaign membership: Whether a user belongs to a campaign.
+2. Campaign role: Their overall position, such as Campaign Manager, Deputy or Campaign User.
+3. Module allocation: Which campaign modules they can access.
+4. Module permissions: What they can do within each allocated module.
+For example, Finance permissions could include:
+- FINANCE_VIEW
+- FINANCE_CREATE
+- FINANCE_EDIT
+- FINANCE_APPROVE
+- FINANCE_DELETE
+Reporting could include:
+- REPORTS_VIEW
+- REPORTS_CREATE
+- REPORTS_EDIT
+- REPORTS_VERIFY
+- REPORTS_EXPORT
+The Campaign Manager can create custom roles, allocate multiple modules to those roles, and grant individual permissions.
+
+One important safeguard: financial approval authority should be explicitly granted rather than automatically inherited by everyone who can create financial records.
+4. Proposed implementation sequence
+1. Authorization foundation
+
+   Campaign roles, module permissions, custom roles, delegated authority and audit history.
+2. Personnel and Teams
+
+   Campaign membership linkage, team creation, team membership, personnel allocation and deactivation.
+3. Activities and Tasks
+
+   Activity planning, task creation, individual/team/multiple-target assignments, reporting and verification.
+4. Schedule
+
+   Unified calendar combining activities, tasks, deadlines and personnel allocations.
+5. Finance
+
+   Budgets, financial transactions, expenditure allocation, approvals and financial accountability.
+6. Reporting and Analytics
+
+   Consolidated operational and financial reporting with permissions for viewing, preparing, verifying and exporting reports.
+5. Database architecture
+We'll introduce the following core concepts, adapting names to your existing Prisma schema:
+Model	Purpose
+CampaignRole	Campaign-specific roles
+RolePermission	Permissions attached to roles
+CampaignModule	Registered campaign modules
+ModulePermission	Permissions available within each module
+MembershipModuleAccess	Module access allocated to a campaign member
+MembershipPermissionOverride	Individual permission additions or restrictions
+PermissionAuditLog	Records of permission changes
+Team / TeamMember	Team organization
+Task / TaskAssignment	Work allocation and tracking
+
+All records must remain campaign-scoped. Soft deletion and historical assignment records must be preserved.
+6. Let's begin with the actual codebase
+I don't want to introduce a new authorization architecture that conflicts with your existing authentication or campaign membership implementation.
+
+Please provide these current files first:
+
+Backend
+1. apps/api/prisma/schema.prisma
+2. apps/api/src/campaigns/campaigns.service.ts
+3. apps/api/src/campaigns/campaigns.controller.ts
+4. apps/api/src/auth/strategies/jwt.strategy.ts
+5. apps/api/src/auth/auth.service.ts
+6. apps/api/src/personnel/personnel.service.ts
+7. apps/api/src/activities/activity.service.ts
+Frontend
+8. apps/web/src/app/dashboard/campaigns/[id]/page.tsx
+9. Your current API client or API service file.
+
+We should also inspect the actual membership role and status values in the database before modifying authorization.
+
+
+The next phase is:
+1. Build a campaign-scoped permission service.
+2. Build guards and decorators for permission enforcement.
+3. Protect campaign membership and role-management operations.
+4. Enforce protected permissions so custom roles cannot appoint managers or grant sensitive capabilities.
+5. Integrate authorization into Personnel and Activities.
+6. Add Teams and Tasks authorization as those modules are implemented.
+Important: The seed has succeeded, but we have not yet verified the database backup. Before further production changes, create and validate that backup.
+
+7. Expected API endpoints
+Method	Endpoint	Permission
+GET	/campaigns/:campaignId/personnel	personnel.view
+GET	/campaigns/:campaignId/personnel/deleted	personnel.restore
+PATCH	/campaigns/:campaignId/personnel/:personnelId/deactivate	personnel.deactivate
+DELETE	/campaigns/:campaignId/personnel/:personnelId	personnel.delete
+PATCH	/campaigns/:campaignId/personnel/:personnelId/restore	personnel.restore
+GET	/campaigns/:campaignId/activities	activities.view
+GET	/campaigns/:campaignId/activities/deleted	activities.restore
+DELETE	/campaigns/:campaignId/activities/:activityId	activities.delete
+PATCH	/campaigns/:campaignId/activities/:activityId/restore	activities.restore
+
+nigel@Nigel:~/Documents/Interactive/CampaignCommand/apps/api$ sed -n '1,260p' prisma/seed.ts
+
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+/**
+ * Shared permission catalogue.
+ *
+ * Permissions are global definitions. Their grants are campaign-specific
+ * through CampaignRolePermission.
+ *
+ * Finance approval is deliberately excluded from every default role.
+ */
+const PERMISSIONS = [
+  // Campaign
+  ['campaign.view', 'campaign', 'view', 'View campaign workspace'],
+  ['campaign.update', 'campaign', 'update', 'Update campaign details'],
+
+  // Personnel
+  ['personnel.view', 'personnel', 'view', 'View campaign personnel'],
+  ['personnel.create', 'personnel', 'create', 'Create personnel'],
+  ['personnel.update', 'personnel', 'update', 'Update personnel'],
+  ['personnel.deactivate', 'personnel', 'deactivate', 'Deactivate personnel'],
+  ['personnel.delete', 'personnel', 'delete', 'Soft-delete personnel'],
+  ['personnel.restore', 'personnel', 'restore', 'Restore deleted personnel'],
+
+  // Teams
+  ['teams.view', 'teams', 'view', 'View campaign teams'],
+  ['teams.create', 'teams', 'create', 'Create teams'],
+  ['teams.update', 'teams', 'update', 'Update teams'],
+  ['teams.delete', 'teams', 'delete', 'Soft-delete teams'],
+
+  // Activities
+  ['activities.view', 'activities', 'view', 'View activities'],
+  ['activities.create', 'activities', 'create', 'Create activities'],
+  ['activities.update', 'activities', 'update', 'Update activities'],
+  ['activities.delete', 'activities', 'delete', 'Soft-delete activities'],
+  ['activities.assign', 'activities', 'assign', 'Assign activities'],
+  ['activities.restore', 'activities', 'restore', 'Restore deleted activities'],
+
+
+  // Tasks
+  ['tasks.view', 'tasks', 'view', 'View tasks'],
+  ['tasks.create', 'tasks', 'create', 'Create tasks'],
+  ['tasks.update', 'tasks', 'update', 'Update tasks'],
+  ['tasks.delete', 'tasks', 'delete', 'Soft-delete tasks'],
+  ['tasks.assign', 'tasks', 'assign', 'Assign tasks'],
+
+  // Schedule
+  ['schedule.view', 'schedule', 'view', 'View campaign schedule'],
+
+  // Field reports
+  ['field_reports.view', 'field_reports', 'view', 'View field reports'],
+  ['field_reports.submit', 'field_reports', 'submit', 'Submit field reports'],
+  ['field_reports.verify', 'field_reports', 'verify', 'Verify field reports'],
+
+  // Performance
+  ['performance.view', 'performance', 'view', 'View campaign performance'],
+
+  // Finance
+  ['finance.view', 'finance', 'view', 'View campaign finance'],
+  ['finance.create', 'finance', 'create', 'Create finance records'],
+  ['finance.update', 'finance', 'update', 'Update finance records'],
+  ['finance.submit', 'finance', 'submit', 'Submit finance records'],
+  [
+    'finance.approve',
+    'finance',
+    'approve',
+    'Approve finance records',
+  ],
+
+  // Reporting
+  ['reporting.view', 'reporting', 'view', 'View campaign reports'],
+  ['reporting.export', 'reporting', 'export', 'Export campaign reports'],
+
+  // Access management
+  ['access.roles.view', 'access', 'view_roles', 'View campaign roles'],
+  ['access.roles.manage', 'access', 'manage_roles', 'Create and manage campaign roles'],
+  ['access.roles.assign', 'access', 'assign_roles', 'Assign campaign roles'],
+  [
+    'access.managers.appoint',
+    'access',
+    'appoint_managers',
+    'Appoint campaign managers',
+  ],
+  [
+    'access.managers.revoke',
+    'access',
+    'revoke_managers',
+    'Revoke campaign managers',
+  ],
+  [
+    'access.deputies.manage',
+    'access',
+    'manage_deputies',
+    'Appoint and revoke deputy campaign managers',
+  ],
+  [
+    'access.memberships.view',
+    'access',
+    'view_memberships',
+    'View campaign memberships',
+  ],
+] as const;
+
+/**
+ * System role definitions.
+ *
+ * No default role receives finance.approve.
+ */
+const SYSTEM_ROLES = [
+  {
+    key: 'CAMPAIGN_MANAGER',
+    name: 'Campaign Manager',
+    description: 'Full campaign operational and access management.',
+    permissions: [
+      'campaign.view',
+      'campaign.update',
+
+      'personnel.view',
+      'personnel.create',
+      'personnel.update',
+      'personnel.deactivate',
+
+      'teams.view',
+      'teams.create',
+      'teams.update',
+      'teams.delete',
+
+      'activities.view',
+      'activities.create',
+      'activities.update',
+      'activities.delete',
+      'activities.assign',
+
+      'tasks.view',
+      'tasks.create',
+      'tasks.update',
+      'tasks.delete',
+      'tasks.assign',
+
+      'schedule.view',
+
+      'field_reports.view',
+      'field_reports.verify',
+
+      'performance.view',
+
+      'finance.view',
+      'finance.create',
+      'finance.update',
+      'finance.submit',
+
+      'reporting.view',
+      'reporting.export',
+
+      'access.roles.view',
+      'access.roles.manage',
+      'access.roles.assign',
+      'access.managers.appoint',
+      'access.managers.revoke',
+      'access.deputies.manage',
+      'access.memberships.view',
+    ],
+  },
+  {
+    key: 'DEPUTY_CAMPAIGN_MANAGER',
+    name: 'Deputy Campaign Manager',
+    description:
+      'Delegated operational management without authority to appoint or revoke campaign managers.',
+    permissions: [
+      'campaign.view',
+
+      'personnel.view',
+      'personnel.create',
+      'personnel.update',
+      'personnel.deactivate',
+
+      'teams.view',
+      'teams.create',
+      'teams.update',
+      'teams.delete',
+
+      'activities.view',
+      'activities.create',
+      'activities.update',
+      'activities.delete',
+      'activities.assign',
+
+      'tasks.view',
+      'tasks.create',
+      'tasks.update',
+      'tasks.delete',
+      'tasks.assign',
+
+      'schedule.view',
+
+      'field_reports.view',
+      'field_reports.verify',
+
+      'performance.view',
+
+      'finance.view',
+      'finance.create',
+      'finance.update',
+      'finance.submit',
+
+      'reporting.view',
+      'reporting.export',
+
+      'access.memberships.view',
+    ],
+  },
+  {
+    key: 'FIELD_COORDINATOR',
+    name: 'Field Coordinator',
+    description:
+      'Coordinates assigned field teams, activities, tasks and field reporting.',
+    permissions: [
+      'campaign.view',
+      'personnel.view',
+      'teams.view',
+      'activities.view',
+      'activities.create',
+      'activities.update',
+      'activities.assign',
+      'tasks.view',
+      'tasks.create',
+      'tasks.update',
+      'tasks.assign',
+      'schedule.view',
+      'field_reports.view',
+      'field_reports.submit',
+      'field_reports.verify',
+      'performance.view',
+    ],
+  },
+  {
+    key: 'FIELD_AGENT',
+    name: 'Field Agent',
+    description:
+      'Executes assigned campaign work and submits field reports.',
+    permissions: [
+      'campaign.view',
+      'activities.view',
+      'tasks.view',
+      'schedule.view',
+      'field_reports.submit',
+    ],
+  },
+] as const;
+
+async function main() {
+  console.log('Starting campaign RBAC seed...');
+
+  await prisma.$transaction(
+    async (tx) => {
+      // 1. Create or update shared permission definitions.
+      const permissionIds = new Map<string, string>();
+
+nigel@Nigel:~/Documents/Interactive/CampaignCommand/apps/api$ psql "$PSQL_URL" -c '
+SELECT
+  r.key AS role_key,
+  COUNT(rp."permissionId") AS permission_count
+FROM "CampaignRole" r
+LEFT JOIN "CampaignRolePermission" rp ON rp."roleId" = r.id
+GROUP BY r.key
+ORDER BY r.key;
+'
+        role_key         | permission_count
+-------------------------+------------------
+ CAMPAIGN_MANAGER        |              259
+ DEPUTY_CAMPAIGN_MANAGER |              210
+ FIELD_AGENT             |               35
+ FIELD_COORDINATOR       |              112
+(4 rows)
+
+nigel@Nigel:~/Documents/Interactive/CampaignCommand/apps/api$ psql "$PSQL_URL" -c '
+SELECT key, name, "isSystem", "isActive", COUNT(*) AS campaign_roles
+FROM "CampaignRole"
+GROUP BY key, name, "isSystem", "isActive"
+ORDER BY key;
+'
+           key           |          name           | isSystem | isActive | campaign_roles
+-------------------------+-------------------------+----------+----------+----------------
+ CAMPAIGN_MANAGER        | Campaign Manager        | t        | t        |              7
+ DEPUTY_CAMPAIGN_MANAGER | Deputy Campaign Manager | t        | t        |              7
+ FIELD_AGENT             | Field Agent             | t        | t        |              7
+ FIELD_COORDINATOR       | Field Coordinator       | t        | t        |              7
+(4 rows)
+
+nigel@Nigel:~/Documents/Interactive/CampaignCommand/apps/api$
+
+Area	Required correction
+Campaign creation	Assign creator the campaign's CAMPAIGN_MANAGER role in the same transaction
+Campaign listing	Only include active memberships
+Campaign detail	Reject inactive memberships
+Campaign role bootstrap	Reuse the existing role definitions, not duplicate them
+Activity restoration	Add deleted-activity listing and restoration endpoints
+Campaign administration	Enforce granular permissions on management endpoints
+Audit trail	Record campaign creation and role assignment appropriately
+
+One architectural rule to preserve: the Membership.role legacy string must not become the authorization source. MembershipRole and CampaignRolePermission remain the authoritative permission chain.
+
+src/
+├── campaign-access/
+│   ├── campaign-access.module.ts
+│   ├── campaign-permissions.service.ts
+│   ├── campaign-role-provisioning.service.ts
+│   ├── system-role-definitions.ts
+│   ├── decorators/
+│   └── guards/
+
+
+Membership and invitation design
+Capability	OWNER	ADMIN	MEMBER
+View organization members	Yes	Yes	Yes
+Add existing users	Yes	Yes	No
+Invite new users	Yes	Yes	No
+Change member roles	Yes	Yes, except OWNER	No
+Suspend/reactivate members	Yes	Yes, except OWNER	No
+Transfer ownership	Yes	No	No
+Remove members	Yes	Yes, except OWNER	No
+
+1. Validation checklist
+We'll test the following lifecycle:
+Test	Expected result
+Create personnel	Record created with ACTIVE status
+List personnel		Active and inactive records returned
+Search personnel	Matching records returned
+Filter by status	Only the requested status returned
+View one record		Correct record returned
+Update personnel	Changes saved and audited
+Deactivate		Status changes to INACTIVE
+List inactive personnel	Inactive record remains visible
+Reactivate		Status changes to ACTIVE
+Soft-delete		Record hidden from normal listings
+Recycle bin		Deleted record appears
+Restore			Record returns to normal listings
+Duplicate phone		Rejected within the same campaign
+Invalid ward		Rejected if outside campaign geography
+Unauthorized 		access	Rejected according to campaign permissions
+
+2. Permission validation
+We'll verify these permission boundaries:
+- personnel.view: list and view records.
+- personnel.create: create records.
+- personnel.update: edit and reactivate records.
+- personnel.deactivate: deactivate records.
+- personnel.delete: soft-delete records.
+- personnel.restore: view the recycle bin and restore records.
+
+Milestone 1
+ Working Personnel register
+- Personnel page inside the selected campaign.
+- Live API listing with pagination and search.
+- Active/inactive filters and summary metrics.
+- Add and edit personnel forms.
+- Ward selection based on campaign geography.
+- Individual personnel actions.
+- Loading, error, empty and success states.
