@@ -109,6 +109,8 @@ model User {
   auditEvents             CampaignAuditEvent[]
   organizationMemberships OrganizationMembership[]
 
+  personnelRecords Personnel[] @relation("PersonnelUser")
+
   deletedPersonnel  Personnel[] @relation("PersonnelDeletedBy")
   deletedActivities Activity[]  @relation("ActivityDeletedBy")
   deletedTeams      Team[]      @relation("TeamDeletedBy")
@@ -370,6 +372,10 @@ model Personnel {
   status     String  @default("ACTIVE")
   wardId     String? @db.Uuid
 
+  // NEW: optional link to a User account (for personnel who can log in)
+  userId String? @db.Uuid
+  user   User?   @relation("PersonnelUser", fields: [userId], references: [id], onDelete: SetNull)
+
   deletedAt      DateTime?
   deletedBy      String?   @db.Uuid
   deletionReason String?
@@ -379,15 +385,18 @@ model Personnel {
   assignments ActivityAssignment[]
 
   teamMemberships TeamMembership[]
+
   taskAssignments TaskAssignment[]
 
   deletedByUser User? @relation("PersonnelDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
 
+  @@unique([campaignId, userId])
   @@index([campaignId, status])
   @@index([campaignId, deletedAt])
   @@index([deletedBy])
+  @@index([userId])
 }
 
 model Activity {
