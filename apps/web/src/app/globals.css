@@ -13428,3 +13428,18 @@ body {
   animation: cmp-spin 0.8s linear infinite;
 }
 @keyframes cmp-spin { to { transform: rotate(360deg); } }
+
+/* ─── Hide sidebar scrollbars (scroll still works) ─────────────── */
+
+.dashboard-sidebar,
+.sidebar-navigation {
+  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;     /* IE/Edge legacy */
+}
+
+.dashboard-sidebar::-webkit-scrollbar,
+.sidebar-navigation::-webkit-scrollbar {
+  display: none;                /* Chrome/Safari/Edge */
+  width: 0;
+  height: 0;
+}
