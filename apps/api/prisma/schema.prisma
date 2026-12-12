@@ -92,17 +92,20 @@ model Organization {
 }
 
 model User {
-  id                      String                   @id @default(uuid()) @db.Uuid
-  email                   String                   @unique
-  name                    String
-  passwordHash            String
-  isActive                Boolean                  @default(true)
-  platformRole            PlatformRole             @default(USER)
-  emailVerifiedAt         DateTime?
+  id              String       @id @default(uuid()) @db.Uuid
+  email           String       @unique
+  name            String
+  passwordHash    String
+  isActive        Boolean      @default(true)
+  platformRole    PlatformRole @default(USER)
+  emailVerifiedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // ─── Existing relations ──────────────────────────────────────
   memberships             Membership[]
   refreshTokens           RefreshToken[]
-  createdAt               DateTime                 @default(now())
-  updatedAt               DateTime                 @updatedAt
   auditEvents             CampaignAuditEvent[]
   organizationMemberships OrganizationMembership[]
 
@@ -113,6 +116,18 @@ model User {
   sentOrganizationInvitations     OrganizationInvitation[] @relation("OrganizationInvitationInviter")
   acceptedOrganizationInvitations OrganizationInvitation[] @relation("OrganizationInvitationAcceptor")
   organizationAuditEvents         OrganizationAuditEvent[] @relation("OrganizationAuditActor")
+
+  // ─── Field Operations relations (Path B) ─────────────────────
+  createdTasks Task[] @relation("TaskCreatedBy")
+  deletedTasks Task[] @relation("TaskDeletedBy")
+
+  assignedTaskAssignments TaskAssignment[] @relation("AssignmentAssignedBy")
+
+  submittedFieldReports FieldReport[] @relation("FieldReportSubmittedBy")
+  verifiedFieldReports  FieldReport[] @relation("FieldReportVerifiedBy")
+
+  createdOperationalZones OperationalZone[] @relation("OperationalZoneCreatedBy")
+  deletedOperationalZones OperationalZone[] @relation("OperationalZoneDeletedBy")
 }
 
 model RefreshToken {
@@ -158,9 +173,11 @@ model Campaign {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  roles       CampaignRole[]
-  auditEvents CampaignAuditEvent[]
-  teams       Team[]
+  roles        CampaignRole[]
+  auditEvents  CampaignAuditEvent[]
+  teams        Team[]
+  tasks        Task[]
+  fieldReports FieldReport[]
 
   @@index([organizationId, status])
 }
@@ -362,6 +379,7 @@ model Personnel {
   assignments ActivityAssignment[]
 
   teamMemberships TeamMembership[]
+  taskAssignments TaskAssignment[]
 
   deletedByUser User? @relation("PersonnelDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
 
@@ -389,6 +407,7 @@ model Activity {
   campaign      Campaign             @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   pollingCentre PollingCentre?       @relation(fields: [pollingCentreId], references: [id])
   assignments   ActivityAssignment[]
+  tasks         Task[]
 
   deletedByUser User? @relation("ActivityDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
 
@@ -540,12 +559,22 @@ model OperationalZone {
   status      OperationalZoneStatus                       @default(DRAFT)
   geometry    Unsupported("geometry(MultiPolygon, 4326)")
 
-  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdById String @db.Uuid
+  createdBy   User   @relation("OperationalZoneCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  deletedAt      DateTime?
+  deletedById    String?   @db.Uuid
+  deletedBy      User?     @relation("OperationalZoneDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
+  deletionReason String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([campaignId, status])
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, status, deletedAt])
+  @@index([createdById])
+  @@index([deletedById])
 }
 
 model OrganizationMembership {
@@ -630,9 +659,11 @@ model Team {
   deletedBy      String?   @db.Uuid
   deletionReason String?
 
-  campaign      Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  memberships   TeamMembership[]
-  deletedByUser User?            @relation("TeamDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
+  campaign        Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  memberships     TeamMembership[]
+  taskAssignments TaskAssignment[]
+
+  deletedByUser User? @relation("TeamDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -654,4 +685,110 @@ model TeamMembership {
 
   @@index([teamId, leftAt])
   @@index([personnelId, leftAt])
+}
+
+// --------------------------------------
+// FIELD OPERATIONS
+// --------------------------------------
+
+enum TaskStatus {
+  DRAFT
+  OPEN
+  IN_PROGRESS
+  SUBMITTED
+  VERIFIED
+  CANCELLED
+}
+
+enum AssignmentTargetType {
+  PERSONNEL
+  TEAM
+}
+
+enum FieldReportStatus {
+  SUBMITTED
+  VERIFIED
+  REJECTED
+}
+
+model Task {
+  id          String     @id @default(uuid()) @db.Uuid
+  campaignId  String     @db.Uuid
+  activityId  String?    @db.Uuid
+  title       String
+  description String?
+  status      TaskStatus @default(OPEN)
+  dueAt       DateTime?
+  createdById String     @db.Uuid
+
+  deletedAt      DateTime?
+  deletedById    String?   @db.Uuid
+  deletionReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  campaign    Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  activity    Activity?        @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  assignments TaskAssignment[]
+
+  // In Task:
+  createdBy User  @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  deletedBy User? @relation("TaskDeletedBy", fields: [deletedById], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, status, deletedAt])
+  @@index([campaignId, activityId])
+  @@index([createdById])
+  @@index([deletedById])
+}
+
+model TaskAssignment {
+  id           String               @id @default(uuid()) @db.Uuid
+  taskId       String               @db.Uuid
+  targetType   AssignmentTargetType
+  personnelId  String?              @db.Uuid
+  teamId       String?              @db.Uuid
+  assignedById String               @db.Uuid
+  status       TaskStatus           @default(OPEN)
+  completedAt  DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  task      Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  personnel Personnel?    @relation(fields: [personnelId], references: [id], onDelete: Restrict)
+  team      Team?         @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  reports   FieldReport[]
+
+  assignedBy User @relation("AssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@unique([taskId, personnelId])
+  @@unique([taskId, teamId])
+  @@index([personnelId])
+  @@index([teamId])
+  @@index([assignedById])
+}
+
+model FieldReport {
+  id            String            @id @default(uuid()) @db.Uuid
+  campaignId    String            @db.Uuid
+  assignmentId  String            @db.Uuid
+  submittedById String            @db.Uuid
+  summary       String
+  evidenceUrls  String[]
+  status        FieldReportStatus @default(SUBMITTED)
+  verifiedById  String?           @db.Uuid
+  verifiedAt    DateTime?
+  createdAt     DateTime          @default(now())
+
+  campaign   Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  assignment TaskAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  // ← ADD THESE TWO LINES
+  submittedBy User  @relation("FieldReportSubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
+  verifiedBy  User? @relation("FieldReportVerifiedBy", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([campaignId, status])
+  @@index([assignmentId])
+  @@index([submittedById])
+  @@index([verifiedById])
 }
