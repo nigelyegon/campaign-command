@@ -12,6 +12,7 @@ import { ActivityModule } from './activity/activity.module';
 import { CampaignAccessModule } from './campaign-access/campaign-access.module';
 import { OrganizationModule } from './organization/organization.module';
 import { TeamsModule } from './teams/teams.module';
+import { FieldOperationsModule } from './field-operations/field-operations.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { TeamsModule } from './teams/teams.module';
     GeographyModule,
     PersonnelModule,
     TeamsModule,
+    FieldOperationsModule,
     ActivityModule,
     ThrottlerModule.forRoot([
       { name: "default", ttl: 60_000, limit: 100 }

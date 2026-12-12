@@ -1,3 +1,5 @@
+// src/field-operations/tasks/tasks.controller.ts
+
 import {
   Body,
   Controller,
@@ -11,10 +13,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import type { AuthenticatedUser } from '../../auth/strategies/jwt.strategy';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { AssignTaskDto } from './dto/assign-task.dto';
+
+type AuthedRequest = { user: AuthenticatedUser };
 
 @Controller('campaigns/:campaignId/tasks')
 @UseGuards(JwtAuthGuard)
@@ -24,53 +29,56 @@ export class TasksController {
   @Get()
   list(
     @Param('campaignId') campaignId: string,
-    @Req() req: any,
+    @Req() req: AuthedRequest,
     @Query('deleted') deleted?: string,
   ) {
-    return this.tasks.list(campaignId, req.user.id, deleted === 'true');
+    return this.tasks.list(campaignId, req.user.userId, deleted === 'true');
   }
 
   @Get('my-tasks')
-  myTasks(@Param('campaignId') campaignId: string, @Req() req: any) {
-    return this.tasks.myTasks(campaignId, req.user.id);
+  myTasks(
+    @Param('campaignId') campaignId: string,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.tasks.myTasks(campaignId, req.user.userId);
   }
 
   @Get(':taskId')
   findOne(
     @Param('campaignId') campaignId: string,
     @Param('taskId') taskId: string,
-    @Req() req: any,
+    @Req() req: AuthedRequest,
   ) {
-    return this.tasks.findOne(campaignId, taskId, req.user.id);
+    return this.tasks.findOne(campaignId, taskId, req.user.userId);
   }
 
   @Post()
   create(
     @Param('campaignId') campaignId: string,
-    @Req() req: any,
+    @Req() req: AuthedRequest,
     @Body() dto: CreateTaskDto,
   ) {
-    return this.tasks.create(campaignId, req.user.id, dto);
+    return this.tasks.create(campaignId, req.user.userId, dto);
   }
 
   @Patch(':taskId')
   update(
     @Param('campaignId') campaignId: string,
     @Param('taskId') taskId: string,
-    @Req() req: any,
+    @Req() req: AuthedRequest,
     @Body() dto: UpdateTaskDto,
   ) {
-    return this.tasks.update(campaignId, taskId, req.user.id, dto);
+    return this.tasks.update(campaignId, taskId, req.user.userId, dto);
   }
 
   @Post(':taskId/assignments')
   assign(
     @Param('campaignId') campaignId: string,
     @Param('taskId') taskId: string,
-    @Req() req: any,
+    @Req() req: AuthedRequest,
     @Body() dto: AssignTaskDto,
   ) {
-    return this.tasks.assign(campaignId, taskId, req.user.id, dto);
+    return this.tasks.assign(campaignId, taskId, req.user.userId, dto);
   }
 
   @Delete(':taskId/assignments/:assignmentId')
@@ -78,27 +86,37 @@ export class TasksController {
     @Param('campaignId') campaignId: string,
     @Param('taskId') taskId: string,
     @Param('assignmentId') assignmentId: string,
-    @Req() req: any,
+    @Req() req: AuthedRequest,
   ) {
-    return this.tasks.unassign(campaignId, taskId, assignmentId, req.user.id);
+    return this.tasks.unassign(
+      campaignId,
+      taskId,
+      assignmentId,
+      req.user.userId,
+    );
   }
 
   @Delete(':taskId')
   softDelete(
     @Param('campaignId') campaignId: string,
     @Param('taskId') taskId: string,
-    @Req() req: any,
+    @Req() req: AuthedRequest,
     @Body() body: { reason?: string },
   ) {
-    return this.tasks.softDelete(campaignId, taskId, req.user.id, body?.reason);
+    return this.tasks.softDelete(
+      campaignId,
+      taskId,
+      req.user.userId,
+      body?.reason,
+    );
   }
 
   @Patch(':taskId/restore')
   restore(
     @Param('campaignId') campaignId: string,
     @Param('taskId') taskId: string,
-    @Req() req: any,
+    @Req() req: AuthedRequest,
   ) {
-    return this.tasks.restore(campaignId, taskId, req.user.id);
+    return this.tasks.restore(campaignId, taskId, req.user.userId);
   }
 }
