@@ -76,18 +76,18 @@ Layer 1: Geographic data
 - County, constituency and ward boundaries
 - Polling-centre coordinates
 - Polling streams
-
+  
 Layer 2: Spatial intelligence
 - PostGIS geometry operations
 - GiST spatial indexes
 - Point-in-polygon queries
 - Geographic filtering and GeoJSON responses
-
+  
 Layer 3: Campaign operations
 - Campaign-specific operational zones
 - Personnel and activity mapping
 - Campaign-scoped geographic access
-
+  
 Layer 4: GIS interface
 - MapLibre interactive map
 - Administrative boundary layers
@@ -106,18 +106,18 @@ We'll also preserve historical boundary datasets, including their source, licenc
 
 GIS implementation roadmap
 1. Geographic data model
-
+   
    Dataset provenance, administrative boundaries, polling streams and campaign operational zones.
 2. PostGIS spatial layer
-
+   
    Geometry columns, GiST indexes, spatial constraints and query functions.
 3. NestJS GIS API
-
+   
    GeoJSON endpoints, boundary lookup and campaign-scoped spatial queries.
 4. MapLibre frontend
-
+   
    Interactive Kenya map, administrative layers, polling centres and campaign activity.
-
+   
 We'll add four capabilities:
 1. Geographic datasets: record where boundary data came from, its licence, version and import history.
 2. Geographic boundaries: attach versioned PostGIS polygons to existing administrative records.
@@ -193,20 +193,20 @@ Dataset completion timestamps and duplicate-import protection.
 
 Authoritative source identified
 I found two relevant IEBC publications:
-1. Kenya Gazette, 27 March 2026, Gazette Notice No. 4491. Its First Schedule explicitly lists county codes, constituency codes, county assembly ward codes, names and their parent relationships. It also lists registration centres, which we will leave out of this first seed.
+1. Kenya Gazette, 27 March 2026, Gazette Notice No. 4491. Its First Schedule explicitly lists county codes, constituency codes, county assembly ward codes, names and their parent relationships. It also lists registration centres, which we will leave out of this first seed. 
    iebc.or.ke
-2. Kenya Gazette, 7 August 2026, Gazette Notice No. 12251. Its schedules provide a cross-check for the 290 constituencies and county assembly ward codes/names used for the 2027 general-election spending framework.
+2. Kenya Gazette, 7 August 2026, Gazette Notice No. 12251. Its schedules provide a cross-check for the 290 constituencies and county assembly ward codes/names used for the 2027 general-election spending framework. 
    iebc.or.ke+1
 This gives us a primary-source basis for the administrative hierarchy. We should retain the Gazette notice number, publication date, URL and retrieval date in the seed's provenance.
 
 
 Next phase: geographic boundary imports
 I checked the available Kenya boundary sources. There is a promising primary candidate: UN OCHA's Kenya Common Operational Dataset for Administrative Boundaries (COD-AB), sourced from IEBC.
-The published dataset contains 47 county boundaries and 290 administrative level-2 boundaries. Its metadata records a 2025 accuracy/completeness review, while the source geometry was last edited in 2018. It is attributed to IEBC and published through OCHA/HDX.
+The published dataset contains 47 county boundaries and 290 administrative level-2 boundaries. Its metadata records a 2025 accuracy/completeness review, while the source geometry was last edited in 2018. It is attributed to IEBC and published through OCHA/HDX. 
 Find GIS
 There are two important cautions:
 - The 290 level-2 features need to be checked against our constituency records using official codes, not just names.
-- We should not assume this dataset includes the 1,450 ward boundaries. A separate ward dataset surfaced with 1,452 features, which does not match our gazetted administrative reference data. We must investigate that discrepancy before importing wards.
+- We should not assume this dataset includes the 1,450 ward boundaries. A separate ward dataset surfaced with 1,452 features, which does not match our gazetted administrative reference data. We must investigate that discrepancy before importing wards. 
   GeoCanvas Data+1
 For now, we'll import county boundaries only, validate them, and then proceed to the next level.
 
@@ -257,8 +257,8 @@ GeographyPage
         ├── Operational sub-county boundaries
         ├── IEBC constituency boundaries (future)
         └── IEBC ward boundaries (future)
-
-
+        
+        
 We have the necessary relationships:
 - GeographicBoundary.countyId → County.id
 - GeographicBoundary.constituencyId → Constituency.id
@@ -390,7 +390,7 @@ Phase	Deliverable
 5	Unified Schedule with calendar and filters
 6	Management dashboards, performance and operational reporting
 
-NOTES: PERSONNEL, ACTIVITIES, TEAMS, TASKS >> SCHEDULE
+NOTES: PERSONNEL, ACTIVITIES, TEAMS, TASKS >> SCHEDULE 
 
 The two services reveal an important issue we should address before building task allocation: campaign membership currently grants every member the same ability to create, modify and delete operational records.
 
@@ -550,7 +550,7 @@ Assigned personnel and teams
 - Team B: Communications team
 - Individual: Field coordinator
 - Individual: Ward supervisor
-
+  
   Tasks under this activity
 - Map mobilisation locations → Team A
 - Prepare communication materials → Team B
@@ -621,8 +621,8 @@ Permissions included
   Allowed
 - Appoint other managers
   Not allowed
-
-
+  
+  
   Illustrative permission configuration, not an active user-management control.
 
 3. Backend authorization design
@@ -692,22 +692,22 @@ The Campaign Manager can create custom roles, allocate multiple modules to those
 One important safeguard: financial approval authority should be explicitly granted rather than automatically inherited by everyone who can create financial records.
 4. Proposed implementation sequence
 1. Authorization foundation
-
+   
    Campaign roles, module permissions, custom roles, delegated authority and audit history.
 2. Personnel and Teams
-
+   
    Campaign membership linkage, team creation, team membership, personnel allocation and deactivation.
 3. Activities and Tasks
-
+   
    Activity planning, task creation, individual/team/multiple-target assignments, reporting and verification.
 4. Schedule
-
+   
    Unified calendar combining activities, tasks, deadlines and personnel allocations.
 5. Finance
-
+   
    Budgets, financial transactions, expenditure allocation, approvals and financial accountability.
 6. Reporting and Analytics
-
+   
    Consolidated operational and financial reporting with permissions for viewing, preparing, verifying and exporting reports.
 5. Database architecture
 We'll introduce the following core concepts, adapting names to your existing Prisma schema:
@@ -790,7 +790,7 @@ const PERMISSIONS = [
   ['personnel.deactivate', 'personnel', 'deactivate', 'Deactivate personnel'],
   ['personnel.delete', 'personnel', 'delete', 'Soft-delete personnel'],
   ['personnel.restore', 'personnel', 'restore', 'Restore deleted personnel'],
-
+  
   // Teams
   ['teams.view', 'teams', 'view', 'View campaign teams'],
   ['teams.create', 'teams', 'create', 'Create teams'],
@@ -1034,7 +1034,7 @@ LEFT JOIN "CampaignRolePermission" rp ON rp."roleId" = r.id
 GROUP BY r.key
 ORDER BY r.key;
 '
-        role_key         | permission_count
+        role_key         | permission_count 
 -------------------------+------------------
  CAMPAIGN_MANAGER        |              259
  DEPUTY_CAMPAIGN_MANAGER |              210
@@ -1048,7 +1048,7 @@ FROM "CampaignRole"
 GROUP BY key, name, "isSystem", "isActive"
 ORDER BY key;
 '
-           key           |          name           | isSystem | isActive | campaign_roles
+           key           |          name           | isSystem | isActive | campaign_roles 
 -------------------------+-------------------------+----------+----------+----------------
  CAMPAIGN_MANAGER        | Campaign Manager        | t        | t        |              7
  DEPUTY_CAMPAIGN_MANAGER | Deputy Campaign Manager | t        | t        |              7
@@ -1056,7 +1056,7 @@ ORDER BY key;
  FIELD_COORDINATOR       | Field Coordinator       | t        | t        |              7
 (4 rows)
 
-nigel@Nigel:~/Documents/Interactive/CampaignCommand/apps/api$
+nigel@Nigel:~/Documents/Interactive/CampaignCommand/apps/api$ 
 
 Area	Required correction
 Campaign creation	Assign creator the campaign's CAMPAIGN_MANAGER role in the same transaction
@@ -1126,3 +1126,302 @@ Milestone 1
 - Ward selection based on campaign geography.
 - Individual personnel actions.
 - Loading, error, empty and success states.
+
+PERSONNEL FRONT_END
+
+apps/web/src/
+├── app/dashboard/
+│   └── personnel/
+│       └── page.tsx
+└── components/
+    └── personnel/
+        ├── personnel-directory.tsx
+        ├── personnel-form.tsx
+        ├── personnel-table.tsx
+        └── personnel-recycle-bin.tsx
+        
+
+
+
+Next priority
+
+1. Personnel & Teams
+- Personnel directory and profiles
+- Team creation and management
+- Assign personnel to campaigns, teams and operational roles
+- Personnel availability and deployment
+
+2. Field Operations
+- Task creation and assignment
+- Operational zones and field deployment
+- Progress tracking and field reports
+- Field coordination
+
+3. Activities & Events
+- Campaign activities and event planning
+- Event calendars
+- Attendance and participation tracking
+- Activity reporting
+
+4. Schedule
+- Campaign calendars
+- Task deadlines
+- Meetings and event schedules
+- Personnel scheduling
+
+5. Budget & Finance
+- Campaign budgets
+- Income and expenditure tracking
+- Expense approvals
+- Financial summaries
+
+6. Reports & Analytics
+- Campaign performance
+- Personnel and field activity reports
+- Geographic coverage analysis
+- Operational dashboards
+
+7. Performance
+- Campaign KPIs
+- Targets and milestones
+- Progress monitoring
+- Performance comparisons
+
+8. Access & Permissions
+- Organization-level roles
+- Campaign-level permissions
+- Role-based module access
+- User assignment and authorization rules
+
+9. Data Management & Settings
+- Data imports and exports
+- Data quality and management
+- Organization and campaign configuration
+- System preferences
+
+
+Field Operations Module — Implementation Plan
+Based on your architecture notes, here's a focused plan for the Field Operations module that sits on top of the existing RBAC, personnel, teams, and geography foundations without duplicating them.
+
+1. Scope of Field Operations
+Field Operations is the layer between Teams/Personnel (who) and Schedule/Reports (when/what happened). It owns:
+
+Sub-domain	Owns	Does NOT own
+Tasks	Task creation, assignment, lifecycle, completion	Personnel records, team records
+Operational Zones	Campaign-defined geographic areas	Official ward/constituency polygons
+Field Reports	Submission, evidence, verification	Activity attendance, finance
+Assignment Progress	Per-assignee completion state	Team membership
+Activities remain owned by the Activities module. Tasks may optionally link to an activity but don't replace it.
+
+2. Backend structure
+text
+apps/api/src/
+├── field-operations/
+│   ├── field-operations.module.ts
+│   ├── tasks/
+│   │   ├── tasks.module.ts
+│   │   ├── tasks.controller.ts
+│   │   ├── tasks.service.ts
+│   │   ├── task-assignments.service.ts
+│   │   └── dto/
+│   ├── operational-zones/
+│   │   ├── operational-zones.module.ts
+│   │   ├── operational-zones.controller.ts
+│   │   ├── operational-zones.service.ts
+│   │   └── dto/
+│   ├── field-reports/
+│   │   ├── field-reports.module.ts
+│   │   ├── field-reports.controller.ts
+│   │   ├── field-reports.service.ts
+│   │   └── dto/
+│   └── field-operations.permissions.ts
+Each sub-service must go through CampaignAccessService (from campaign-access/) — never re-implement membership checks.
+
+3. API endpoints (campaign-scoped)
+Method	Endpoint	Permission
+GET	/campaigns/:campaignId/tasks	tasks.view
+GET	/campaigns/:campaignId/tasks/deleted	tasks.delete
+POST	/campaigns/:campaignId/tasks	tasks.create
+GET	/campaigns/:campaignId/tasks/:taskId	tasks.view
+PATCH	/campaigns/:campaignId/tasks/:taskId	tasks.update
+DELETE	/campaigns/:campaignId/tasks/:taskId	tasks.delete
+PATCH	/campaigns/:campaignId/tasks/:taskId/restore	tasks.delete
+POST	/campaigns/:campaignId/tasks/:taskId/assignments	tasks.assign
+DELETE	/campaigns/:campaignId/tasks/:taskId/assignments/:assignmentId	tasks.assign
+GET	/campaigns/:campaignId/my-tasks	tasks.view (self-scoped)
+POST	/campaigns/:campaignId/assignments/:assignmentId/reports	field_reports.submit
+GET	/campaigns/:campaignId/field-reports	field_reports.view
+PATCH	/campaigns/:campaignId/field-reports/:reportId/verify	field_reports.verify
+GET	/campaigns/:campaignId/operational-zones	campaign.view (membership)
+POST	/campaigns/:campaignId/operational-zones	campaign.update
+DELETE	/campaigns/:campaignId/operational-zones/:zoneId	campaign.update
+4. Database schema additions (Prisma)
+Extend, don't replace. All records campaign-scoped, all soft-deletable.
+
+prisma
+enum TaskStatus {
+  DRAFT
+  OPEN
+  IN_PROGRESS
+  SUBMITTED
+  VERIFIED
+  CANCELLED
+}
+
+enum AssignmentTargetType {
+  PERSONNEL
+  TEAM
+}
+
+model Task {
+  id              String     @id @default(cuid())
+  campaignId      String
+  activityId      String?
+  title           String
+  description     String?
+  status          TaskStatus @default(OPEN)
+  dueAt           DateTime?
+  createdById     String
+  deletedAt       DateTime?
+  deletedById     String?
+  deletionReason  String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  campaign        Campaign   @relation(fields: [campaignId], references: [id])
+  activity        Activity?  @relation(fields: [activityId], references: [id])
+  assignments     TaskAssignment[]
+
+  @@index([campaignId, status])
+  @@index([campaignId, deletedAt])
+}
+
+model TaskAssignment {
+  id                String               @id @default(cuid())
+  taskId            String
+  targetType        AssignmentTargetType
+  personnelId       String?
+  teamId            String?
+  assignedById      String
+  status            TaskStatus           @default(OPEN)
+  completedAt       DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  task              Task                 @relation(fields: [taskId], references: [id])
+  personnel         Personnel?           @relation(fields: [personnelId], references: [id])
+  team              Team?                @relation(fields: [teamId], references: [id])
+  reports           FieldReport[]
+
+  @@unique([taskId, personnelId])
+  @@unique([taskId, teamId])
+  @@index([personnelId])
+  @@index([teamId])
+}
+
+model FieldReport {
+  id              String     @id @default(cuid())
+  campaignId      String
+  assignmentId    String
+  submittedById   String
+  summary         String
+  evidenceUrls    String[]
+  status          String     @default("SUBMITTED") // SUBMITTED | VERIFIED | REJECTED
+  verifiedById    String?
+  verifiedAt      DateTime?
+  createdAt       DateTime   @default(now())
+
+  assignment      TaskAssignment @relation(fields: [assignmentId], references: [id])
+
+  @@index([campaignId, status])
+}
+
+model OperationalZone {
+  id              String   @id @default(cuid())
+  campaignId      String
+  name            String
+  // PostGIS geometry(MultiPolygon, 4326) — added via raw migration
+  createdById     String
+  deletedAt       DateTime?
+  createdAt       DateTime @default(now())
+
+  @@index([campaignId, deletedAt])
+}
+Add a raw migration for the PostGIS column + GiST index:
+
+sql
+ALTER TABLE "OperationalZone"
+  ADD COLUMN geometry geometry(MultiPolygon, 4326);
+
+CREATE INDEX operational_zone_geom_idx
+  ON "OperationalZone" USING GIST (geometry);
+5. Key design rules (enforce these)
+Every service call passes through CampaignAccessService.assertPermission(campaignId, userId, permission) — no local membership checks.
+
+Assignments are independent. A team assignment and a personnel assignment on the same task are separate rows with separate status. Completing one does not complete the other.
+
+my-tasks is self-scoped. It returns tasks where the caller has a direct personnelId assignment OR is in a team with a team assignment. Never expose other people's tasks through this endpoint.
+
+Soft delete only. deletedAt on Task and OperationalZone. Field reports are append-only — never delete, only verify/reject.
+
+Personnel deactivation does not delete assignments. Historical assignments and reports remain.
+
+Zone writes verify campaign membership AND that the zone belongs to the supplied campaign — mirroring the bug you identified in unassignPersonnel.
+
+Ward validation on task creation if a wardId filter is used: must be inside the campaign's selected wards.
+
+6. Frontend structure
+text
+apps/web/src/app/dashboard/campaigns/[id]/
+├── tasks/
+│   ├── page.tsx                  # task board (list + filters)
+│   └── [taskId]/page.tsx         # task detail + assignments + reports
+└── field-reports/
+    └── page.tsx                  # verification queue
+
+apps/web/src/components/field-operations/
+├── task-list.tsx
+├── task-form.tsx
+├── task-assignment-panel.tsx     # multi-target assignment (personnel + teams)
+├── assignment-progress.tsx
+├── field-report-card.tsx
+├── field-report-form.tsx
+├── operational-zone-map.tsx      # MapLibre drawing layer
+└── operational-zone-panel.tsx
+Reuse: CampaignSelector (already built), the permissions context from campaign-access, and the geography map provider.
+
+7. Implementation sequence (recommended order)
+DB migration — Task, TaskAssignment, FieldReport, OperationalZone + PostGIS column.
+
+Permission catalog update — confirm tasks.*, field_reports.* exist in seed (they do), add operational_zones.manage if you want zones separated from campaign.update.
+
+TasksService + TaskAssignmentsService — CRUD + assign/revoke, with permission guards and soft delete.
+
+FieldReportsService — submit, verify, list by campaign.
+
+OperationalZonesService — CRUD with GeoJSON in/out, PostGIS validation (ST_IsValid, ST_Force2D, ST_MakeValid).
+
+my-tasks endpoint — self-scoped, aggregates direct + team assignments.
+
+Frontend task board + form, then assignment panel, then report submission.
+
+Zone map drawing (last — it depends on the geography map provider being connected to selection).
+
+8. Validation checklist before merging
+□ Creating a task without tasks.create returns 403.
+□ Assigning to personnel outside the campaign returns 400.
+□ Assigning to an inactive team returns 400.
+□ my-tasks never returns another user's direct assignments.
+□ Deleting a task hides it from the list but keeps assignments/reports queryable by admin.
+□ Restoring a task returns it to the active list without reviving cancelled assignments.
+□ A field report can't be submitted against an assignment that isn't the caller's.
+□ Operational zone write to a campaign the caller isn't a member of returns 403 even if they're authenticated.
+□ Invalid GeoJSON is rejected before any DB write (transactional).
+
+
+
+sudo -u postgres psql -p 5433 -d campaign_command -c "
+UPDATE _prisma_migrations
+SET checksum = 'b5f29f85ca82cba2e959b43bff175654730e99a66b56cc85888b19907d1c0295'
+WHERE migration_name = '20261208090000_reconcile_geography_and_field_operations';
+"

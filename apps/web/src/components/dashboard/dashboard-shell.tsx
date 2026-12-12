@@ -15,7 +15,7 @@ const navigation = [
       { label: "Campaigns", href: "/dashboard/campaigns", icon: "▣" },
       { label: "Geography", href: "/dashboard/geography", icon: "⌖" },
       { label: "Personnel", href: "/dashboard/personnel", icon: "♧" },
-      { label: "Field Operations", href: null, icon: "▤" },
+      { label: "Field Operations", href: "/dashboard/field-operations", icon: "▤" },
       { label: "Activities", href: "/dashboard/activities", icon: "◷" },
     ],
   },
@@ -30,26 +30,18 @@ const navigation = [
 
 function pageTitle(pathname: string) {
   if (pathname === "/dashboard") return "Overview";
-  if (
-    pathname === "/dashboard/campaigns" ||
-    pathname.startsWith("/dashboard/campaigns/")
-  ) {
+  if (pathname.startsWith("/dashboard/field-operations")) return "Field Operations";
+  if (pathname.startsWith("/dashboard/campaigns")) {
+    if (pathname.includes("/tasks")) return "Campaign · Tasks";
+    if (pathname.match(/^\/dashboard\/campaigns\/[^/]+$/)) return "Campaign Workspace";
     return pathname.includes("/dashboard/campaigns/")
       ? "Campaign Workspace"
       : "Campaigns";
   }
-  if (pathname.startsWith("/dashboard/geography")) {
-    return "Geographic Intelligence";
-  }
-  if (pathname.startsWith("/dashboard/personnel")) {
-    return "Personnel";
-  }
-  if (pathname.startsWith("/dashboard/activities")) {
-    return "Activities";
-  }
-  if (pathname.startsWith("/dashboard/organizations")) {
-  return "Organizations";
-}
+  if (pathname.startsWith("/dashboard/geography")) return "Geographic Intelligence";
+  if (pathname.startsWith("/dashboard/personnel")) return "Personnel";
+  if (pathname.startsWith("/dashboard/activities")) return "Activities";
+  if (pathname.startsWith("/dashboard/organizations")) return "Organizations";
   return "Dashboard";
 }
 
