@@ -34,6 +34,10 @@ type GeographyStatisticsData = {
   };
   historicalRegister2022: HistoricalRegister2022;
   importedDatasets: number;
+  wardRegisteredVoters: {          // ← new
+    total: number;
+    withData: number;
+  };
   generatedAt: string;
 };
 
@@ -226,6 +230,13 @@ export function GeographyStatistics() {
   }
 
   const cards: SummaryCard[] = [
+    // {
+    //   icon: "♧",
+    //   label: "Registered voters",
+    //   value: formatNumber(statistics.wardRegisteredVoters.total),
+    //   description: `${formatNumber(statistics.wardRegisteredVoters.withData)} wards with data`,
+    //   tone: "blue",
+    // },
     {
       icon: "⌖",
       label: "County boundaries",

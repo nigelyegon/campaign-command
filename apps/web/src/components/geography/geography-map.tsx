@@ -39,6 +39,7 @@ type AdministrativeUnit = {
   name: string;
   code: string;
   officialCode?: string | null;
+  registeredVoters?: number | null;
 };
 
 type DatasetMetadata = {
@@ -901,7 +902,7 @@ export function GeographyMap() {
         if (
           feature.properties.level !== "CONSTITUENCY" ||
           feature.properties.constituency?.id !==
-            selectedConstituencyId
+          selectedConstituencyId
         ) {
           throw new Error(
             "The returned boundary does not match the selected constituency.",
@@ -1229,8 +1230,16 @@ export function GeographyMap() {
                   <div>
                     <dt>Ward code</dt>
                     <dd>
-                      {selected.ward.officialCode ??
-                        selected.ward.code}
+                      {selected.ward.officialCode ?? selected.ward.code}
+                    </dd>
+                  </div>
+
+                  <div>
+                    <dt>Registered voters</dt>
+                    <dd>
+                      {selected.ward.registeredVoters != null
+                        ? selected.ward.registeredVoters.toLocaleString()
+                        : "—"}
                     </dd>
                   </div>
                 </>
@@ -1243,12 +1252,16 @@ export function GeographyMap() {
                     <dt>Constituency</dt>
                     <dd>{selected.constituency.name}</dd>
                   </div>
-
                   <div>
                     <dt>Constituency code</dt>
+                    <dd>{selected.constituency.officialCode ?? selected.constituency.code}</dd>
+                  </div>
+                  <div>
+                    <dt>Registered voters (constituency)</dt>
                     <dd>
-                      {selected.constituency.officialCode ??
-                        selected.constituency.code}
+                      {selected.constituency.registeredVoters != null
+                        ? selected.constituency.registeredVoters.toLocaleString()
+                        : "—"}
                     </dd>
                   </div>
                 </>
@@ -1256,15 +1269,23 @@ export function GeographyMap() {
 
               {/* County information */}
               {selected.county && (
-                <div>
-                  <dt>County</dt>
-                  <dd>
-                    {selected.county.name}
-                    {selected.county.code
-                      ? ` (${selected.county.code})`
-                      : ""}
-                  </dd>
-                </div>
+                <>
+                  <div>
+                    <dt>County</dt>
+                    <dd>
+                      {selected.county.name}
+                      {selected.county.code ? ` (${selected.county.code})` : ""}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Registered voters (county)</dt>
+                    <dd>
+                      {selected.county.registeredVoters != null
+                        ? selected.county.registeredVoters.toLocaleString()
+                        : "—"}
+                    </dd>
+                  </div>
+                </>
               )}
 
               <div>
@@ -1301,8 +1322,8 @@ export function GeographyMap() {
                 <dd>
                   {selected.dataset.importedAt
                     ? new Date(
-                        selected.dataset.importedAt,
-                      ).toLocaleDateString()
+                      selected.dataset.importedAt,
+                    ).toLocaleDateString()
                     : "Not imported"}
                 </dd>
               </div>
@@ -1335,7 +1356,7 @@ export function GeographyMap() {
       </div>
 
       {/* Map footer */}
-            {/* Map footer */}
+      {/* Map footer */}
       <div className="geography-map-footer">
         <div className="map-footer-data-notes">
           <span>

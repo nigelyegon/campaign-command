@@ -33,16 +33,19 @@ type BoundaryRow = {
   countyId: string | null;
   countyName: string | null;
   countyCode: string | null;
+  countyRegisteredVoters: number | null;
 
   constituencyId: string | null;
   constituencyName: string | null;
   constituencyCode: string | null;
   constituencyOfficialCode: string | null;
+  constituencyRegisteredVoters: number | null;
 
   wardId: string | null;
   wardName: string | null;
   wardCode: string | null;
   wardOfficialCode: string | null;
+  wardRegisteredVoters: number | null;
 
   datasetId: string;
   datasetName: string;
@@ -102,8 +105,9 @@ export class GeographyService {
     id: string | null,
     name: string | null,
     code: string | null,
+    registeredVoters: number | null,
   ) {
-    return id ? { id, name, code } : null;
+    return id ? { id, name, code, registeredVoters } : null;
   }
 
   private buildConstituency(
@@ -111,8 +115,9 @@ export class GeographyService {
     name: string | null,
     code: string | null,
     officialCode: string | null,
+    registeredVoters: number | null,
   ) {
-    return id ? { id, name, code, officialCode } : null;
+    return id ? { id, name, code, officialCode, registeredVoters } : null;
   }
 
   private buildWard(
@@ -120,8 +125,9 @@ export class GeographyService {
     name: string | null,
     code: string | null,
     officialCode: string | null,
+    registeredVoters: number | null,
   ) {
-    return id ? { id, name, code, officialCode } : null;
+    return id ? { id, name, code, officialCode, registeredVoters } : null;
   }
 
   private buildDatasetMetadata(dataset: DatasetMetadataInput) {
@@ -161,6 +167,7 @@ export class GeographyService {
           boundary.countyId,
           boundary.countyName,
           boundary.countyCode,
+          boundary.countyRegisteredVoters,
         ),
 
         constituency: this.buildConstituency(
@@ -168,6 +175,7 @@ export class GeographyService {
           boundary.constituencyName,
           boundary.constituencyCode,
           boundary.constituencyOfficialCode,
+          boundary.constituencyRegisteredVoters,
         ),
 
         ward: this.buildWard(
@@ -175,6 +183,7 @@ export class GeographyService {
           boundary.wardName,
           boundary.wardCode,
           boundary.wardOfficialCode,
+          boundary.wardRegisteredVoters,
         ),
 
         sourceProperties: boundary.properties,
@@ -211,6 +220,7 @@ export class GeographyService {
       operationalSubcounties,
       datasets,
       historicalDataset,
+      wardVoters,
     ] = await Promise.all([
       this.prisma.county.count(),
       this.prisma.constituency.count(),
@@ -230,6 +240,11 @@ export class GeographyService {
       }),
 
       this.getHistoricalRegister2022Dataset(),
+
+      this.prisma.ward.aggregate({
+        _sum: { registeredVoters: true },
+        _count: { _all: true },
+      }),
     ]);
 
     let historicalRegister2022 = {
@@ -293,6 +308,10 @@ export class GeographyService {
       },
       historicalRegister2022,
       importedDatasets: datasets,
+      wardRegisteredVoters: {
+        total: wardVoters._sum.registeredVoters ?? 0,
+        withData: wardVoters._count._all,
+      },
       generatedAt: new Date().toISOString(),
     };
   }
@@ -507,16 +526,29 @@ export class GeographyService {
                     b."countyId",
                     c."name" AS "countyName",
                     c."code" AS "countyCode",
+                    (
+                        SELECT COALESCE(SUM(w3."registeredVoters"), 0)::int
+                        FROM "Ward" w3
+                        INNER JOIN "Constituency" c3
+                            ON c3."id" = w3."constituencyId"
+                        WHERE c3."countyId" = COALESCE(b."countyId", co."countyId")
+                    ) AS "countyRegisteredVoters",
 
                     b."constituencyId",
                     co."name" AS "constituencyName",
                     co."code" AS "constituencyCode",
                     co."officialCode" AS "constituencyOfficialCode",
+                    (
+                        SELECT COALESCE(SUM(w2."registeredVoters"), 0)::int
+                        FROM "Ward" w2
+                        WHERE w2."constituencyId" = b."constituencyId"
+                    ) AS "constituencyRegisteredVoters",
 
                     b."wardId",
                     w."name" AS "wardName",
                     w."code" AS "wardCode",
                     w."officialCode" AS "wardOfficialCode",
+                    w."registeredVoters" AS "wardRegisteredVoters",
 
                     d."id" AS "datasetId",
                     d."name" AS "datasetName",
@@ -583,7 +615,6 @@ export class GeographyService {
     };
   }
 
- 
   // -------------------------------------------------------------------------
   // Constituency boundary lookup
   // -------------------------------------------------------------------------
@@ -619,7 +650,6 @@ export class GeographyService {
   // -------------------------------------------------------------------------
 
   async getWardBoundary(wardId: string) {
-    // Confirm that the requested ward exists.
     const ward = await this.prisma.ward.findUnique({
       where: { id: wardId },
       select: {
@@ -632,11 +662,6 @@ export class GeographyService {
       throw new NotFoundException("Ward not found");
     }
 
-    // Ward polygons are stored in GeographicBoundary.geometry,
-    // not in Ward.boundary.
-    //
-    // Restrict the lookup to the known provisional ward dataset
-    // to remain consistent with the viewport boundary query.
     const rows = await this.prisma.$queryRaw<Array<{ id: string }>>`
       SELECT b."id"
       FROM "GeographicBoundary" b
@@ -659,10 +684,8 @@ export class GeographyService {
       );
     }
 
-    // Reuse the existing GeoJSON Feature builder.
     return this.getBoundary(boundary.id);
   }
-
 
   // -------------------------------------------------------------------------
   // Single boundary lookup
@@ -680,16 +703,29 @@ export class GeographyService {
                 b."countyId",
                 c."name" AS "countyName",
                 c."code" AS "countyCode",
+                (
+                    SELECT COALESCE(SUM(w3."registeredVoters"), 0)::int
+                    FROM "Ward" w3
+                    INNER JOIN "Constituency" c3
+                        ON c3."id" = w3."constituencyId"
+                    WHERE c3."countyId" = COALESCE(b."countyId", co."countyId")
+                ) AS "countyRegisteredVoters",
 
                 b."constituencyId",
                 co."name" AS "constituencyName",
                 co."code" AS "constituencyCode",
                 co."officialCode" AS "constituencyOfficialCode",
+                (
+                    SELECT COALESCE(SUM(w2."registeredVoters"), 0)::int
+                    FROM "Ward" w2
+                    WHERE w2."constituencyId" = b."constituencyId"
+                ) AS "constituencyRegisteredVoters",
 
                 b."wardId",
                 w."name" AS "wardName",
                 w."code" AS "wardCode",
                 w."officialCode" AS "wardOfficialCode",
+                w."registeredVoters" AS "wardRegisteredVoters",
 
                 d."id" AS "datasetId",
                 d."name" AS "datasetName",
@@ -837,6 +873,7 @@ export class GeographyService {
         id: true,
         code: true,
         name: true,
+        registeredVoters: true,
       },
     });
 
@@ -856,6 +893,7 @@ export class GeographyService {
         code: true,
         officialCode: true,
         name: true,
+        registeredVoters: true,
       },
     });
   }

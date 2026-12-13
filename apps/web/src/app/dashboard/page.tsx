@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { apiClient } from "@/lib/api-client";
 import { useAuth } from "@/providers/auth-provider";
+import { WorkspaceEcoMap } from "./workspace-eco-map";
 
 type Campaign = {
   id: string;
@@ -85,18 +86,12 @@ export default function DashboardPage() {
       (total, c) => total + (c._count?.activities ?? 0),
       0
     );
-    const featured =
-      [...campaigns].sort(
-        (a, b) =>
-          (b._count?.activities ?? 0) - (a._count?.activities ?? 0)
-      )[0] ?? null;
 
     return {
       campaigns: campaigns.length,
       active,
       personnel,
       activities,
-      featured,
     };
   }, [campaigns]);
 
@@ -194,9 +189,14 @@ export default function DashboardPage() {
         </article>
       </section>
 
+      {/* Ecosystem map — workspace-wide geography */}
+      <section className="overview-panel ov-ecosystem-panel">
+        <WorkspaceEcoMap />
+      </section>
+
       {/* Main split */}
-      <section className="ov-main-grid">
-        {/* Left: workspace pulse + tools */}
+      <section className="ov-main-grid my-4">
+        {/* Left: workspace pulse */}
         <div className="overview-panel ov-pulse-panel">
           <div className="overview-panel-heading">
             <div>
@@ -276,58 +276,8 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Right: featured campaign + tools */}
+        {/* Right: workspace tools */}
         <aside className="ov-side-stack">
-          <div className="overview-panel ov-featured-panel">
-            <div className="overview-panel-heading">
-              <div>
-                <span className="overview-eyebrow">MOST ACTIVE</span>
-                <h2>Top campaign</h2>
-              </div>
-            </div>
-
-            {metrics.featured ? (
-              <div className="ov-featured">
-                <span className="ov-featured-mark">
-                  {metrics.featured.name.charAt(0).toUpperCase()}
-                </span>
-                <h3>{metrics.featured.name}</h3>
-                <p>
-                  {formatLabel(metrics.featured.positionType)}
-                  {metrics.featured.constituency?.name
-                    ? ` · ${metrics.featured.constituency.name}`
-                    : ""}
-                </p>
-                <strong className="ov-featured-number">
-                  {(metrics.featured._count?.activities ?? 0).toLocaleString()}
-                  <small> activities</small>
-                </strong>
-                <div className="ov-featured-actions">
-                  <Link
-                    href={`/dashboard/campaigns/${metrics.featured.id}`}
-                    className="ov-featured-button"
-                  >
-                    Open campaign →
-                  </Link>
-                  <Link
-                    href={`/dashboard/field-operations/map`}
-                    className="ov-featured-button ov-featured-button-ghost"
-                  >
-                    View on map
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <div className="overview-empty-state">
-                <span className="overview-empty-icon" aria-hidden="true">
-                  ◈
-                </span>
-                <h3>No activity yet</h3>
-                <p>Add activities to a campaign to see it featured here.</p>
-              </div>
-            )}
-          </div>
-
           <div className="overview-panel overview-tools-panel">
             <div className="overview-panel-heading">
               <div>

@@ -28,6 +28,7 @@ export type MapWard = {
   activePersonnelCount: number;
   activityCount: number;
   taskCount: number;
+  registeredVoters?: number | null;
   pollingCentres: MapPollingCentre[];
 };
 

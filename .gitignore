@@ -44,3 +44,4 @@ apps/api/prisma/reports/
 
 # Local code snapshots and pre-refactor copies
 *.before-*
+apps/web/scripts/fix-contrast.mjs

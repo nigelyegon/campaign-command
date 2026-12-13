@@ -28,6 +28,7 @@ export class FieldOperationsMapService {
                 name: true,
                 code: true,
                 constituencyId: true,
+                registeredVoters: true,
               },
             },
           },
@@ -200,6 +201,7 @@ export class FieldOperationsMapService {
         activePersonnelCount: personnelStats.active,
         activityCount: wardActivityCount,
         taskCount: wardTaskCount,
+        registeredVoters: ward.registeredVoters ?? null, 
         pollingCentres: centres,
       };
     });
