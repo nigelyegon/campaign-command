@@ -12,6 +12,9 @@ import {
 } from 'class-validator';
 
 import { CampaignPosition } from '@prisma/client';
+import { CampaignStatus } from '@prisma/client';
+
+
 
 export class CreateCampaignDto {
   @IsUUID('4')
@@ -38,6 +41,11 @@ export class CreateCampaignDto {
   @ArrayUnique()
   @IsUUID('4', { each: true })
   wardIds?: string[];
+
+  // Inside CreateCampaignDto:
+  @IsOptional()
+  @IsEnum(CampaignStatus)
+  status?: CampaignStatus;
 
   // Temporary compatibility for existing clients.
   @IsOptional()

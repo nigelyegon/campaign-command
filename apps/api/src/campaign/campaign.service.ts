@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -8,6 +7,7 @@ import {
 
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
+import { UpdateCampaignDto } from './dto/update-campaign.dto';
 
 import {
   assignCampaignManager,
@@ -19,11 +19,114 @@ import {
 export class CampaignService {
   constructor(
     private readonly prisma: PrismaService,
-  ) {}
+  ) { }
+
+  // ─── Soft delete ────────────────────────────────────────────────
+
+  async softDelete(id: string, userId: string, reason?: string) {
+    const campaign = await this.prisma.campaign.findFirst({
+      where: { id, deletedAt: null },
+    });
+    if (!campaign) throw new NotFoundException('Campaign not found.');
+
+    const orgMember = await this.prisma.organizationMembership.findFirst({
+      where: { organizationId: campaign.organizationId, userId },
+    });
+    if (!orgMember || !['OWNER', 'ADMIN'].includes(orgMember.role)) {
+      throw new ForbiddenException('Only organization owners or admins can delete campaigns.');
+    }
+
+    return this.prisma.campaign.update({
+      where: { id },
+      data: {
+        deletedAt: new Date(),
+        deletedById: userId,
+        deletionReason: reason?.trim() || null,
+      },
+    });
+  }
+
+  // ─── Restore ────────────────────────────────────────────────────
+
+  async restore(id: string, userId: string) {
+    const campaign = await this.prisma.campaign.findFirst({
+      where: { id, deletedAt: { not: null } },
+    });
+    if (!campaign) throw new NotFoundException('Deleted campaign not found.');
+
+    const orgMember = await this.prisma.organizationMembership.findFirst({
+      where: { organizationId: campaign.organizationId, userId },
+    });
+    if (!orgMember || !['OWNER', 'ADMIN'].includes(orgMember.role)) {
+      throw new ForbiddenException('Only organization owners or admins can restore campaigns.');
+    }
+
+    return this.prisma.campaign.update({
+      where: { id },
+      data: { deletedAt: null, deletedById: null, deletionReason: null },
+    });
+  }
+
+  // ─── Update (edit campaign) ─────────────────────────────────────
+
+  async update(
+    userId: string,
+    campaignId: string,
+    dto: UpdateCampaignDto,
+  ) {
+    const campaign = await this.prisma.campaign.findFirst({
+      where: { id: campaignId, deletedAt: null },
+    });
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found.');
+    }
+
+    const membership = await this.prisma.membership.findUnique({
+      where: {
+        campaignId_userId: {
+          campaignId,
+          userId,
+        },
+      },
+    });
+
+    if (!membership || membership.status !== 'ACTIVE') {
+      throw new ForbiddenException(
+        'You do not have access to this campaign.',
+      );
+    }
+
+    return this.prisma.campaign.update({
+      where: { id: campaignId },
+      data: {
+        name: dto.name?.trim(),
+        positionType: dto.positionType,
+        status: dto.status,
+        electionYear:
+          dto.electionYear === undefined ? undefined : dto.electionYear,
+        constituencyId:
+          dto.constituencyId === undefined
+            ? undefined
+            : dto.constituencyId?.trim() || null,
+      },
+      include: {
+        organization: { select: { id: true, name: true } },
+        constituency: true,
+        wards: {
+          include: {
+            ward: {
+              select: { id: true, name: true, code: true, constituencyId: true },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  // ─── Create ─────────────────────────────────────────────────────
 
   async create(userId: string, dto: CreateCampaignDto) {
-    const constituencyId =
-      dto.constituencyId?.trim() || null;
+    const constituencyId = dto.constituencyId?.trim() || null;
 
     // Prefer wardIds, while retaining legacy wardId compatibility.
     const wardIds = [
@@ -50,11 +153,7 @@ export class CampaignService {
           },
           include: {
             organization: {
-              select: {
-                id: true,
-                name: true,
-                status: true,
-              },
+              select: { id: true, name: true, status: true },
             },
           },
         });
@@ -68,20 +167,12 @@ export class CampaignService {
         );
       }
 
-      if (
-        organizationMembership.organization.status !== 'ACTIVE'
-      ) {
-        throw new ForbiddenException(
-          'This organization is not active.',
-        );
+      if (organizationMembership.organization.status !== 'ACTIVE') {
+        throw new ForbiddenException('This organization is not active.');
       }
 
       // 2. Only organization owners and admins can create campaigns.
-      if (
-        !['OWNER', 'ADMIN'].includes(
-          organizationMembership.role,
-        )
-      ) {
+      if (!['OWNER', 'ADMIN'].includes(organizationMembership.role)) {
         throw new ForbiddenException(
           'Only organization owners and administrators can create campaigns.',
         );
@@ -89,12 +180,10 @@ export class CampaignService {
 
       // 3. Verify constituency if supplied.
       if (constituencyId) {
-        const constituency =
-          await tx.constituency.findUnique({
-            where: { id: constituencyId },
-            select: { id: true },
-          });
-
+        const constituency = await tx.constituency.findUnique({
+          where: { id: constituencyId },
+          select: { id: true },
+        });
         if (!constituency) {
           throw new BadRequestException(
             'The selected constituency does not exist.',
@@ -105,22 +194,12 @@ export class CampaignService {
       // 4. Validate selected wards.
       if (wardIds.length > 0) {
         const existingWards = await tx.ward.findMany({
-          where: {
-            id: { in: wardIds },
-          },
-          select: {
-            id: true,
-            constituencyId: true,
-          },
+          where: { id: { in: wardIds } },
+          select: { id: true, constituencyId: true },
         });
 
-        const existingIds = new Set(
-          existingWards.map((ward) => ward.id),
-        );
-
-        const missingIds = wardIds.filter(
-          (id) => !existingIds.has(id),
-        );
+        const existingIds = new Set(existingWards.map((ward) => ward.id));
+        const missingIds = wardIds.filter((id) => !existingIds.has(id));
 
         if (missingIds.length > 0) {
           throw new BadRequestException(
@@ -151,9 +230,7 @@ export class CampaignService {
           status: 'ACTIVE',
           wards: {
             create: wardIds.map((wardId) => ({
-              ward: {
-                connect: { id: wardId },
-              },
+              ward: { connect: { id: wardId } },
             })),
           },
         },
@@ -170,8 +247,7 @@ export class CampaignService {
       });
 
       // 7. Ensure the shared permission catalogue exists.
-      const permissionIds =
-        await ensurePermissionCatalogue(tx);
+      const permissionIds = await ensurePermissionCatalogue(tx);
 
       // 8. Provision the four campaign system roles.
       const roleIds = await provisionCampaignRoles(
@@ -180,13 +256,10 @@ export class CampaignService {
         permissionIds,
       );
 
-      const managerRoleId =
-        roleIds.get('CAMPAIGN_MANAGER');
+      const managerRoleId = roleIds.get('CAMPAIGN_MANAGER');
 
       if (!managerRoleId) {
-        throw new Error(
-          'Campaign Manager role was not provisioned.',
-        );
+        throw new Error('Campaign Manager role was not provisioned.');
       }
 
       // 9. Assign Campaign Manager to the creator.
@@ -223,10 +296,8 @@ export class CampaignService {
           },
           metadata: {
             source: 'campaign-api',
-            organizationMembershipId:
-              organizationMembership.id,
-            organizationRole:
-              organizationMembership.role,
+            organizationMembershipId: organizationMembership.id,
+            organizationRole: organizationMembership.role,
           },
         },
       });
@@ -235,39 +306,30 @@ export class CampaignService {
       return tx.campaign.findUniqueOrThrow({
         where: { id: campaign.id },
         include: {
-          organization: {
-            select: {
-              id: true,
-              name: true,
-            },
-          },
+          organization: { select: { id: true, name: true } },
           wards: {
             include: {
               ward: {
                 include: {
-                  constituency: {
-                    include: {
-                      county: true,
-                    },
-                  },
+                  constituency: { include: { county: true } },
                 },
               },
             },
           },
-          _count: {
-            select: {
-              personnel: true,
-              activities: true,
-            },
-          },
+          _count: { select: { personnel: true, activities: true } },
         },
       });
     });
   }
 
-  async findAllForUser(userId: string) {
+  // ─── List ───────────────────────────────────────────────────────
+
+  async findAllForUser(userId: string, includeDeleted = false) {
     return this.prisma.campaign.findMany({
       where: {
+        ...(includeDeleted
+          ? { deletedAt: { not: null } }
+          : { deletedAt: null }),
         memberships: {
           some: {
             userId,
@@ -276,12 +338,7 @@ export class CampaignService {
         },
       },
       include: {
-        organization: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
+        organization: { select: { id: true, name: true } },
         wards: {
           include: {
             ward: {
@@ -294,23 +351,19 @@ export class CampaignService {
             },
           },
         },
-        _count: {
-          select: {
-            personnel: true,
-            activities: true,
-          },
-        },
+        _count: { select: { personnel: true, activities: true } },
       },
-      orderBy: {
-        createdAt: 'desc',
-      },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
+  // ─── Get one ────────────────────────────────────────────────────
+
   async findOne(userId: string, campaignId: string) {
-    const campaign = await this.prisma.campaign.findUnique({
+    const campaign = await this.prisma.campaign.findFirst({
       where: {
         id: campaignId,
+        deletedAt: null,
       },
       include: {
         organization: true,
@@ -319,11 +372,7 @@ export class CampaignService {
           include: {
             ward: {
               include: {
-                constituency: {
-                  include: {
-                    county: true,
-                  },
-                },
+                constituency: { include: { county: true } },
               },
             },
           },

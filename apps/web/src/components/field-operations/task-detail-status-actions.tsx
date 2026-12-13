@@ -37,14 +37,18 @@ export function TaskDetailStatusActions({ task, updating, onUpdate }: Props) {
   if (actions.length === 0) return null;
 
   return (
-    <section className="task-detail-status-actions">
-      <span className="task-detail-status-actions-label">Actions</span>
-      <div className="task-detail-status-actions-buttons">
+    <section className="task-status-actions">
+      <span className="task-status-actions-label">Actions</span>
+      <div className="task-status-actions-buttons">
         {actions.map((action) => (
           <button
             key={action.status}
             type="button"
-            className={`btn ${action.primary ? "btn-primary" : "btn-outline"}`}
+            className={
+              action.primary
+                ? "campaign-primary-button"
+                : "campaign-secondary-button"
+            }
             onClick={() => onUpdate(action.status)}
             disabled={updating}
           >

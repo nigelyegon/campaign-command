@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Task } from "./types";
+import type { Task } from "./map-types";
 
 type Props = {
   campaignId: string;

@@ -8,6 +8,7 @@ import { CampaignPermissionsService } from '../../campaign-access/campaign-permi
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { AssignTaskDto } from './dto/assign-task.dto';
+import { LocationDto } from './dto/location.dto';
 import {
   AssignmentTargetType,
   Prisma,
@@ -26,13 +27,14 @@ export class TasksService {
   async list(campaignId: string, userId: string, includeDeleted = false) {
     await this.access.assertHasPermission(userId, campaignId, 'tasks.view');
 
-    return this.prisma.task.findMany({
+    const tasks = await this.prisma.task.findMany({
       where: {
         campaignId,
         ...(includeDeleted ? {} : { deletedAt: null }),
       },
       include: {
         activity: { select: { id: true, title: true, deletedAt: true } },
+        ward: { select: { id: true, name: true } },
         assignments: {
           include: {
             personnel: { select: { id: true, fullName: true } },
@@ -42,6 +44,33 @@ export class TasksService {
       },
       orderBy: [{ status: 'asc' }, { dueAt: 'asc' }, { createdAt: 'desc' }],
     });
+
+    if (tasks.length === 0) return [];
+
+    const spatialRows = await this.prisma.$queryRaw<
+      Array<{ id: string; point: unknown; area: unknown }>
+    >`
+      SELECT
+        id,
+        CASE WHEN "locationPoint" IS NOT NULL
+          THEN ST_AsGeoJSON("locationPoint"::geometry)::json
+          ELSE NULL
+        END AS point,
+        CASE WHEN "locationArea" IS NOT NULL
+          THEN ST_AsGeoJSON("locationArea")::json
+          ELSE NULL
+        END AS area
+      FROM "Task"
+      WHERE id = ANY(${tasks.map((t) => t.id)}::uuid[])
+    `;
+
+    const spatialMap = new Map(spatialRows.map((r) => [r.id, r]));
+
+    return tasks.map((t) => ({
+      ...t,
+      locationPoint: spatialMap.get(t.id)?.point ?? null,
+      locationArea: spatialMap.get(t.id)?.area ?? null,
+    }));
   }
 
   async findOne(campaignId: string, taskId: string, userId: string) {
@@ -51,6 +80,8 @@ export class TasksService {
       where: { id: taskId, campaignId },
       include: {
         activity: { select: { id: true, title: true, deletedAt: true } },
+        ward: { select: { id: true, name: true, code: true } },
+        constituency: { select: { id: true, name: true } },
         assignments: {
           include: {
             personnel: { select: { id: true, fullName: true } },
@@ -62,7 +93,28 @@ export class TasksService {
     });
 
     if (!task) throw new NotFoundException('Task not found.');
-    return task;
+
+    const spatial = await this.prisma.$queryRaw<
+      Array<{ point: unknown; area: unknown }>
+    >`
+      SELECT
+        CASE WHEN "locationPoint" IS NOT NULL
+          THEN ST_AsGeoJSON("locationPoint"::geometry)::json
+          ELSE NULL
+        END AS point,
+        CASE WHEN "locationArea" IS NOT NULL
+          THEN ST_AsGeoJSON("locationArea")::json
+          ELSE NULL
+        END AS area
+      FROM "Task"
+      WHERE id = ${taskId}::uuid
+    `;
+
+    return {
+      ...task,
+      locationPoint: spatial[0]?.point ?? null,
+      locationArea: spatial[0]?.area ?? null,
+    };
   }
 
   // ─── Create ──────────────────────────────────────────────────────
@@ -76,18 +128,23 @@ export class TasksService {
         select: { id: true, deletedAt: true },
       });
       if (!activity) {
-        throw new BadRequestException(
-          'Activity does not belong to this campaign.',
-        );
+        throw new BadRequestException('Activity does not belong to this campaign.');
       }
       if (activity.deletedAt) {
-        throw new BadRequestException(
-          'Cannot link a task to a deleted activity.',
-        );
+        throw new BadRequestException('Cannot link a task to a deleted activity.');
       }
     }
 
-    return this.prisma.task.create({
+    if (dto.location?.wardId) {
+      const ward = await this.prisma.campaignWard.findFirst({
+        where: { campaignId, wardId: dto.location.wardId },
+      });
+      if (!ward) {
+        throw new BadRequestException('Ward is not part of this campaign.');
+      }
+    }
+
+    const task = await this.prisma.task.create({
       data: {
         campaignId,
         activityId: dto.activityId ?? null,
@@ -95,8 +152,14 @@ export class TasksService {
         description: dto.description?.trim() ?? null,
         dueAt: dto.dueAt ? new Date(dto.dueAt) : null,
         createdById: userId,
+        wardId: dto.location?.wardId ?? null,
+        constituencyId: dto.location?.constituencyId ?? null,
       },
     });
+
+    await this.applyLocation(task.id, dto.location);
+
+    return this.findOne(campaignId, task.id, userId);
   }
 
   // ─── Update ──────────────────────────────────────────────────────
@@ -119,13 +182,20 @@ export class TasksService {
         where: { id: dto.activityId, campaignId },
       });
       if (!activity || activity.deletedAt) {
-        throw new BadRequestException(
-          'Activity is invalid or deleted.',
-        );
+        throw new BadRequestException('Activity is invalid or deleted.');
       }
     }
 
-    return this.prisma.task.update({
+    if (dto.location?.wardId) {
+      const ward = await this.prisma.campaignWard.findFirst({
+        where: { campaignId, wardId: dto.location.wardId },
+      });
+      if (!ward) {
+        throw new BadRequestException('Ward is not part of this campaign.');
+      }
+    }
+
+    await this.prisma.task.update({
       where: { id: taskId },
       data: {
         title: dto.title?.trim(),
@@ -141,11 +211,25 @@ export class TasksService {
               ? new Date(dto.dueAt)
               : null,
         status: dto.status,
+        wardId:
+          dto.location === undefined
+            ? undefined
+            : dto.location?.wardId ?? null,
+        constituencyId:
+          dto.location === undefined
+            ? undefined
+            : dto.location?.constituencyId ?? null,
       },
     });
+
+    if (dto.location !== undefined) {
+      await this.applyLocation(taskId, dto.location);
+    }
+
+    return this.findOne(campaignId, taskId, userId);
   }
 
-  // ─── Assign / unassign ───────────────────────────────────────────
+  // ─── Assign / unassign (unchanged) ───────────────────────────────
 
   async assign(
     campaignId: string,
@@ -161,9 +245,7 @@ export class TasksService {
     });
     if (!task) throw new NotFoundException('Task not found.');
     if (task.status === 'CANCELLED') {
-      throw new BadRequestException(
-        'Cannot assign a cancelled task.',
-      );
+      throw new BadRequestException('Cannot assign a cancelled task.');
     }
 
     if (dto.targetType === AssignmentTargetType.PERSONNEL) {
@@ -173,11 +255,7 @@ export class TasksService {
         );
       }
       const person = await this.prisma.personnel.findFirst({
-        where: {
-          id: dto.personnelId,
-          campaignId,
-          status: 'ACTIVE',
-        },
+        where: { id: dto.personnelId, campaignId, status: 'ACTIVE' },
       });
       if (!person) {
         throw new BadRequestException(
@@ -226,9 +304,7 @@ export class TasksService {
         err instanceof Prisma.PrismaClientKnownRequestError &&
         err.code === 'P2002'
       ) {
-        throw new BadRequestException(
-          'That target is already assigned to this task.',
-        );
+        throw new BadRequestException('That target is already assigned to this task.');
       }
       throw err;
     }
@@ -243,11 +319,7 @@ export class TasksService {
     await this.access.assertHasPermission(userId, campaignId, 'tasks.assign');
 
     const assignment = await this.prisma.taskAssignment.findFirst({
-      where: {
-        id: assignmentId,
-        taskId,
-        task: { campaignId, deletedAt: null },
-      },
+      where: { id: assignmentId, taskId, task: { campaignId, deletedAt: null } },
       include: { reports: { select: { id: true } } },
     });
     if (!assignment) throw new NotFoundException('Assignment not found.');
@@ -258,12 +330,10 @@ export class TasksService {
       );
     }
 
-    return this.prisma.taskAssignment.delete({
-      where: { id: assignmentId },
-    });
+    return this.prisma.taskAssignment.delete({ where: { id: assignmentId } });
   }
 
-  // ─── Soft delete / restore ───────────────────────────────────────
+  // ─── Soft delete / restore (unchanged) ───────────────────────────
 
   async softDelete(
     campaignId: string,
@@ -302,7 +372,7 @@ export class TasksService {
     });
   }
 
-  // ─── my-tasks ────────────────────────────────────────────────────
+  // ─── my-tasks (unchanged) ────────────────────────────────────────
 
   async myTasks(campaignId: string, userId: string) {
     await this.access.assertHasPermission(userId, campaignId, 'tasks.view');
@@ -311,7 +381,6 @@ export class TasksService {
       where: { campaignId, userId, status: 'ACTIVE' },
       select: { id: true },
     });
-
     if (!personnel) return [];
 
     const memberships = await this.prisma.teamMembership.findMany({
@@ -328,15 +397,41 @@ export class TasksService {
     }
 
     return this.prisma.taskAssignment.findMany({
-      where: {
-        task: { campaignId, deletedAt: null },
-        OR: or,
-      },
-      include: {
-        task: true,
-        reports: true,
-      },
+      where: { task: { campaignId, deletedAt: null }, OR: or },
+      include: { task: true, reports: true },
       orderBy: [{ status: 'asc' }, { task: { dueAt: 'asc' } }],
     });
+  }
+
+  // ─── Private: location apply ─────────────────────────────────────
+
+  private async applyLocation(taskId: string, location?: LocationDto) {
+    if (!location) return;
+
+    if (location.point) {
+      const [lng, lat] = location.point.coordinates;
+      await this.prisma.$executeRaw`
+        UPDATE "Task"
+        SET "locationPoint" = ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography
+        WHERE id = ${taskId}::uuid
+      `;
+    } else {
+      await this.prisma.$executeRaw`
+        UPDATE "Task" SET "locationPoint" = NULL WHERE id = ${taskId}::uuid
+      `;
+    }
+
+    if (location.area) {
+      const json = JSON.stringify(location.area);
+      await this.prisma.$executeRaw`
+        UPDATE "Task"
+        SET "locationArea" = ST_GeomFromGeoJSON(${json})::geometry(MultiPolygon, 4326)
+        WHERE id = ${taskId}::uuid
+      `;
+    } else {
+      await this.prisma.$executeRaw`
+        UPDATE "Task" SET "locationArea" = NULL WHERE id = ${taskId}::uuid
+      `;
+    }
   }
 }

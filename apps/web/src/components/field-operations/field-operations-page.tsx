@@ -50,8 +50,6 @@ export function FieldOperationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // ─── Load campaigns ──────────────────────────────────────────────
-
   const loadCampaigns = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -75,8 +73,6 @@ export function FieldOperationsPage() {
     if (authLoading || !user) return;
     void loadCampaigns();
   }, [authLoading, user, loadCampaigns]);
-
-  // ─── Load permissions per campaign (parallel, best-effort) ───────
 
   useEffect(() => {
     if (!campaigns.length) return;
@@ -111,35 +107,37 @@ export function FieldOperationsPage() {
     };
   }, [campaigns]);
 
-  // ─── Filter campaigns to those with tasks.view ──────────────────
-
   const campaignsWithTasks = useMemo(() => {
     if (Object.keys(permissionsByCampaign).length === 0) {
-      return campaigns; // not yet loaded — show all, then filter
+      return campaigns;
     }
     return campaigns.filter((c) =>
       permissionsByCampaign[c.id]?.has("tasks.view"),
     );
   }, [campaigns, permissionsByCampaign]);
 
-  // ─── Render ──────────────────────────────────────────────────────
+  // ─── Loading state ────────────────────────────────────────────
 
   if (authLoading || loading) {
     return (
-      <main className="field-ops-page">
-        <div className="field-ops-loading-panel">
-          <span className="field-ops-loading-indicator" />
+      <main className="dashboard-overview">
+        <div className="dashboard-overview-loading">
+          <span className="campaign-loading-indicator" />
           <p>Loading field operations...</p>
         </div>
       </main>
     );
   }
 
+  // ─── Auth gate ────────────────────────────────────────────────
+
   if (!user) {
     return (
-      <main className="field-ops-page">
-        <div className="field-ops-empty-state">
-          <div className="field-ops-empty-icon" aria-hidden="true">◎</div>
+      <main className="dashboard-overview">
+        <div className="overview-empty-state">
+          <div className="overview-empty-icon" aria-hidden="true">
+            ◎
+          </div>
           <h3>Sign in required</h3>
           <p>Please sign in to access field operations.</p>
         </div>
@@ -147,58 +145,55 @@ export function FieldOperationsPage() {
     );
   }
 
+  // ─── Page ─────────────────────────────────────────────────────
+
   return (
-    <main className="field-ops-page">
-      <header className="field-ops-page-header">
-        <div className="field-ops-page-heading">
-          <div className="field-ops-breadcrumb">
-            <span>WORKSPACE</span>
-            <span className="field-ops-breadcrumb-separator">/</span>
-            <span>FIELD OPERATIONS</span>
-          </div>
+    <main className="dashboard-overview">
+      <header className="overview-welcome">
+        <div>
+          <span className="overview-eyebrow">FIELD OPERATIONS</span>
           <h1>Field Operations</h1>
           <p>
-            Select a campaign to manage its tasks, assignments and field
-            reporting.
+            Select a campaign to manage its tasks, assignments and
+            field reporting.
           </p>
         </div>
       </header>
 
       {error && (
-        <div className="field-ops-feedback field-ops-feedback-error" role="alert">
-          <span className="field-ops-feedback-icon" aria-hidden="true">!</span>
-          <p>{error}</p>
-          <button
-            type="button"
-            className="field-ops-feedback-dismiss"
-            onClick={() => setError("")}
-            aria-label="Dismiss error"
-          >
-            ×
+        <div className="overview-error" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError("")}>
+            Dismiss
           </button>
         </div>
       )}
 
       {campaignsWithTasks.length === 0 ? (
-        <div className="field-ops-empty-state">
-          <div className="field-ops-empty-icon" aria-hidden="true">◈</div>
+        <div className="overview-empty-state">
+          <div className="overview-empty-icon" aria-hidden="true">
+            ◈
+          </div>
           <h3>No campaigns with task access</h3>
           <p>
-            You don't have task permissions in any campaign yet. Ask a
+            You don&apos;t have task permissions in any campaign yet. Ask a
             campaign manager to grant access, or create a campaign first.
           </p>
-          <Link href="/dashboard/campaigns" className="btn btn-primary">
+          <Link href="/dashboard/campaigns" className="campaign-primary-button">
             Go to campaigns
           </Link>
         </div>
       ) : (
-        <section className="field-ops-campaigns">
-          <div className="field-ops-section-heading">
-            <span className="field-ops-section-kicker">CAMPAIGNS</span>
+        <section className="overview-section">
+          <div className="overview-section-heading">
             <h2>Choose a campaign</h2>
+            <span className="overview-text-link">
+              {campaignsWithTasks.length}{" "}
+              {campaignsWithTasks.length === 1 ? "campaign" : "campaigns"}
+            </span>
           </div>
 
-          <div className="field-ops-campaign-grid">
+          <div className="campaign-card-grid">
             {campaignsWithTasks.map((campaign) => (
               <CampaignCard
                 key={campaign.id}
@@ -241,65 +236,71 @@ function CampaignCard({
         : `${campaign.wards[0].ward.name} +${campaign.wards.length - 1}`
       : "No wards";
 
+  const statusClass =
+    campaign.status === "ACTIVE"
+      ? "campaign-status-active"
+      : "campaign-status-inactive";
+
   return (
-    <div className="field-ops-campaign-card">
-      <div className="field-ops-campaign-card-header">
-        <div>
-          <span className="field-ops-campaign-status">
-            {campaign.status.toLowerCase()}
-          </span>
-          <h3>{campaign.name}</h3>
-          <p className="field-ops-campaign-meta">
-            {campaign.organization?.name ?? "No organization"} ·{" "}
-            {campaign.positionType.replaceAll("_", " ").toLowerCase()}
-          </p>
+    <div className="campaign-card">
+      <div className="campaign-card-top">
+        <div className="campaign-card-title">
+          <div className="campaign-card-mark">
+            {campaign.name.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <h3>{campaign.name}</h3>
+            <span className="campaign-position">
+              {campaign.positionType.replaceAll("_", " ").toLowerCase()}
+            </span>
+          </div>
+        </div>
+        <span className={`campaign-status ${statusClass}`}>
+          <span />
+          {campaign.status.toLowerCase()}
+        </span>
+      </div>
+
+      <div className="campaign-card-metrics">
+        <div className="campaign-metric">
+          <span>Wards</span>
+          <strong>{wardLabel}</strong>
+        </div>
+        <div className="campaign-metric">
+          <span>Personnel</span>
+          <strong>{campaign._count?.personnel ?? 0}</strong>
+        </div>
+        <div className="campaign-metric">
+          <span>Activities</span>
+          <strong>{campaign._count?.activities ?? 0}</strong>
         </div>
       </div>
 
-      <div className="field-ops-campaign-details">
-        <div className="field-ops-campaign-stat">
-          <span className="field-ops-campaign-stat-label">Wards</span>
-          <strong className="field-ops-campaign-stat-value">{wardLabel}</strong>
-        </div>
-        <div className="field-ops-campaign-stat">
-          <span className="field-ops-campaign-stat-label">Personnel</span>
-          <strong className="field-ops-campaign-stat-value">
-            {campaign._count?.personnel ?? 0}
-          </strong>
-        </div>
-        <div className="field-ops-campaign-stat">
-          <span className="field-ops-campaign-stat-label">Activities</span>
-          <strong className="field-ops-campaign-stat-value">
-            {campaign._count?.activities ?? 0}
-          </strong>
-        </div>
-      </div>
-
-      <div className="field-ops-campaign-actions">
+      <div className="campaign-card-footer">
         <Link
           href={`/dashboard/campaigns/${campaign.id}/tasks`}
-          className="btn btn-primary field-ops-campaign-action-primary"
+          className="campaign-secondary-button"
         >
           Open tasks →
         </Link>
-
-        {canCreateTask && (
-          <Link
-            href={`/dashboard/campaigns/${campaign.id}/tasks`}
-            className="btn btn-outline field-ops-campaign-action-secondary"
-          >
-            + New task
-          </Link>
-        )}
-
-        {canVerifyReports && (
-          <Link
-            href={`/dashboard/campaigns/${campaign.id}/tasks`}
-            className="btn btn-outline field-ops-campaign-action-secondary"
-          >
-            Field reports
-          </Link>
-        )}
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          {canCreateTask && (
+            <Link
+              href={`/dashboard/campaigns/${campaign.id}/tasks`}
+              className="campaign-secondary-button"
+            >
+              + New task
+            </Link>
+          )}
+          {canVerifyReports && (
+            <Link
+              href={`/dashboard/campaigns/${campaign.id}/field-reports`}
+              className="campaign-secondary-button"
+            >
+              Reports
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

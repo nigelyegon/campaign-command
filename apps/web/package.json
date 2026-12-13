@@ -6,18 +6,29 @@
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "predev": "mkdir -p public/maplibre && cp ../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs public/maplibre/ && cp ../../node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs public/maplibre/",
+    "prebuild": "mkdir -p public/maplibre && cp ../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs public/maplibre/ && cp ../../node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs public/maplibre/"
   },
   "dependencies": {
-    "maplibre-gl": "^6.21.0",
+    "@mapbox/mapbox-gl-draw": "^1.5.2",
+    "maplibre-gl": "^6.22.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@types/mapbox__mapbox-gl-draw": "^1.4.9",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.7.1",
+    "cssnano": "^7.1.9",
+    "postcss": "^8.5.35",
+    "postcss-cli": "^12.0.0",
+    "prettier": "^3.10.2",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
     "typescript": "^5.7.0"
   }
 }

@@ -15,6 +15,7 @@ type Campaign = {
   _count?: {
     personnel?: number;
     activities?: number;
+    tasks?: number;
   };
 };
 
@@ -24,31 +25,6 @@ function formatLabel(value: string) {
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
-}
-
-function MetricCard({
-  label,
-  value,
-  description,
-  icon,
-}: {
-  label: string;
-  value: string | number;
-  description: string;
-  icon: string;
-}) {
-  return (
-    <article className="overview-metric-card">
-      <div className="overview-metric-heading">
-        <span>{label}</span>
-        <span className="overview-metric-icon" aria-hidden="true">
-          {icon}
-        </span>
-      </div>
-      <strong>{value}</strong>
-      <p>{description}</p>
-    </article>
-  );
 }
 
 export default function DashboardPage() {
@@ -61,31 +37,23 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!user) return;
-
     let cancelled = false;
 
     async function loadCampaigns() {
       setLoading(true);
       setError("");
-
       try {
         const response = await apiClient("/campaigns");
-
         if (!response.ok) {
           throw new Error("Unable to load campaign information.");
         }
-
         const payload = await response.json();
-
         const records: Campaign[] = Array.isArray(payload)
           ? payload
           : Array.isArray(payload?.data)
             ? payload.data
             : [];
-
-        if (!cancelled) {
-          setCampaigns(records);
-        }
+        if (!cancelled) setCampaigns(records);
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -100,7 +68,6 @@ export default function DashboardPage() {
     }
 
     void loadCampaigns();
-
     return () => {
       cancelled = true;
     };
@@ -108,24 +75,28 @@ export default function DashboardPage() {
 
   const metrics = useMemo(() => {
     const active = campaigns.filter(
-      (campaign) => campaign.status === "ACTIVE"
+      (c) => c.status === "ACTIVE"
     ).length;
-
     const personnel = campaigns.reduce(
-      (total, campaign) => total + (campaign._count?.personnel ?? 0),
+      (total, c) => total + (c._count?.personnel ?? 0),
       0
     );
-
     const activities = campaigns.reduce(
-      (total, campaign) => total + (campaign._count?.activities ?? 0),
+      (total, c) => total + (c._count?.activities ?? 0),
       0
     );
+    const featured =
+      [...campaigns].sort(
+        (a, b) =>
+          (b._count?.activities ?? 0) - (a._count?.activities ?? 0)
+      )[0] ?? null;
 
     return {
       campaigns: campaigns.length,
       active,
       personnel,
       activities,
+      featured,
     };
   }, [campaigns]);
 
@@ -143,24 +114,32 @@ export default function DashboardPage() {
   if (!user) return null;
 
   return (
-    <div className="dashboard-overview">
+    <div className="dashboard-overview ov-overview">
       <header className="overview-welcome">
         <div>
           <div className="overview-eyebrow">CAMPAIGN COMMAND / WORKSPACE</div>
           <h1>Good to see you, {firstName}.</h1>
           <p>
-            Here is a snapshot of your campaign workspace and the tools
-            available to coordinate your operations.
+            A live snapshot of your workspace, campaign activity and the
+            tools available to coordinate field operations.
           </p>
         </div>
 
-        <Link
-          href="/dashboard/campaigns"
-          className="overview-primary-action"
-        >
-          <span aria-hidden="true">+</span>
-          Create or manage campaigns
-        </Link>
+        <div className="ov-header-actions">
+          <Link
+            href="/dashboard/campaigns"
+            className="overview-primary-action"
+          >
+            <span aria-hidden="true">+</span>
+            Manage campaigns
+          </Link>
+          <Link
+            href="/dashboard/field-operations/map"
+            className="ov-secondary-action"
+          >
+            Open operations map
+          </Link>
+        </div>
       </header>
 
       {error && (
@@ -175,51 +154,54 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <section className="overview-section">
-        <div className="overview-section-heading">
-          <div>
-            <span className="overview-eyebrow">WORKSPACE SNAPSHOT</span>
-            <h2>Campaign performance at a glance</h2>
+      {/* KPI strip */}
+      <section className="ov-kpi-grid">
+        <article className="ov-kpi ov-kpi-featured">
+          <span className="ov-kpi-label">Active campaigns</span>
+          <strong className="ov-kpi-value">
+            {metrics.active.toLocaleString()}
+          </strong>
+          <div className="ov-kpi-bars" aria-hidden="true">
+            <span style={{ height: "40%" }} />
+            <span style={{ height: "66%" }} />
+            <span style={{ height: "88%" }} />
+            <span style={{ height: "58%" }} />
+            <span style={{ height: "76%" }} />
           </div>
-          <Link href="/dashboard/campaigns" className="overview-text-link">
-            View all campaigns <span aria-hidden="true">→</span>
-          </Link>
-        </div>
+          <span className="ov-kpi-caption">
+            {metrics.campaigns} total in workspace
+          </span>
+        </article>
 
-        <div className="overview-metrics-grid">
-          <MetricCard
-            label="Total campaigns"
-            value={metrics.campaigns.toLocaleString()}
-            description="Campaigns in your workspace"
-            icon="◫"
-          />
-          <MetricCard
-            label="Active campaigns"
-            value={metrics.active.toLocaleString()}
-            description="Currently marked active"
-            icon="↗"
-          />
-          <MetricCard
-            label="Field personnel"
-            value={metrics.personnel.toLocaleString()}
-            description="Personnel across your campaigns"
-            icon="♙"
-          />
-          <MetricCard
-            label="Activities"
-            value={metrics.activities.toLocaleString()}
-            description="Recorded campaign activities"
-            icon="▤"
-          />
-        </div>
+        <article className="ov-kpi">
+          <span className="ov-kpi-label">Field personnel</span>
+          <strong className="ov-kpi-value">
+            {metrics.personnel.toLocaleString()}
+          </strong>
+          <span className="ov-kpi-caption">
+            Across all campaigns
+          </span>
+        </article>
+
+        <article className="ov-kpi">
+          <span className="ov-kpi-label">Activities</span>
+          <strong className="ov-kpi-value">
+            {metrics.activities.toLocaleString()}
+          </strong>
+          <span className="ov-kpi-caption">
+            Recorded campaign activities
+          </span>
+        </article>
       </section>
 
-      <section className="overview-main-grid">
-        <div className="overview-panel overview-campaign-panel">
+      {/* Main split */}
+      <section className="ov-main-grid">
+        {/* Left: workspace pulse + tools */}
+        <div className="overview-panel ov-pulse-panel">
           <div className="overview-panel-heading">
             <div>
-              <span className="overview-eyebrow">YOUR WORKSPACE</span>
-              <h2>Recent campaigns</h2>
+              <span className="overview-eyebrow">WORKSPACE PULSE</span>
+              <h2>Your campaigns at a glance</h2>
             </div>
             <Link href="/dashboard/campaigns" className="overview-panel-link">
               All campaigns →
@@ -233,8 +215,7 @@ export default function DashboardPage() {
               </span>
               <h3>No campaigns yet</h3>
               <p>
-                Create your first campaign to start organising personnel,
-                geographic coverage and field activities.
+                Create your first campaign to see live activity here.
               </p>
               <Link
                 href="/dashboard/campaigns"
@@ -244,92 +225,160 @@ export default function DashboardPage() {
               </Link>
             </div>
           ) : (
-            <div className="overview-campaign-list">
-              {campaigns.slice(0, 5).map((campaign) => (
-                <Link
-                  key={campaign.id}
-                  href={`/dashboard/campaigns/${campaign.id}`}
-                  className="overview-campaign-row"
-                >
-                  <span className="overview-campaign-mark">C</span>
-
-                  <span className="overview-campaign-copy">
-                    <strong>{campaign.name}</strong>
-                    <small>
-                      {formatLabel(campaign.positionType)}
-                      {campaign.constituency?.name
-                        ? ` · ${campaign.constituency.name}`
-                        : ""}
-                      {campaign.ward?.name
-                        ? ` · ${campaign.ward.name}`
-                        : ""}
-                    </small>
-                  </span>
-
-                  <span
-                    className={`overview-status ${
-                      campaign.status === "ACTIVE"
-                        ? "overview-status-active"
-                        : "overview-status-inactive"
-                    }`}
+            <div className="ov-pulse-list">
+              {campaigns.slice(0, 4).map((campaign) => {
+                const personnel = campaign._count?.personnel ?? 0;
+                const activities = campaign._count?.activities ?? 0;
+                const total = Math.max(personnel, activities, 1);
+                return (
+                  <Link
+                    key={campaign.id}
+                    href={`/dashboard/campaigns/${campaign.id}`}
+                    className="ov-pulse-row"
                   >
-                    <span />
-                    {formatLabel(campaign.status)}
-                  </span>
-
-                  <span
-                    className="overview-row-arrow"
-                    aria-hidden="true"
-                  >
-                    →
-                  </span>
-                </Link>
-              ))}
+                    <span className="ov-pulse-mark">
+                      {campaign.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="ov-pulse-copy">
+                      <strong>{campaign.name}</strong>
+                      <small>
+                        {formatLabel(campaign.positionType)}
+                        {campaign.constituency?.name
+                          ? ` · ${campaign.constituency.name}`
+                          : ""}
+                      </small>
+                    </span>
+                    <span className="ov-pulse-bars" aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${(personnel / total) * 100}%`,
+                        }}
+                      />
+                    </span>
+                    <span className="ov-pulse-numbers">
+                      <strong>{personnel}</strong>
+                      <small>personnel</small>
+                    </span>
+                    <span
+                      className={`overview-status ${
+                        campaign.status === "ACTIVE"
+                          ? "overview-status-active"
+                          : "overview-status-inactive"
+                      }`}
+                    >
+                      <span />
+                      {formatLabel(campaign.status)}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>
 
-        <aside className="overview-panel overview-tools-panel">
-          <div className="overview-panel-heading">
-            <div>
-              <span className="overview-eyebrow">NAVIGATE</span>
-              <h2>Workspace tools</h2>
+        {/* Right: featured campaign + tools */}
+        <aside className="ov-side-stack">
+          <div className="overview-panel ov-featured-panel">
+            <div className="overview-panel-heading">
+              <div>
+                <span className="overview-eyebrow">MOST ACTIVE</span>
+                <h2>Top campaign</h2>
+              </div>
             </div>
+
+            {metrics.featured ? (
+              <div className="ov-featured">
+                <span className="ov-featured-mark">
+                  {metrics.featured.name.charAt(0).toUpperCase()}
+                </span>
+                <h3>{metrics.featured.name}</h3>
+                <p>
+                  {formatLabel(metrics.featured.positionType)}
+                  {metrics.featured.constituency?.name
+                    ? ` · ${metrics.featured.constituency.name}`
+                    : ""}
+                </p>
+                <strong className="ov-featured-number">
+                  {(metrics.featured._count?.activities ?? 0).toLocaleString()}
+                  <small> activities</small>
+                </strong>
+                <div className="ov-featured-actions">
+                  <Link
+                    href={`/dashboard/campaigns/${metrics.featured.id}`}
+                    className="ov-featured-button"
+                  >
+                    Open campaign →
+                  </Link>
+                  <Link
+                    href={`/dashboard/field-operations/map`}
+                    className="ov-featured-button ov-featured-button-ghost"
+                  >
+                    View on map
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="overview-empty-state">
+                <span className="overview-empty-icon" aria-hidden="true">
+                  ◈
+                </span>
+                <h3>No activity yet</h3>
+                <p>Add activities to a campaign to see it featured here.</p>
+              </div>
+            )}
           </div>
 
-          <Link
-            href="/dashboard/campaigns"
-            className="overview-tool-link"
-          >
-            <span className="overview-tool-icon">◫</span>
-            <span>
-              <strong>Campaign management</strong>
-              <small>Create campaigns and manage their workspaces.</small>
-            </span>
-            <span className="overview-row-arrow">→</span>
-          </Link>
+          <div className="overview-panel overview-tools-panel">
+            <div className="overview-panel-heading">
+              <div>
+                <span className="overview-eyebrow">NAVIGATE</span>
+                <h2>Workspace tools</h2>
+              </div>
+            </div>
 
-          <Link
-            href="/dashboard/geography"
-            className="overview-tool-link"
-          >
-            <span className="overview-tool-icon">⌖</span>
-            <span>
-              <strong>Geographic intelligence</strong>
-              <small>
-                Explore counties, constituencies, wards and polling areas.
-              </small>
-            </span>
-            <span className="overview-row-arrow">→</span>
-          </Link>
+            <Link
+              href="/dashboard/field-operations"
+              className="overview-tool-link"
+            >
+              <span className="overview-tool-icon">▤</span>
+              <span>
+                <strong>Field operations</strong>
+                <small>Tasks, assignments and reporting by campaign.</small>
+              </span>
+              <span className="overview-row-arrow">→</span>
+            </Link>
 
-          <div className="overview-tool-note">
-            <span aria-hidden="true">i</span>
-            <p>
-              More operational modules will become available as Personnel,
-              Teams, Field Operations, Activities and Reporting are brought
-              into the workspace.
-            </p>
+            <Link
+              href="/dashboard/field-operations/map"
+              className="overview-tool-link"
+            >
+              <span className="overview-tool-icon">◎</span>
+              <span>
+                <strong>Operations map</strong>
+                <small>Geographic view of activities and personnel.</small>
+              </span>
+              <span className="overview-row-arrow">→</span>
+            </Link>
+
+            <Link
+              href="/dashboard/geography"
+              className="overview-tool-link"
+            >
+              <span className="overview-tool-icon">⌖</span>
+              <span>
+                <strong>Geographic intelligence</strong>
+                <small>Counties, constituencies, wards and polling areas.</small>
+              </span>
+              <span className="overview-row-arrow">→</span>
+            </Link>
+
+            <div className="overview-tool-note">
+              <span aria-hidden="true">i</span>
+              <p>
+                More modules (Personnel, Teams, Activities, Reports) will
+                appear here as they come online.
+              </p>
+            </div>
           </div>
         </aside>
       </section>

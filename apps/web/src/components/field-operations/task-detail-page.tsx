@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiClient } from "@/lib/api-client";
 import { useAuth } from "@/providers/auth-provider";
@@ -12,6 +8,11 @@ import { TaskDetailHeader } from "./task-detail-header";
 import { TaskDetailStatusActions } from "./task-detail-status-actions";
 import { TaskDetailAssignments } from "./task-detail-assignments";
 import { TaskDetailFieldReports } from "./task-detail-field-reports";
+import type { Task as MapTask } from "./map-types";
+
+// NOTE: `Task` here is the API/domain type. `TaskDetailHeader` must accept
+// this type (or a structural subset of it) — do NOT import a different
+// `Task` from `./map-types` inside this page or its children.
 import type {
   CampaignPermissionsResponse,
   Task,
@@ -52,7 +53,6 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
     [permissions],
   );
 
-  // Permissions
   useEffect(() => {
     if (authLoading || !user || !campaignId) return;
 
@@ -76,7 +76,6 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
     };
   }, [authLoading, user, campaignId]);
 
-  // Task
   const loadTask = useCallback(async () => {
     if (!campaignId || !taskId) return;
 
@@ -84,9 +83,7 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
     setError("");
 
     try {
-      const res = await apiClient(
-        `/campaigns/${campaignId}/tasks/${taskId}`,
-      );
+      const res = await apiClient(`/campaigns/${campaignId}/tasks/${taskId}`);
       if (!res.ok) {
         throw new Error(await parseError(res, "Unable to load task."));
       }
@@ -105,7 +102,6 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
     void loadTask();
   }, [authLoading, user, loadTask]);
 
-  // Status update
   const updateStatus = useCallback(
     async (status: TaskStatus) => {
       if (!task) return;
@@ -115,13 +111,10 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
       setNotice("");
 
       try {
-        const res = await apiClient(
-          `/campaigns/${campaignId}/tasks/${task.id}`,
-          {
-            method: "PATCH",
-            body: JSON.stringify({ status }),
-          },
-        );
+        const res = await apiClient(`/campaigns/${campaignId}/tasks/${task.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status }),
+        });
         if (!res.ok) {
           throw new Error(await parseError(res, "Unable to update status."));
         }
@@ -136,29 +129,30 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
     [campaignId, task, loadTask],
   );
 
-  // Refresh callback passed to children
   const refresh = useCallback(async () => {
     await loadTask();
   }, [loadTask]);
 
-  // ─── Render ────────────────────────────────────────────────────
+  // ─── Loading state ────────────────────────────────────────────
 
   if (authLoading || loading) {
     return (
-      <main className="task-detail-page">
-        <div className="task-detail-loading-panel">
-          <span className="task-detail-loading-indicator" />
+      <main className="dashboard-overview">
+        <div className="dashboard-overview-loading">
+          <span className="campaign-loading-indicator" />
           <p>Loading task...</p>
         </div>
       </main>
     );
   }
 
+  // ─── Auth gate ────────────────────────────────────────────────
+
   if (!user) {
     return (
-      <main className="task-detail-page">
-        <div className="task-detail-empty-state">
-          <div className="task-detail-empty-icon" aria-hidden="true">◎</div>
+      <main className="dashboard-overview">
+        <div className="overview-empty-state">
+          <div className="overview-empty-icon" aria-hidden="true">◎</div>
           <h3>Sign in required</h3>
           <p>Please sign in to view this task.</p>
         </div>
@@ -166,23 +160,29 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
     );
   }
 
+  // ─── Not found ────────────────────────────────────────────────
+
   if (!task) {
     return (
-      <main className="task-detail-page">
+      <main className="dashboard-overview">
         {error && (
-          <div className="task-detail-feedback task-detail-feedback-error" role="alert">
-            <p>{error}</p>
+          <div className="overview-error" role="alert">
+            <span>{error}</span>
+            <button type="button" onClick={() => setError("")}>
+              Dismiss
+            </button>
           </div>
         )}
-        <div className="task-detail-empty-state">
-          <div className="task-detail-empty-icon" aria-hidden="true">◈</div>
+        <div className="overview-empty-state">
+          <div className="overview-empty-icon" aria-hidden="true">◈</div>
           <h3>Task not found</h3>
           <p>
-            This task doesn't exist or you don't have permission to view it.
+            This task doesn&apos;t exist or you don&apos;t have permission to
+            view it.
           </p>
           <Link
             href={`/dashboard/campaigns/${campaignId}/tasks`}
-            className="btn btn-outline"
+            className="campaign-secondary-button"
           >
             ← Back to tasks
           </Link>
@@ -191,50 +191,40 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
     );
   }
 
+  // ─── Page ─────────────────────────────────────────────────────
+
   return (
-    <main className="task-detail-page">
-      <nav className="task-detail-breadcrumb">
+    <main className="dashboard-overview">
+      <nav className="overview-breadcrumb">
         <Link href={`/dashboard/campaigns/${campaignId}`}>CAMPAIGN</Link>
-        <span className="task-detail-breadcrumb-separator">/</span>
+        <span className="overview-breadcrumb-sep">/</span>
         <Link href={`/dashboard/campaigns/${campaignId}/tasks`}>TASKS</Link>
-        <span className="task-detail-breadcrumb-separator">/</span>
-        <span className="task-detail-breadcrumb-current">
+        <span className="overview-breadcrumb-sep">/</span>
+        <span className="overview-breadcrumb-current">
           {task.title.slice(0, 40)}
           {task.title.length > 40 ? "…" : ""}
         </span>
       </nav>
 
       {error && (
-        <div className="task-detail-feedback task-detail-feedback-error" role="alert">
-          <span className="task-detail-feedback-icon" aria-hidden="true">!</span>
-          <p>{error}</p>
-          <button
-            type="button"
-            className="task-detail-feedback-dismiss"
-            onClick={() => setError("")}
-            aria-label="Dismiss error"
-          >
-            ×
+        <div className="overview-error" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError("")}>
+            Dismiss
           </button>
         </div>
       )}
 
       {notice && (
-        <div className="task-detail-feedback task-detail-feedback-success" role="status">
-          <span className="task-detail-feedback-icon" aria-hidden="true">✓</span>
-          <p>{notice}</p>
-          <button
-            type="button"
-            className="task-detail-feedback-dismiss"
-            onClick={() => setNotice("")}
-            aria-label="Dismiss notification"
-          >
-            ×
+        <div className="overview-success" role="status">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice("")}>
+            Dismiss
           </button>
         </div>
       )}
 
-      <TaskDetailHeader task={task} campaignId={campaignId} />
+      <TaskDetailHeader task={task as unknown as MapTask} campaignId={campaignId} />
 
       {can("tasks.update") && (
         <TaskDetailStatusActions

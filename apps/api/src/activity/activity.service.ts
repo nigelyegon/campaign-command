@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -8,6 +7,8 @@ import {
 
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateActivityDto } from './dto/create-activity.dto';
+import { UpdateActivityDto } from './dto/update-activity.dto';
+import { LocationDto } from '../field-operations/tasks/dto/location.dto';
 import { CampaignPermissionsService } from '../campaign-access/campaign-permissions.service';
 
 @Injectable()
@@ -30,6 +31,116 @@ export class ActivityService {
   }
 
   /**
+   * Fetch spatial columns for one or more activities.
+   */
+  private async fetchSpatialMap(
+    activityIds: string[],
+  ): Promise<Map<string, { point: unknown; area: unknown }>> {
+    if (activityIds.length === 0) return new Map();
+
+    const rows = await this.prisma.$queryRaw<
+      Array<{ id: string; point: unknown; area: unknown }>
+    >`
+      SELECT
+        id,
+        CASE WHEN "locationPoint" IS NOT NULL
+          THEN ST_AsGeoJSON("locationPoint"::geometry)::json
+          ELSE NULL
+        END AS point,
+        CASE WHEN "locationArea" IS NOT NULL
+          THEN ST_AsGeoJSON("locationArea")::json
+          ELSE NULL
+        END AS area
+      FROM "Activity"
+      WHERE id = ANY(${activityIds}::uuid[])
+    `;
+
+    return new Map(rows.map((r) => [r.id, r]));
+  }
+
+  /**
+   * Attach locationPoint and locationArea to an activity object.
+   */
+  private async withLocation<T extends { id: string }>(
+    activity: T,
+  ): Promise<T & { locationPoint: unknown; locationArea: unknown }> {
+    const map = await this.fetchSpatialMap([activity.id]);
+    const spatial = map.get(activity.id);
+    return {
+      ...activity,
+      locationPoint: spatial?.point ?? null,
+      locationArea: spatial?.area ?? null,
+    };
+  }
+
+  /**
+   * Attach location fields to a list of activities (batch query).
+   */
+  private async withLocationList<T extends { id: string }>(
+    activities: T[],
+  ): Promise<Array<T & { locationPoint: unknown; locationArea: unknown }>> {
+    if (activities.length === 0) return [];
+    const map = await this.fetchSpatialMap(activities.map((a) => a.id));
+    return activities.map((a) => ({
+      ...a,
+      locationPoint: map.get(a.id)?.point ?? null,
+      locationArea: map.get(a.id)?.area ?? null,
+    }));
+  }
+
+  /**
+   * Apply location fields via raw SQL (Prisma can't write geography/geometry).
+   */
+  private async applyLocation(
+    activityId: string,
+    location?: LocationDto | null,
+  ): Promise<void> {
+    if (location === undefined) return;
+
+    if (location && location.point) {
+      const [lng, lat] = location.point.coordinates;
+      await this.prisma.$executeRaw`
+        UPDATE "Activity"
+        SET "locationPoint" = ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography
+        WHERE id = ${activityId}::uuid
+      `;
+    } else {
+      await this.prisma.$executeRaw`
+        UPDATE "Activity" SET "locationPoint" = NULL WHERE id = ${activityId}::uuid
+      `;
+    }
+
+    if (location && location.area) {
+      const json = JSON.stringify(location.area);
+      await this.prisma.$executeRaw`
+        UPDATE "Activity"
+        SET "locationArea" = ST_GeomFromGeoJSON(${json})::geometry(MultiPolygon, 4326)
+        WHERE id = ${activityId}::uuid
+      `;
+    } else {
+      await this.prisma.$executeRaw`
+        UPDATE "Activity" SET "locationArea" = NULL WHERE id = ${activityId}::uuid
+      `;
+    }
+  }
+
+  /**
+   * Validate location ward belongs to the campaign.
+   */
+  private async assertLocationWard(
+    campaignId: string,
+    location?: LocationDto | null,
+  ): Promise<void> {
+    if (!location?.wardId) return;
+    const ward = await this.prisma.campaignWard.findFirst({
+      where: { campaignId, wardId: location.wardId },
+    });
+    if (!ward) {
+      throw new BadRequestException('Ward is not part of this campaign.');
+    }
+  }
+
+  /**
    * Create a campaign activity.
    */
   async create(
@@ -47,32 +158,24 @@ export class ActivityService {
     const startsAt = dto.startsAt ? new Date(dto.startsAt) : null;
     const endsAt = dto.endsAt ? new Date(dto.endsAt) : null;
 
-    if (
-      startsAt &&
-      Number.isNaN(startsAt.getTime())
-    ) {
+    if (startsAt && Number.isNaN(startsAt.getTime())) {
       throw new BadRequestException('Invalid activity start date');
     }
 
-    if (
-      endsAt &&
-      Number.isNaN(endsAt.getTime())
-    ) {
+    if (endsAt && Number.isNaN(endsAt.getTime())) {
       throw new BadRequestException('Invalid activity end date');
     }
 
-    if (
-      startsAt &&
-      endsAt &&
-      endsAt.getTime() <= startsAt.getTime()
-    ) {
+    if (startsAt && endsAt && endsAt.getTime() <= startsAt.getTime()) {
       throw new BadRequestException(
         'Activity end time must be later than its start time',
       );
     }
 
-    return this.prisma.$transaction(async (tx) => {
-      const activity = await tx.activity.create({
+    await this.assertLocationWard(campaignId, dto.location);
+
+    const activity = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.activity.create({
         data: {
           campaignId,
           title: dto.title.trim(),
@@ -80,25 +183,23 @@ export class ActivityService {
           pollingCentreId,
           startsAt,
           endsAt,
+          wardId: dto.location?.wardId ?? null,
+          constituencyId: dto.location?.constituencyId ?? null,
         },
         include: {
           pollingCentre: {
             select: {
               id: true,
               name: true,
-              ward: {
-                select: { name: true },
-              },
+              ward: { select: { name: true } },
             },
           },
+          ward: { select: { id: true, name: true, code: true } },
+          constituency: { select: { id: true, name: true } },
           assignments: {
             include: {
               personnel: {
-                select: {
-                  id: true,
-                  fullName: true,
-                  phone: true,
-                },
+                select: { id: true, fullName: true, phone: true },
               },
             },
           },
@@ -111,115 +212,224 @@ export class ActivityService {
           actorUserId: userId,
           action: 'ACTIVITY_CREATED',
           entityType: 'Activity',
-          entityId: activity.id,
+          entityId: created.id,
           after: {
-            title: activity.title,
-            description: activity.description,
-            status: activity.status,
-            pollingCentreId: activity.pollingCentreId,
-            startsAt: activity.startsAt?.toISOString() ?? null,
-            endsAt: activity.endsAt?.toISOString() ?? null,
+            title: created.title,
+            description: created.description,
+            status: created.status,
+            pollingCentreId: created.pollingCentreId,
+            wardId: created.wardId,
+            constituencyId: created.constituencyId,
+            startsAt: created.startsAt?.toISOString() ?? null,
+            endsAt: created.endsAt?.toISOString() ?? null,
+            hasPoint: !!dto.location?.point,
+            hasArea: !!dto.location?.area,
           },
         },
       });
 
-      return activity;
+      return created;
     });
+
+    // Apply spatial fields outside the transaction (raw SQL is safe post-commit)
+    await this.applyLocation(activity.id, dto.location);
+
+    return this.withLocation(activity);
+  }
+
+  /**
+   * Update an activity (title, description, dates, ward, location).
+   * Status changes go through `updateStatus`.
+   */
+  async update(
+    userId: string,
+    campaignId: string,
+    activityId: string,
+    dto: UpdateActivityDto,
+  ) {
+    await this.assertCampaignPermission(
+      userId,
+      campaignId,
+      'activities.update',
+    );
+
+    const activity = await this.prisma.activity.findFirst({
+      where: { id: activityId, campaignId, deletedAt: null },
+    });
+
+    if (!activity) {
+      throw new NotFoundException(
+        'Active activity not found in this campaign',
+      );
+    }
+
+    const startsAt =
+      dto.startsAt === undefined
+        ? undefined
+        : dto.startsAt
+          ? new Date(dto.startsAt)
+          : null;
+    const endsAt =
+      dto.endsAt === undefined
+        ? undefined
+        : dto.endsAt
+          ? new Date(dto.endsAt)
+          : null;
+
+    const effectiveStart = startsAt === undefined ? activity.startsAt : startsAt;
+    const effectiveEnd = endsAt === undefined ? activity.endsAt : endsAt;
+
+    if (effectiveStart && effectiveEnd && effectiveEnd.getTime() <= effectiveStart.getTime()) {
+      throw new BadRequestException(
+        'Activity end time must be later than its start time',
+      );
+    }
+
+    await this.assertLocationWard(campaignId, dto.location);
+
+    const updated = await this.prisma.activity.update({
+      where: { id: activityId },
+      data: {
+        title: dto.title?.trim(),
+        description:
+          dto.description === undefined
+            ? undefined
+            : dto.description?.trim() || null,
+        pollingCentreId:
+          dto.pollingCentreId === undefined
+            ? undefined
+            : dto.pollingCentreId?.trim() || null,
+        startsAt,
+        endsAt,
+        wardId:
+          dto.location === undefined
+            ? undefined
+            : dto.location?.wardId ?? null,
+        constituencyId:
+          dto.location === undefined
+            ? undefined
+            : dto.location?.constituencyId ?? null,
+      },
+      include: {
+        pollingCentre: {
+          select: {
+            id: true,
+            name: true,
+            ward: { select: { name: true } },
+          },
+        },
+        ward: { select: { id: true, name: true, code: true } },
+        constituency: { select: { id: true, name: true } },
+        assignments: {
+          include: {
+            personnel: {
+              select: { id: true, fullName: true, phone: true },
+            },
+            attendance: true,
+          },
+        },
+      },
+    });
+
+    if (dto.location !== undefined) {
+      await this.applyLocation(activityId, dto.location);
+    }
+
+    await this.prisma.campaignAuditEvent.create({
+      data: {
+        campaignId,
+        actorUserId: userId,
+        action: 'ACTIVITY_UPDATED',
+        entityType: 'Activity',
+        entityId: activityId,
+        before: {
+          title: activity.title,
+          description: activity.description,
+          wardId: activity.wardId,
+        },
+        after: {
+          title: updated.title,
+          description: updated.description,
+          wardId: updated.wardId,
+        },
+      },
+    });
+
+    return this.withLocation(updated);
   }
 
   /**
    * Return active, non-deleted campaign activities.
    */
-  async findAll(
-    userId: string,
-    campaignId: string,
-  ) {
+  async findAll(userId: string, campaignId: string) {
     await this.assertCampaignPermission(
       userId,
       campaignId,
       'activities.view',
     );
 
-    return this.prisma.activity.findMany({
-      where: {
-        campaignId,
-        deletedAt: null,
-      },
+    const activities = await this.prisma.activity.findMany({
+      where: { campaignId, deletedAt: null },
       include: {
         pollingCentre: {
           select: {
             id: true,
             name: true,
-            ward: {
-              select: { name: true },
-            },
+            ward: { select: { name: true } },
           },
         },
+        ward: { select: { id: true, name: true, code: true } },
+        constituency: { select: { id: true, name: true } },
         assignments: {
           include: {
             personnel: {
-              select: {
-                id: true,
-                fullName: true,
-                phone: true,
-              },
+              select: { id: true, fullName: true, phone: true },
             },
             attendance: true,
           },
         },
       },
-      orderBy: {
-        startsAt: 'desc',
-      },
+      orderBy: { startsAt: 'desc' },
     });
+
+    return this.withLocationList(activities);
   }
 
   /**
    * Return soft-deleted campaign activities.
-   * Access requires restore permission.
    */
-  async findDeleted(
-    userId: string,
-    campaignId: string,
-  ) {
+  async findDeleted(userId: string, campaignId: string) {
     await this.assertCampaignPermission(
       userId,
       campaignId,
       'activities.restore',
     );
 
-    return this.prisma.activity.findMany({
-      where: {
-        campaignId,
-        deletedAt: { not: null },
-      },
+    const activities = await this.prisma.activity.findMany({
+      where: { campaignId, deletedAt: { not: null } },
       include: {
         pollingCentre: {
           select: {
             id: true,
             name: true,
-            ward: {
-              select: { name: true },
-            },
+            ward: { select: { name: true } },
           },
         },
+        ward: { select: { id: true, name: true, code: true } },
+        constituency: { select: { id: true, name: true } },
         assignments: {
           include: {
             personnel: {
-              select: {
-                id: true,
-                fullName: true,
-                phone: true,
-              },
+              select: { id: true, fullName: true, phone: true },
             },
             attendance: true,
           },
         },
       },
-      orderBy: {
-        deletedAt: 'desc',
-      },
+      orderBy: { deletedAt: 'desc' },
     });
+
+    return this.withLocationList(activities);
   }
 
   /**
@@ -237,12 +447,7 @@ export class ActivityService {
       'activities.update',
     );
 
-    const allowedStatuses = [
-      'PLANNED',
-      'ACTIVE',
-      'COMPLETED',
-      'CANCELLED',
-    ];
+    const allowedStatuses = ['PLANNED', 'ACTIVE', 'COMPLETED', 'CANCELLED'];
 
     if (!allowedStatuses.includes(status)) {
       throw new BadRequestException(
@@ -251,11 +456,7 @@ export class ActivityService {
     }
 
     const activity = await this.prisma.activity.findFirst({
-      where: {
-        id: activityId,
-        campaignId,
-        deletedAt: null,
-      },
+      where: { id: activityId, campaignId, deletedAt: null },
     });
 
     if (!activity) {
@@ -265,35 +466,27 @@ export class ActivityService {
     }
 
     if (activity.status === status) {
-      return activity;
+      return this.withLocation(activity);
     }
 
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.activity.update({
-        where: {
-          id: activityId,
-        },
-        data: {
-          status,
-        },
+        where: { id: activityId },
+        data: { status },
         include: {
           pollingCentre: {
             select: {
               id: true,
               name: true,
-              ward: {
-                select: { name: true },
-              },
+              ward: { select: { name: true } },
             },
           },
+          ward: { select: { id: true, name: true, code: true } },
+          constituency: { select: { id: true, name: true } },
           assignments: {
             include: {
               personnel: {
-                select: {
-                  id: true,
-                  fullName: true,
-                  phone: true,
-                },
+                select: { id: true, fullName: true, phone: true },
               },
               attendance: true,
             },
@@ -308,16 +501,12 @@ export class ActivityService {
           action: 'ACTIVITY_STATUS_UPDATED',
           entityType: 'Activity',
           entityId: activityId,
-          before: {
-            status: activity.status,
-          },
-          after: {
-            status: updated.status,
-          },
+          before: { status: activity.status },
+          after: { status: updated.status },
         },
       });
 
-      return updated;
+      return this.withLocation(updated);
     });
   }
 
@@ -338,11 +527,7 @@ export class ActivityService {
 
     const [activity, personnel] = await Promise.all([
       this.prisma.activity.findFirst({
-        where: {
-          id: activityId,
-          campaignId,
-          deletedAt: null,
-        },
+        where: { id: activityId, campaignId, deletedAt: null },
       }),
       this.prisma.personnel.findFirst({
         where: {
@@ -366,15 +551,11 @@ export class ActivityService {
       );
     }
 
-    const existing =
-      await this.prisma.activityAssignment.findUnique({
-        where: {
-          activityId_personnelId: {
-            activityId,
-            personnelId,
-          },
-        },
-      });
+    const existing = await this.prisma.activityAssignment.findUnique({
+      where: {
+        activityId_personnelId: { activityId, personnelId },
+      },
+    });
 
     if (existing) {
       throw new ConflictException(
@@ -384,17 +565,10 @@ export class ActivityService {
 
     return this.prisma.$transaction(async (tx) => {
       const assignment = await tx.activityAssignment.create({
-        data: {
-          activityId,
-          personnelId,
-        },
+        data: { activityId, personnelId },
         include: {
           personnel: {
-            select: {
-              id: true,
-              fullName: true,
-              phone: true,
-            },
+            select: { id: true, fullName: true, phone: true },
           },
           attendance: true,
         },
@@ -421,9 +595,6 @@ export class ActivityService {
 
   /**
    * Remove an assignment only when no attendance history exists.
-   *
-   * Note: permanent assignment-history preservation will require
-   * an explicit unassignment lifecycle in the schema.
    */
   async unassignPersonnel(
     userId: string,
@@ -437,17 +608,13 @@ export class ActivityService {
       'activities.assign',
     );
 
-    const assignment =
-      await this.prisma.activityAssignment.findFirst({
-        where: {
-          activityId,
-          personnelId,
-          activity: {
-            campaignId,
-            deletedAt: null,
-          },
-        },
-      });
+    const assignment = await this.prisma.activityAssignment.findFirst({
+      where: {
+        activityId,
+        personnelId,
+        activity: { campaignId, deletedAt: null },
+      },
+    });
 
     if (!assignment) {
       throw new NotFoundException(
@@ -455,12 +622,9 @@ export class ActivityService {
       );
     }
 
-    const attendance =
-      await this.prisma.attendance.findUnique({
-        where: {
-          assignmentId: assignment.id,
-        },
-      });
+    const attendance = await this.prisma.attendance.findUnique({
+      where: { assignmentId: assignment.id },
+    });
 
     if (attendance) {
       throw new ConflictException(
@@ -476,29 +640,18 @@ export class ActivityService {
           action: 'ACTIVITY_PERSONNEL_UNASSIGNED',
           entityType: 'ActivityAssignment',
           entityId: assignment.id,
-          before: {
-            activityId,
-            personnelId,
-          },
+          before: { activityId, personnelId },
         },
       });
 
-      await tx.activityAssignment.delete({
-        where: {
-          id: assignment.id,
-        },
-      });
+      await tx.activityAssignment.delete({ where: { id: assignment.id } });
     });
 
-    return {
-      message: 'Personnel unassigned successfully',
-    };
+    return { message: 'Personnel unassigned successfully' };
   }
 
   /**
    * Soft-delete an activity.
-   *
-   * Related assignments and attendance records are retained.
    */
   async remove(
     userId: string,
@@ -513,11 +666,7 @@ export class ActivityService {
     );
 
     const activity = await this.prisma.activity.findFirst({
-      where: {
-        id: activityId,
-        campaignId,
-        deletedAt: null,
-      },
+      where: { id: activityId, campaignId, deletedAt: null },
     });
 
     if (!activity) {
@@ -532,14 +681,8 @@ export class ActivityService {
       const deletedAt = new Date();
 
       const updated = await tx.activity.update({
-        where: {
-          id: activityId,
-        },
-        data: {
-          deletedAt,
-          deletedBy: userId,
-          deletionReason,
-        },
+        where: { id: activityId },
+        data: { deletedAt, deletedBy: userId, deletionReason },
       });
 
       await tx.campaignAuditEvent.create({
@@ -572,14 +715,8 @@ export class ActivityService {
 
   /**
    * Restore a previously soft-deleted activity.
-   *
-   * Original status, assignments and attendance are preserved.
    */
-  async restore(
-    userId: string,
-    campaignId: string,
-    activityId: string,
-  ) {
+  async restore(userId: string, campaignId: string, activityId: string) {
     await this.assertCampaignPermission(
       userId,
       campaignId,
@@ -587,11 +724,7 @@ export class ActivityService {
     );
 
     const activity = await this.prisma.activity.findFirst({
-      where: {
-        id: activityId,
-        campaignId,
-        deletedAt: { not: null },
-      },
+      where: { id: activityId, campaignId, deletedAt: { not: null } },
     });
 
     if (!activity) {
@@ -602,32 +735,22 @@ export class ActivityService {
 
     return this.prisma.$transaction(async (tx) => {
       const restored = await tx.activity.update({
-        where: {
-          id: activityId,
-        },
-        data: {
-          deletedAt: null,
-          deletedBy: null,
-          deletionReason: null,
-        },
+        where: { id: activityId },
+        data: { deletedAt: null, deletedBy: null, deletionReason: null },
         include: {
           pollingCentre: {
             select: {
               id: true,
               name: true,
-              ward: {
-                select: { name: true },
-              },
+              ward: { select: { name: true } },
             },
           },
+          ward: { select: { id: true, name: true, code: true } },
+          constituency: { select: { id: true, name: true } },
           assignments: {
             include: {
               personnel: {
-                select: {
-                  id: true,
-                  fullName: true,
-                  phone: true,
-                },
+                select: { id: true, fullName: true, phone: true },
               },
               attendance: true,
             },
@@ -658,7 +781,7 @@ export class ActivityService {
 
       return {
         message: 'Activity restored successfully',
-        activity: restored,
+        activity: await this.withLocation(restored),
       };
     });
   }

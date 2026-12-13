@@ -1,0 +1,4 @@
+-- No-op migration.
+-- The original generated migration incorrectly attempted to drop manually
+-- managed PostGIS spatial indexes. Preserve those indexes.
+-- No database objects are modified by this migration.

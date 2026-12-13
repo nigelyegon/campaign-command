@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { apiClient } from "@/lib/api-client";
 import { useAuth } from "@/providers/auth-provider";
@@ -21,7 +16,9 @@ import type {
   CampaignPermissionsResponse,
   Task,
   TaskFormValues,
-} from "./types";
+  MapWard,
+  LocationValue,
+} from "./map-types";
 
 const INITIAL_FILTERS = {
   search: "",
@@ -57,6 +54,7 @@ export function TasksPage({ campaignId }: Props) {
   const { user, isLoading: authLoading } = useAuth();
 
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [mapWards, setMapWards] = useState<MapWard[]>([]);
   const [permissions, setPermissions] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -82,13 +80,9 @@ export function TasksPage({ campaignId }: Props) {
 
     async function loadPermissions() {
       try {
-        const res = await apiClient(
-          `/campaigns/${campaignId}/permissions`,
-        );
+        const res = await apiClient(`/campaigns/${campaignId}/permissions`);
         if (!res.ok) {
-          throw new Error(
-            await parseError(res, "Unable to load permissions."),
-          );
+          throw new Error(await parseError(res, "Unable to load permissions."));
         }
         const body: CampaignPermissionsResponse = await res.json();
         if (!cancelled) {
@@ -102,6 +96,35 @@ export function TasksPage({ campaignId }: Props) {
     }
 
     void loadPermissions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, campaignId]);
+
+  // ─── Load wards (for location picker) ────────────────────────────
+
+  useEffect(() => {
+    if (authLoading || !user || !campaignId) return;
+
+    let cancelled = false;
+
+    async function loadWards() {
+      try {
+        const res = await apiClient(
+          `/campaigns/${campaignId}/field-operations/map`,
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) {
+          setMapWards(data.wards ?? []);
+        }
+      } catch {
+        // non-fatal — the picker will just have no ward polygons
+      }
+    }
+
+    void loadWards();
 
     return () => {
       cancelled = true;
@@ -204,12 +227,27 @@ export function TasksPage({ campaignId }: Props) {
       setNotice("");
 
       try {
-        const payload = {
+        const payload: Record<string, unknown> = {
           title: values.title.trim(),
           description: values.description.trim() || undefined,
           activityId: values.activityId || undefined,
           dueAt: values.dueAt || undefined,
         };
+
+        // Location:
+        //  - null   → explicit clear (send empty object)
+        //  - object → send it
+        if (values.location === null) {
+          payload.location = {};
+        } else if (values.location) {
+          const loc: LocationValue = {};
+          if (values.location.wardId) loc.wardId = values.location.wardId;
+          if (values.location.constituencyId)
+            loc.constituencyId = values.location.constituencyId;
+          if (values.location.point) loc.point = values.location.point;
+          if (values.location.area) loc.area = values.location.area;
+          payload.location = loc;
+        }
 
         const endpoint = editingTask
           ? `/campaigns/${campaignId}/tasks/${editingTask.id}`
@@ -226,9 +264,7 @@ export function TasksPage({ campaignId }: Props) {
 
         const wasEditing = Boolean(editingTask);
         resetForm();
-        setNotice(
-          wasEditing ? "Task updated successfully." : "Task created.",
-        );
+        setNotice(wasEditing ? "Task updated successfully." : "Task created.");
         await loadTasks();
       } catch (err) {
         setFormError(getMessage(err, "Unable to save task."));
@@ -239,64 +275,71 @@ export function TasksPage({ campaignId }: Props) {
     [campaignId, editingTask, loadTasks, resetForm],
   );
 
+  // Sync `(task: Task) => void` handlers. The async body is still awaited
+  // internally; we just don't expose a Promise to callers (matches the
+  // `TasksTable` prop type and avoids unhandled-rejection warnings).
   const softDelete = useCallback(
-    async (task: Task) => {
-      const reason = window.prompt(
-        `Reason for deleting "${task.title}" (optional):`,
-      );
-      if (reason === null) return;
-
-      const confirmed = window.confirm(
-        `Move "${task.title}" to the recycle bin?`,
-      );
-      if (!confirmed) return;
-
-      setError("");
-      setNotice("");
-
-      try {
-        const res = await apiClient(
-          `/campaigns/${campaignId}/tasks/${task.id}`,
-          {
-            method: "DELETE",
-            body: JSON.stringify({ reason: reason.trim() || undefined }),
-          },
+    (task: Task): void => {
+      void (async () => {
+        const reason = window.prompt(
+          `Reason for deleting "${task.title}" (optional):`,
         );
-        if (!res.ok) {
-          throw new Error(await parseError(res, "Unable to delete task."));
+        if (reason === null) return;
+
+        const confirmed = window.confirm(
+          `Move "${task.title}" to the recycle bin?`,
+        );
+        if (!confirmed) return;
+
+        setError("");
+        setNotice("");
+
+        try {
+          const res = await apiClient(
+            `/campaigns/${campaignId}/tasks/${task.id}`,
+            {
+              method: "DELETE",
+              body: JSON.stringify({ reason: reason.trim() || undefined }),
+            },
+          );
+          if (!res.ok) {
+            throw new Error(await parseError(res, "Unable to delete task."));
+          }
+          setNotice(`"${task.title}" moved to the recycle bin.`);
+          await loadTasks();
+        } catch (err) {
+          setError(getMessage(err, "Unable to delete task."));
         }
-        setNotice(`"${task.title}" moved to the recycle bin.`);
-        await loadTasks();
-      } catch (err) {
-        setError(getMessage(err, "Unable to delete task."));
-      }
+      })();
     },
     [campaignId, loadTasks],
   );
 
   const restore = useCallback(
-    async (task: Task) => {
-      const confirmed = window.confirm(
-        `Restore "${task.title}" to the task list?`,
-      );
-      if (!confirmed) return;
-
-      setError("");
-      setNotice("");
-
-      try {
-        const res = await apiClient(
-          `/campaigns/${campaignId}/tasks/${task.id}/restore`,
-          { method: "PATCH" },
+    (task: Task): void => {
+      void (async () => {
+        const confirmed = window.confirm(
+          `Restore "${task.title}" to the task list?`,
         );
-        if (!res.ok) {
-          throw new Error(await parseError(res, "Unable to restore task."));
+        if (!confirmed) return;
+
+        setError("");
+        setNotice("");
+
+        try {
+          const res = await apiClient(
+            `/campaigns/${campaignId}/tasks/${task.id}/restore`,
+            { method: "PATCH" },
+          );
+          if (!res.ok) {
+            throw new Error(await parseError(res, "Unable to restore task."));
+          }
+          setNotice(`"${task.title}" restored.`);
+          await loadTasks();
+        } catch (err) {
+          setError(getMessage(err, "Unable to restore task."));
         }
-        setNotice(`"${task.title}" restored.`);
-        await loadTasks();
-      } catch (err) {
-        setError(getMessage(err, "Unable to restore task."));
-      }
+      })();
     },
     [campaignId, loadTasks],
   );
@@ -375,9 +418,7 @@ export function TasksPage({ campaignId }: Props) {
         </div>
       )}
 
-      {!filters.includeDeleted && (
-        <TasksStatCards stats={stats} />
-      )}
+      {!filters.includeDeleted && <TasksStatCards stats={stats} />}
 
       {showForm && (
         <section className="tasks-form-section">
@@ -388,6 +429,7 @@ export function TasksPage({ campaignId }: Props) {
           <TaskForm
             campaignId={campaignId}
             task={editingTask}
+            wards={mapWards}
             saving={saving}
             error={formError}
             onSubmit={handleSubmit}
@@ -402,9 +444,7 @@ export function TasksPage({ campaignId }: Props) {
             <span className="tasks-section-kicker">
               {filters.includeDeleted ? "ARCHIVE" : "DIRECTORY"}
             </span>
-            <h2>
-              {filters.includeDeleted ? "Deleted tasks" : "Tasks"}
-            </h2>
+            <h2>{filters.includeDeleted ? "Deleted tasks" : "Tasks"}</h2>
             <p>
               {filters.includeDeleted
                 ? "Restore tasks when they need to return to the active list."
@@ -418,10 +458,7 @@ export function TasksPage({ campaignId }: Props) {
         </div>
 
         {!filters.includeDeleted && (
-          <TasksFilters
-            filters={filters}
-            onChange={setFilters}
-          />
+          <TasksFilters filters={filters} onChange={setFilters} />
         )}
 
         {loading ? (

@@ -13,6 +13,7 @@ import { Request } from 'express';
 
 import { ActivityService } from './activity.service';
 import { CreateActivityDto } from './dto/create-activity.dto';
+import { UpdateActivityDto } from './dto/update-activity.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AuthenticatedUser } from '../auth/strategies/jwt.strategy';
 import { CampaignPermissionsGuard } from '../campaign-access/guards/campaign-permissions.guard';
@@ -48,6 +49,23 @@ export class ActivityController {
     return this.activityService.findAll(
       req.user.userId,
       campaignId,
+    );
+  }
+
+  // ─── Full activity edit (title, description, dates, ward, location) ───
+  @Patch(':activityId')
+  @RequirePermissions('activities.update')
+  update(
+    @Req() req: Request & { user: AuthenticatedUser },
+    @Param('campaignId') campaignId: string,
+    @Param('activityId') activityId: string,
+    @Body() dto: UpdateActivityDto,
+  ) {
+    return this.activityService.update(
+      req.user.userId,
+      campaignId,
+      activityId,
+      dto,
     );
   }
 

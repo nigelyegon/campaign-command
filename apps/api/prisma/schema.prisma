@@ -175,6 +175,10 @@ model Campaign {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  deletedAt      DateTime?
+  deletedById    String?   @db.Uuid
+  deletionReason String?
+
   roles        CampaignRole[]
   auditEvents  CampaignAuditEvent[]
   teams        Team[]
@@ -315,6 +319,9 @@ model Constituency {
   wards      Ward[]
   campaigns  Campaign[]           @relation("CampaignConstituency")
   boundaries GeographicBoundary[] @relation("ConstituencyBoundaries")
+
+  taskLocations     Task[]     @relation("TaskConstituency")
+  activityLocations Activity[] @relation("ActivityConstituency")
 }
 
 model Ward {
@@ -333,6 +340,9 @@ model Ward {
   personnel      Personnel[]
   campaigns      CampaignWard[]
   boundaries     GeographicBoundary[] @relation("WardBoundaries")
+
+  taskLocations     Task[]     @relation("TaskWard")
+  activityLocations Activity[] @relation("ActivityWard")
 }
 
 model CampaignWard {
@@ -413,6 +423,11 @@ model Activity {
   deletedBy      String?   @db.Uuid
   deletionReason String?
 
+  wardId           String?   @db.Uuid
+  constituencyId   String?   @db.Uuid
+  locationPoint    Unsupported("geography(Point, 4326)")?
+  locationArea     Unsupported("geometry(MultiPolygon, 4326)")?
+
   campaign      Campaign             @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   pollingCentre PollingCentre?       @relation(fields: [pollingCentreId], references: [id])
   assignments   ActivityAssignment[]
@@ -420,12 +435,17 @@ model Activity {
 
   deletedByUser User? @relation("ActivityDeletedBy", fields: [deletedBy], references: [id], onDelete: SetNull)
 
+  ward           Ward?         @relation("ActivityWard", fields: [wardId], references: [id], onDelete: SetNull)
+  constituency   Constituency? @relation("ActivityConstituency", fields: [constituencyId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([campaignId, status])
   @@index([campaignId, deletedAt])
   @@index([deletedBy])
+  @@index([wardId])
+  @@index([constituencyId])
 }
 
 model Budget {
@@ -734,12 +754,20 @@ model Task {
   deletedById    String?   @db.Uuid
   deletionReason String?
 
+  wardId           String?   @db.Uuid
+  constituencyId   String?   @db.Uuid
+  locationPoint    Unsupported("geography(Point, 4326)")?
+  locationArea     Unsupported("geometry(MultiPolygon, 4326)")?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   campaign    Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   activity    Activity?        @relation(fields: [activityId], references: [id], onDelete: SetNull)
   assignments TaskAssignment[]
+
+  ward           Ward?         @relation("TaskWard", fields: [wardId], references: [id], onDelete: SetNull)
+  constituency   Constituency? @relation("TaskConstituency", fields: [constituencyId], references: [id], onDelete: SetNull)
 
   // In Task:
   createdBy User  @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
@@ -767,6 +795,7 @@ model TaskAssignment {
   personnel Personnel?    @relation(fields: [personnelId], references: [id], onDelete: Restrict)
   team      Team?         @relation(fields: [teamId], references: [id], onDelete: Restrict)
   reports   FieldReport[]
+
 
   assignedBy User @relation("AssignmentAssignedBy", fields: [assignedById], references: [id], onDelete: Restrict)
 

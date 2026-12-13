@@ -1,12 +1,23 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
 
-const navigation = [
+type NavItem = {
+  label: string;
+  icon: string;
+  href?: string | null;
+  children?: Array<{ label: string; href: string }>;
+};
+
+type NavGroup = {
+  label: string;
+  items: NavItem[];
+};
+
+const navigation: NavGroup[] = [
   {
     label: "WORKSPACE",
     items: [
@@ -15,7 +26,14 @@ const navigation = [
       { label: "Campaigns", href: "/dashboard/campaigns", icon: "▣" },
       { label: "Geography", href: "/dashboard/geography", icon: "⌖" },
       { label: "Personnel", href: "/dashboard/personnel", icon: "♧" },
-      { label: "Field Operations", href: "/dashboard/field-operations", icon: "▤" },
+      {
+        label: "Field Operations",
+        icon: "▤",
+        children: [
+          { label: "Campaigns", href: "/dashboard/field-operations" },
+          { label: "Operations Map", href: "/dashboard/field-operations/map" },
+        ],
+      },
       { label: "Activities", href: "/dashboard/activities", icon: "◷" },
     ],
   },
@@ -30,7 +48,9 @@ const navigation = [
 
 function pageTitle(pathname: string) {
   if (pathname === "/dashboard") return "Overview";
+  if (pathname === "/dashboard/field-operations/map") return "Operations Map";
   if (pathname.startsWith("/dashboard/field-operations")) return "Field Operations";
+
   if (pathname.startsWith("/dashboard/campaigns")) {
     if (pathname.includes("/tasks")) return "Campaign · Tasks";
     if (pathname.match(/^\/dashboard\/campaigns\/[^/]+$/)) return "Campaign Workspace";
@@ -55,15 +75,29 @@ export function DashboardShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Auto-expand Field Operations if the user is currently within it
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    "Field Operations": pathname.startsWith("/dashboard/field-operations"),
+  });
+
   const isActive = (href: string) =>
     href === "/dashboard"
       ? pathname === href
       : pathname === href || pathname.startsWith(`${href}/`);
 
+  const toggleGroup = (label: string) =>
+    setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
+
   const handleLogout = async () => {
     await logout();
   };
-
+  useEffect(() => {
+    if (!pathname.startsWith("/dashboard/field-operations")) {
+      setOpenGroups((prev) => ({ ...prev, "Field Operations": false }));
+    } else {
+      setOpenGroups((prev) => ({ ...prev, "Field Operations": true }));
+    }
+  }, [pathname]);
   return (
     <div className="dashboard-shell">
       <button
@@ -83,7 +117,6 @@ export function DashboardShell({
           <span className="brand-mark">CC</span>
           <span>
             <strong>WORKSPACE</strong>
-            {/* <strong>Command</strong> */}
           </span>
         </Link>
 
@@ -111,20 +144,81 @@ export function DashboardShell({
               <p className="nav-group-label">{group.label}</p>
 
               {group.items.map((item) => {
-                const active = item.href ? isActive(item.href) : false;
+                // ─── Collapsible parent with children ───────────
+                if (item.children) {
+                  const isOpen = openGroups[item.label] ?? false;
+                  const anyChildActive = item.children.some((c) =>
+                    isActive(c.href),
+                  );
 
-                return item.href ? (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    className={`nav-link ${active ? "active" : ""}`}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <span className="nav-icon">{item.icon}</span>
-                    <span>{item.label}</span>
-                  </Link>
-                ) : (
+                  return (
+                    <div key={item.label} className="nav-parent">
+                      <button
+                        type="button"
+                        className={`nav-link nav-link-toggle ${anyChildActive ? "active" : ""
+                          }`}
+                        onClick={() => toggleGroup(item.label)}
+                        aria-expanded={isOpen}
+                        aria-controls={`submenu-${item.label}`}
+                      >
+                        <span className="nav-icon">{item.icon}</span>
+                        <span>{item.label}</span>
+                        <span
+                          className={`nav-chevron ${isOpen ? "nav-chevron-open" : ""
+                            }`}
+                          aria-hidden="true"
+                        >
+                          ›
+                        </span>
+                      </button>
+
+                      {isOpen && (
+                        <div
+                          className="nav-submenu"
+                          id={`submenu-${item.label}`}
+                        >
+                          {item.children.map((child) => {
+                            const childActive = isActive(child.href);
+                            return (
+                              <Link
+                                key={child.href}
+                                href={child.href}
+                                className={`nav-sublink ${childActive ? "active" : ""
+                                  }`}
+                                aria-current={
+                                  childActive ? "page" : undefined
+                                }
+                                onClick={() => setMobileOpen(false)}
+                              >
+                                {child.label}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                // ─── Simple link ───────────────────────────────
+                if (item.href) {
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className={`nav-link ${active ? "active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      <span className="nav-icon">{item.icon}</span>
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                }
+
+                // ─── Disabled / coming soon ────────────────────
+                return (
                   <div
                     key={item.label}
                     className="nav-link nav-link-disabled"

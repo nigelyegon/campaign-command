@@ -1,29 +1,39 @@
-import { IsString, IsOptional, MinLength, MaxLength, IsUUID, IsDateString } from 'class-validator';
-import { Transform } from 'class-transformer';
+import {
+  IsDateString,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+import { LocationDto } from '../../field-operations/tasks/dto/location.dto';
 
 export class CreateActivityDto {
   @IsString()
   @MinLength(2)
-  @MaxLength(150)
+  @MaxLength(200)
   title!: string;
 
   @IsOptional()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(5000)
   description?: string;
 
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
-  @IsUUID()
+  @IsString()
   pollingCentreId?: string;
 
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsDateString()
   startsAt?: string;
 
   @IsOptional()
-  @Transform(({ value }) => (value === '' || value === null ? undefined : value))
   @IsDateString()
   endsAt?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => LocationDto)
+  location?: LocationDto;
 }

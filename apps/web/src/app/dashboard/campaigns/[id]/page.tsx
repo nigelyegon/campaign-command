@@ -1,9 +1,8 @@
-
 "use client";
 
 import { useAuth } from "@/providers/auth-provider";
 import { apiClient } from "@/lib/api-client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 // ============================================================
@@ -87,6 +86,7 @@ type Campaign = {
     status: string;
     constituencyId: string | null;
     wardId: string | null;
+    countyId?: string | null;
     constituency: { name: string } | null;
     ward: { name: string } | null;
 };
@@ -109,13 +109,16 @@ type Activity = {
     }>;
 };
 
+type County = { id: string; name: string; code?: string };
+type Constituency = { id: string; name: string; code?: string };
+
 // ============================================================
 // SHARED HELPERS
 // ============================================================
 
 async function getApiError(
     response: Response,
-    fallback: string
+    fallback: string,
 ): Promise<string> {
     try {
         const body = await response.json();
@@ -130,6 +133,15 @@ async function getApiError(
     }
 }
 
+const POSITION_OPTIONS = [
+    { value: "MCA", label: "Member of County Assembly (MCA)" },
+    { value: "MP", label: "Member of Parliament (MP)" },
+    { value: "WOMAN_REPRESENTATIVE", label: "Woman Representative" },
+    { value: "SENATOR", label: "Senator" },
+    { value: "GOVERNOR", label: "Governor" },
+    { value: "PRESIDENT", label: "President" },
+];
+
 function useCampaignWards(campaign: Campaign) {
     const [wards, setWards] = useState<Ward[]>([]);
 
@@ -140,7 +152,7 @@ function useCampaignWards(campaign: Campaign) {
             try {
                 if (campaign.wardId) {
                     const response = await apiClient(
-                        `/geography/wards/${campaign.wardId}`
+                        `/geography/wards/${campaign.wardId}`,
                     );
 
                     if (response.ok) {
@@ -153,7 +165,7 @@ function useCampaignWards(campaign: Campaign) {
 
                 if (campaign.constituencyId) {
                     const response = await apiClient(
-                        `/geography/constituencies/${campaign.constituencyId}/wards`
+                        `/geography/constituencies/${campaign.constituencyId}/wards`,
                     );
 
                     if (response.ok) {
@@ -182,6 +194,410 @@ function useCampaignWards(campaign: Campaign) {
 }
 
 // ============================================================
+// EDIT CAMPAIGN MODAL
+// ============================================================
+
+function EditCampaignModal({
+    campaign,
+    onClose,
+    onSaved,
+}: {
+    campaign: Campaign;
+    onClose: () => void;
+    onSaved: (updated: Campaign) => void;
+}) {
+    const [name, setName] = useState(campaign.name);
+    const [positionType, setPositionType] = useState(campaign.positionType);
+    const [selectedCounty, setSelectedCounty] = useState(
+        campaign.countyId ?? "",
+    );
+    const [selectedConstituency, setSelectedConstituency] = useState(
+        campaign.constituencyId ?? "",
+    );
+    const [selectedWard, setSelectedWard] = useState(campaign.wardId ?? "");
+
+    const [counties, setCounties] = useState<County[]>([]);
+    const [constituencies, setConstituencies] = useState<Constituency[]>([]);
+    const [wards, setWards] = useState<Ward[]>([]);
+
+    const [loadingCounties, setLoadingCounties] = useState(false);
+    const [loadingConstituencies, setLoadingConstituencies] = useState(false);
+    const [loadingWards, setLoadingWards] = useState(false);
+
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState("");
+
+    // Load counties once
+    useEffect(() => {
+        let cancelled = false;
+
+        const load = async () => {
+            setLoadingCounties(true);
+            try {
+                const res = await apiClient("/geography/counties");
+                if (!res.ok) throw new Error("Unable to load counties.");
+                const data: County[] = await res.json();
+                if (!cancelled) setCounties(data);
+            } catch (err) {
+                if (!cancelled) {
+                    setError(
+                        err instanceof Error
+                            ? err.message
+                            : "Unable to load counties.",
+                    );
+                }
+            } finally {
+                if (!cancelled) setLoadingCounties(false);
+            }
+        };
+
+        void load();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    // Load constituencies when county changes
+    useEffect(() => {
+        if (!selectedCounty) {
+            setConstituencies([]);
+            return;
+        }
+
+        let cancelled = false;
+
+        const load = async () => {
+            setLoadingConstituencies(true);
+            try {
+                const res = await apiClient(
+                    `/geography/counties/${selectedCounty}/constituencies`,
+                );
+                if (!res.ok) throw new Error("Unable to load constituencies.");
+                const data: Constituency[] = await res.json();
+                if (!cancelled) setConstituencies(data);
+            } catch (err) {
+                if (!cancelled) {
+                    setError(
+                        err instanceof Error
+                            ? err.message
+                            : "Unable to load constituencies.",
+                    );
+                }
+            } finally {
+                if (!cancelled) setLoadingConstituencies(false);
+            }
+        };
+
+        void load();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [selectedCounty]);
+
+    // Load wards when constituency changes
+    useEffect(() => {
+        if (!selectedConstituency) {
+            setWards([]);
+            return;
+        }
+
+        let cancelled = false;
+
+        const load = async () => {
+            setLoadingWards(true);
+            try {
+                const res = await apiClient(
+                    `/geography/constituencies/${selectedConstituency}/wards`,
+                );
+                if (!res.ok) throw new Error("Unable to load wards.");
+                const data: Ward[] = await res.json();
+                if (!cancelled) setWards(data);
+            } catch (err) {
+                if (!cancelled) {
+                    setError(
+                        err instanceof Error
+                            ? err.message
+                            : "Unable to load wards.",
+                    );
+                }
+            } finally {
+                if (!cancelled) setLoadingWards(false);
+            }
+        };
+
+        void load();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [selectedConstituency]);
+
+    const handleCountyChange = (countyId: string) => {
+        setSelectedCounty(countyId);
+        setSelectedConstituency("");
+        setSelectedWard("");
+        setConstituencies([]);
+        setWards([]);
+    };
+
+    const handleConstituencyChange = (constituencyId: string) => {
+        setSelectedConstituency(constituencyId);
+        setSelectedWard("");
+        setWards([]);
+    };
+
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setError("");
+
+        const trimmedName = name.trim();
+
+        if (trimmedName.length < 2) {
+            setError("Campaign name must contain at least 2 characters.");
+            return;
+        }
+
+        if (trimmedName.length > 100) {
+            setError("Campaign name cannot exceed 100 characters.");
+            return;
+        }
+
+        setSubmitting(true);
+
+        try {
+            const payload: Record<string, unknown> = {
+                name: trimmedName,
+                positionType,
+                constituencyId: selectedConstituency || null,
+                wardId: selectedWard || null,
+            };
+
+            const res = await apiClient(`/campaigns/${campaign.id}`, {
+                method: "PATCH",
+                body: JSON.stringify(payload),
+            });
+
+            if (!res.ok) {
+                throw new Error(
+                    await getApiError(res, "Unable to update campaign."),
+                );
+            }
+
+            const updated: Campaign = await res.json();
+            onSaved(updated);
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Unable to update campaign.",
+            );
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <div
+            className="campaign-modal-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-campaign-title"
+            onClick={onClose}
+        >
+            <div
+                className="campaign-modal"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <div className="campaign-modal-header">
+                    <div>
+                        <span className="campaign-modal-kicker">
+                            EDIT CAMPAIGN
+                        </span>
+                        <h2 id="edit-campaign-title">{campaign.name}</h2>
+                        <p>Update the campaign identity and coverage.</p>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="campaign-modal-close"
+                        onClick={onClose}
+                        aria-label="Close"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <form onSubmit={handleSubmit} className="campaign-modal-form">
+                    {error && (
+                        <div className="alert-error" role="alert">
+                            {error}
+                        </div>
+                    )}
+
+                    <div className="campaign-modal-grid">
+                        <div className="form-field">
+                            <label htmlFor="edit-campaign-name">
+                                Campaign name
+                            </label>
+                            <input
+                                id="edit-campaign-name"
+                                type="text"
+                                value={name}
+                                onChange={(event) =>
+                                    setName(event.target.value)
+                                }
+                                required
+                                minLength={2}
+                                maxLength={100}
+                                autoComplete="off"
+                            />
+                        </div>
+
+                        <div className="form-field">
+                            <label htmlFor="edit-campaign-position">
+                                Elective position
+                            </label>
+                            <select
+                                id="edit-campaign-position"
+                                value={positionType}
+                                onChange={(event) =>
+                                    setPositionType(event.target.value)
+                                }
+                            >
+                                {POSITION_OPTIONS.map((option) => (
+                                    <option
+                                        key={option.value}
+                                        value={option.value}
+                                    >
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="campaign-modal-section-title">
+                        <span>Geographic coverage</span>
+                        <p>
+                            Leave constituency and ward blank to keep this
+                            campaign at the organisation level.
+                        </p>
+                    </div>
+
+                    <div className="campaign-modal-grid campaign-modal-grid-three">
+                        <div className="form-field">
+                            <label htmlFor="edit-campaign-county">
+                                County
+                            </label>
+                            <select
+                                id="edit-campaign-county"
+                                value={selectedCounty}
+                                onChange={(event) =>
+                                    handleCountyChange(event.target.value)
+                                }
+                                disabled={loadingCounties}
+                            >
+                                <option value="">
+                                    {loadingCounties
+                                        ? "Loading counties..."
+                                        : "— Select county —"}
+                                </option>
+                                {counties.map((county) => (
+                                    <option
+                                        key={county.id}
+                                        value={county.id}
+                                    >
+                                        {county.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="form-field">
+                            <label htmlFor="edit-campaign-constituency">
+                                Constituency
+                            </label>
+                            <select
+                                id="edit-campaign-constituency"
+                                value={selectedConstituency}
+                                onChange={(event) =>
+                                    handleConstituencyChange(
+                                        event.target.value,
+                                    )
+                                }
+                                disabled={
+                                    !selectedCounty || loadingConstituencies
+                                }
+                            >
+                                <option value="">
+                                    {loadingConstituencies
+                                        ? "Loading..."
+                                        : "— Select constituency —"}
+                                </option>
+                                {constituencies.map((constituency) => (
+                                    <option
+                                        key={constituency.id}
+                                        value={constituency.id}
+                                    >
+                                        {constituency.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="form-field">
+                            <label htmlFor="edit-campaign-ward">Ward</label>
+                            <select
+                                id="edit-campaign-ward"
+                                value={selectedWard}
+                                onChange={(event) =>
+                                    setSelectedWard(event.target.value)
+                                }
+                                disabled={
+                                    !selectedConstituency || loadingWards
+                                }
+                            >
+                                <option value="">
+                                    {loadingWards
+                                        ? "Loading..."
+                                        : "— All wards —"}
+                                </option>
+                                {wards.map((ward) => (
+                                    <option key={ward.id} value={ward.id}>
+                                        {ward.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="campaign-modal-actions">
+                        <button
+                            type="button"
+                            className="btn btn-outline"
+                            onClick={onClose}
+                            disabled={submitting}
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            type="submit"
+                            className="btn btn-primary"
+                            disabled={submitting}
+                        >
+                            {submitting ? "Saving..." : "Save changes"}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+}
+
+// ============================================================
 // CAMPAIGN DETAIL PAGE
 // ============================================================
 
@@ -195,6 +611,9 @@ export default function CampaignDetailPage() {
     const [campaign, setCampaign] = useState<Campaign | null>(null);
     const [tab, setTab] = useState<"personnel" | "activities">("personnel");
     const [loading, setLoading] = useState(true);
+    const [editing, setEditing] = useState(false);
+    const [notice, setNotice] = useState("");
+    const [loadError, setLoadError] = useState("");
 
     useEffect(() => {
         if (!user || !campaignId) return;
@@ -204,13 +623,17 @@ export default function CampaignDetailPage() {
         const loadCampaign = async () => {
             try {
                 setLoading(true);
+                setLoadError("");
 
-                const response = await apiClient(
-                    `/campaigns/${campaignId}`
-                );
+                const response = await apiClient(`/campaigns/${campaignId}`);
 
                 if (!response.ok) {
-                    throw new Error("Unable to load campaign.");
+                    throw new Error(
+                        await getApiError(
+                            response,
+                            "Unable to load campaign.",
+                        ),
+                    );
                 }
 
                 const data = await response.json();
@@ -220,9 +643,13 @@ export default function CampaignDetailPage() {
                 }
             } catch (error) {
                 console.error("Failed to load campaign:", error);
-
                 if (!cancelled) {
                     setCampaign(null);
+                    setLoadError(
+                        error instanceof Error
+                            ? error.message
+                            : "Unable to load campaign.",
+                    );
                 }
             } finally {
                 if (!cancelled) {
@@ -261,7 +688,7 @@ export default function CampaignDetailPage() {
                     textAlign: "center",
                 }}
             >
-                Campaign not found.
+                {loadError || "Campaign not found."}
             </div>
         );
     }
@@ -291,6 +718,15 @@ export default function CampaignDetailPage() {
                                 <span className="status-dot" />
                                 {campaign.status.replaceAll("_", " ")}
                             </span>
+
+                            <button
+                                type="button"
+                                className="btn btn-outline campaign-detail-edit-btn"
+                                onClick={() => setEditing(true)}
+                                aria-label="Edit campaign"
+                            >
+                                ✎ Edit
+                            </button>
                         </div>
 
                         <div className="campaign-detail-meta">
@@ -303,9 +739,7 @@ export default function CampaignDetailPage() {
                                     <span className="campaign-meta-separator">
                                         /
                                     </span>
-                                    <span>
-                                        {campaign.constituency.name}
-                                    </span>
+                                    <span>{campaign.constituency.name}</span>
                                 </>
                             )}
 
@@ -320,6 +754,30 @@ export default function CampaignDetailPage() {
                         </div>
                     </div>
                 </section>
+
+                {notice && (
+                    <div
+                        className="alert-success"
+                        role="status"
+                        style={{ marginBottom: 16 }}
+                    >
+                        <span>{notice}</span>
+                        <button
+                            type="button"
+                            onClick={() => setNotice("")}
+                            style={{
+                                marginLeft: 12,
+                                background: "transparent",
+                                border: 0,
+                                cursor: "pointer",
+                                fontWeight: 600,
+                                color: "#1d4b37",
+                            }}
+                        >
+                            Dismiss
+                        </button>
+                    </div>
+                )}
 
                 <nav
                     className="campaign-detail-tabs"
@@ -352,6 +810,20 @@ export default function CampaignDetailPage() {
                     />
                 )}
             </main>
+
+            {editing && (
+                <EditCampaignModal
+                    campaign={campaign}
+                    onClose={() => setEditing(false)}
+                    onSaved={(updated) => {
+                        setCampaign((current) =>
+                            current ? { ...current, ...updated } : updated,
+                        );
+                        setEditing(false);
+                        setNotice("Campaign updated successfully.");
+                    }}
+                />
+            )}
         </div>
     );
 }
@@ -411,9 +883,7 @@ function PersonnelTab({
                     campaign={campaign}
                 />
             ) : (
-                <TeamsWorkspace
-                    campaignId={campaignId}
-                />
+                <TeamsWorkspace campaignId={campaignId} />
             )}
         </div>
     );
@@ -434,13 +904,12 @@ function PersonnelRegister({
 
     const [personnel, setPersonnel] = useState<Personnel[]>([]);
 
-    const [pagination, setPagination] =
-        useState<PersonnelPagination>({
-            page: 1,
-            limit: 25,
-            total: 0,
-            totalPages: 0,
-        });
+    const [pagination, setPagination] = useState<PersonnelPagination>({
+        page: 1,
+        limit: 25,
+        total: 0,
+        totalPages: 0,
+    });
 
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -455,8 +924,9 @@ function PersonnelRegister({
     const [wardId, setWardId] = useState("");
 
     const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] =
-        useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
+    const [statusFilter, setStatusFilter] = useState<
+        "ALL" | "ACTIVE" | "INACTIVE"
+    >("ALL");
     const [wardFilter, setWardFilter] = useState("");
     const [page, setPage] = useState(1);
     const [showDeleted, setShowDeleted] = useState(false);
@@ -491,15 +961,11 @@ function PersonnelRegister({
 
             if (!response.ok) {
                 throw new Error(
-                    await getApiError(
-                        response,
-                        "Unable to load personnel."
-                    )
+                    await getApiError(response, "Unable to load personnel."),
                 );
             }
 
-            const result: PersonnelListResponse =
-                await response.json();
+            const result: PersonnelListResponse = await response.json();
 
             setPersonnel(result.data ?? []);
 
@@ -509,26 +975,19 @@ function PersonnelRegister({
                     limit: 25,
                     total: result.data?.length ?? 0,
                     totalPages: 1,
-                }
+                },
             );
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to load personnel."
+                    : "Unable to load personnel.",
             );
             setPersonnel([]);
         } finally {
             setLoading(false);
         }
-    }, [
-        campaignId,
-        page,
-        search,
-        statusFilter,
-        wardFilter,
-        showDeleted,
-    ]);
+    }, [campaignId, page, search, statusFilter, wardFilter, showDeleted]);
 
     useEffect(() => {
         void loadPersonnel();
@@ -557,9 +1016,7 @@ function PersonnelRegister({
         setShowForm(true);
     };
 
-    const handleSubmit = async (
-        event: React.FormEvent<HTMLFormElement>
-    ) => {
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setFormError("");
         setSubmitting(true);
@@ -589,10 +1046,7 @@ function PersonnelRegister({
 
             if (!response.ok) {
                 throw new Error(
-                    await getApiError(
-                        response,
-                        "Unable to save personnel."
-                    )
+                    await getApiError(response, "Unable to save personnel."),
                 );
             }
 
@@ -602,7 +1056,7 @@ function PersonnelRegister({
             setFormError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to save personnel."
+                    : "Unable to save personnel.",
             );
         } finally {
             setSubmitting(false);
@@ -611,7 +1065,7 @@ function PersonnelRegister({
 
     const updateStatus = async (
         person: Personnel,
-        action: "activate" | "deactivate"
+        action: "activate" | "deactivate",
     ) => {
         const message =
             action === "deactivate"
@@ -623,15 +1077,15 @@ function PersonnelRegister({
         try {
             const response = await apiClient(
                 `/campaigns/${campaignId}/personnel/${person.id}/${action}`,
-                { method: "PATCH" }
+                { method: "PATCH" },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        `Unable to ${action} personnel.`
-                    )
+                        `Unable to ${action} personnel.`,
+                    ),
                 );
             }
 
@@ -640,21 +1094,21 @@ function PersonnelRegister({
             setError(
                 err instanceof Error
                     ? err.message
-                    : `Unable to ${action} personnel.`
+                    : `Unable to ${action} personnel.`,
             );
         }
     };
 
     const deletePersonnel = async (person: Personnel) => {
         const reason = window.prompt(
-            `Why are you removing ${person.fullName}? You may leave this blank.`
+            `Why are you removing ${person.fullName}? You may leave this blank.`,
         );
 
         if (reason === null) return;
 
         if (
             !window.confirm(
-                `Move ${person.fullName} to the recycle bin? Their historical records will be retained.`
+                `Move ${person.fullName} to the recycle bin? Their historical records will be retained.`,
             )
         ) {
             return;
@@ -668,15 +1122,15 @@ function PersonnelRegister({
                     body: JSON.stringify({
                         reason: reason.trim() || undefined,
                     }),
-                }
+                },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to remove personnel."
-                    )
+                        "Unable to remove personnel.",
+                    ),
                 );
             }
 
@@ -685,7 +1139,7 @@ function PersonnelRegister({
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to remove personnel."
+                    : "Unable to remove personnel.",
             );
         }
     };
@@ -693,7 +1147,7 @@ function PersonnelRegister({
     const restorePersonnel = async (person: Personnel) => {
         if (
             !window.confirm(
-                `Restore ${person.fullName} to the personnel register?`
+                `Restore ${person.fullName} to the personnel register?`,
             )
         ) {
             return;
@@ -702,15 +1156,15 @@ function PersonnelRegister({
         try {
             const response = await apiClient(
                 `/campaigns/${campaignId}/personnel/${person.id}/restore`,
-                { method: "PATCH" }
+                { method: "PATCH" },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to restore personnel."
-                    )
+                        "Unable to restore personnel.",
+                    ),
                 );
             }
 
@@ -719,17 +1173,14 @@ function PersonnelRegister({
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to restore personnel."
+                    : "Unable to restore personnel.",
             );
         }
     };
 
     const changePage = (nextPage: number) => {
         setPage(
-            Math.max(
-                1,
-                Math.min(nextPage, pagination.totalPages || 1)
-            )
+            Math.max(1, Math.min(nextPage, pagination.totalPages || 1)),
         );
     };
 
@@ -753,55 +1204,36 @@ function PersonnelRegister({
 
                     <p className="section-subtitle">
                         {pagination.total}{" "}
-                        {showDeleted
-                            ? "deleted record"
-                            : "personnel record"}
+                        {showDeleted ? "deleted record" : "personnel record"}
                         {pagination.total !== 1 ? "s" : ""}
                     </p>
                 </div>
 
-                <div
-                    style={{
-                        display: "flex",
-                        gap: 8,
-                        flexWrap: "wrap",
-                    }}
-                >
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button
                         type="button"
                         onClick={toggleRecycleBin}
                         className="btn btn-outline"
                     >
-                        {showDeleted
-                            ? "← Personnel Register"
-                            : "Recycle Bin"}
+                        {showDeleted ? "← Personnel Register" : "Recycle Bin"}
                     </button>
 
                     {!showDeleted && (
                         <button
                             type="button"
-                            onClick={
-                                showForm ? resetForm : startCreate
-                            }
+                            onClick={showForm ? resetForm : startCreate}
                             className={`btn ${
-                                showForm
-                                    ? "btn-secondary"
-                                    : "btn-primary"
+                                showForm ? "btn-secondary" : "btn-primary"
                             }`}
                         >
-                            {showForm
-                                ? "Cancel"
-                                : "+ Add Personnel"}
+                            {showForm ? "Cancel" : "+ Add Personnel"}
                         </button>
                     )}
                 </div>
             </div>
 
             {error && (
-                <div
-                    className="alert-error"
-                    style={{ marginBottom: 16 }}
-                >
+                <div className="alert-error" style={{ marginBottom: 16 }}>
                     {error}
                 </div>
             )}
@@ -809,9 +1241,7 @@ function PersonnelRegister({
             {showForm && !showDeleted && (
                 <div className="card form-card">
                     <h3 style={{ marginTop: 0 }}>
-                        {editingId
-                            ? "Edit Personnel"
-                            : "Add Personnel"}
+                        {editingId ? "Edit Personnel" : "Add Personnel"}
                     </h3>
 
                     {formError && (
@@ -823,10 +1253,7 @@ function PersonnelRegister({
                         </div>
                     )}
 
-                    <form
-                        onSubmit={handleSubmit}
-                        className="grid-form"
-                    >
+                    <form onSubmit={handleSubmit} className="grid-form">
                         <div className="form-field">
                             <label htmlFor="personnel-full-name">
                                 Full Name
@@ -845,9 +1272,7 @@ function PersonnelRegister({
                         </div>
 
                         <div className="form-field">
-                            <label htmlFor="personnel-phone">
-                                Phone
-                            </label>
+                            <label htmlFor="personnel-phone">Phone</label>
                             <input
                                 id="personnel-phone"
                                 type="tel"
@@ -872,10 +1297,7 @@ function PersonnelRegister({
                             >
                                 <option value="">Unassigned</option>
                                 {wards.map((ward) => (
-                                    <option
-                                        key={ward.id}
-                                        value={ward.id}
-                                    >
+                                    <option key={ward.id} value={ward.id}>
                                         {ward.name}
                                     </option>
                                 ))}
@@ -910,10 +1332,7 @@ function PersonnelRegister({
                     alignItems: "end",
                 }}
             >
-                <div
-                    className="form-field"
-                    style={{ flex: "2 1 220px" }}
-                >
+                <div className="form-field" style={{ flex: "2 1 220px" }}>
                     <label htmlFor="personnel-search">
                         Search personnel
                     </label>
@@ -929,13 +1348,8 @@ function PersonnelRegister({
                     />
                 </div>
 
-                <div
-                    className="form-field"
-                    style={{ flex: "1 1 160px" }}
-                >
-                    <label htmlFor="personnel-ward-filter">
-                        Ward
-                    </label>
+                <div className="form-field" style={{ flex: "1 1 160px" }}>
+                    <label htmlFor="personnel-ward-filter">Ward</label>
                     <select
                         id="personnel-ward-filter"
                         value={wardFilter}
@@ -946,10 +1360,7 @@ function PersonnelRegister({
                     >
                         <option value="">All wards</option>
                         {wards.map((ward) => (
-                            <option
-                                key={ward.id}
-                                value={ward.id}
-                            >
+                            <option key={ward.id} value={ward.id}>
                                 {ward.name}
                             </option>
                         ))}
@@ -957,10 +1368,7 @@ function PersonnelRegister({
                 </div>
 
                 {!showDeleted && (
-                    <div
-                        className="form-field"
-                        style={{ flex: "1 1 150px" }}
-                    >
+                    <div className="form-field" style={{ flex: "1 1 150px" }}>
                         <label htmlFor="personnel-status-filter">
                             Status
                         </label>
@@ -969,30 +1377,21 @@ function PersonnelRegister({
                             value={statusFilter}
                             onChange={(event) => {
                                 setStatusFilter(
-                                    event.target.value as typeof statusFilter
+                                    event.target.value as typeof statusFilter,
                                 );
                                 setPage(1);
                             }}
                         >
-                            <option value="ALL">
-                                All statuses
-                            </option>
+                            <option value="ALL">All statuses</option>
                             <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">
-                                Inactive
-                            </option>
+                            <option value="INACTIVE">Inactive</option>
                         </select>
                     </div>
                 )}
             </div>
 
             {loading ? (
-                <div
-                    style={{
-                        color: "#6b7280",
-                        padding: 24,
-                    }}
-                >
+                <div style={{ color: "#6b7280", padding: 24 }}>
                     Loading personnel...
                 </div>
             ) : personnel.length === 0 ? (
@@ -1023,9 +1422,7 @@ function PersonnelRegister({
                                 <th>Ward</th>
                                 <th>Status</th>
                                 {showDeleted && <th>Deleted</th>}
-                                <th style={{ textAlign: "right" }}>
-                                    Actions
-                                </th>
+                                <th style={{ textAlign: "right" }}>Actions</th>
                             </tr>
                         </thead>
 
@@ -1049,8 +1446,7 @@ function PersonnelRegister({
                                     </td>
 
                                     <td className="text-gray-500">
-                                        {person.ward?.name ||
-                                            "Unassigned"}
+                                        {person.ward?.name || "Unassigned"}
                                     </td>
 
                                     <td>
@@ -1069,7 +1465,7 @@ function PersonnelRegister({
                                         <td className="text-gray-500">
                                             {person.deletedAt
                                                 ? new Date(
-                                                      person.deletedAt
+                                                      person.deletedAt,
                                                   ).toLocaleDateString()
                                                 : "—"}
                                         </td>
@@ -1090,8 +1486,7 @@ function PersonnelRegister({
                                             <div
                                                 style={{
                                                     display: "flex",
-                                                    justifyContent:
-                                                        "flex-end",
+                                                    justifyContent: "flex-end",
                                                     gap: 10,
                                                     flexWrap: "wrap",
                                                 }}
@@ -1106,14 +1501,13 @@ function PersonnelRegister({
                                                     Edit
                                                 </button>
 
-                                                {person.status ===
-                                                "ACTIVE" ? (
+                                                {person.status === "ACTIVE" ? (
                                                     <button
                                                         type="button"
                                                         onClick={() =>
                                                             updateStatus(
                                                                 person,
-                                                                "deactivate"
+                                                                "deactivate",
                                                             )
                                                         }
                                                         className="btn-text"
@@ -1126,7 +1520,7 @@ function PersonnelRegister({
                                                         onClick={() =>
                                                             updateStatus(
                                                                 person,
-                                                                "activate"
+                                                                "activate",
                                                             )
                                                         }
                                                         className="btn-text"
@@ -1166,8 +1560,7 @@ function PersonnelRegister({
                     }}
                 >
                     <span className="text-muted text-sm">
-                        Page {pagination.page} of{" "}
-                        {pagination.totalPages}
+                        Page {pagination.page} of {pagination.totalPages}
                     </span>
 
                     <div style={{ display: "flex", gap: 8 }}>
@@ -1183,9 +1576,7 @@ function PersonnelRegister({
                         <button
                             type="button"
                             className="btn btn-outline btn-sm"
-                            disabled={
-                                page >= pagination.totalPages
-                            }
+                            disabled={page >= pagination.totalPages}
                             onClick={() => changePage(page + 1)}
                         >
                             Next
@@ -1201,24 +1592,17 @@ function PersonnelRegister({
 // TEAMS WORKSPACE
 // ============================================================
 
-function TeamsWorkspace({
-    campaignId,
-}: {
-    campaignId: string;
-}) {
+function TeamsWorkspace({ campaignId }: { campaignId: string }) {
     const [teams, setTeams] = useState<Team[]>([]);
-    const [pagination, setPagination] =
-        useState<TeamPagination>({
-            page: 1,
-            limit: 25,
-            total: 0,
-            totalPages: 0,
-        });
+    const [pagination, setPagination] = useState<TeamPagination>({
+        page: 1,
+        limit: 25,
+        total: 0,
+        totalPages: 0,
+    });
 
     const [personnel, setPersonnel] = useState<Personnel[]>([]);
-    const [selectedTeam, setSelectedTeam] = useState<Team | null>(
-        null
-    );
+    const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
 
     const [loading, setLoading] = useState(true);
     const [detailLoading, setDetailLoading] = useState(false);
@@ -1234,22 +1618,16 @@ function TeamsWorkspace({
     const [page, setPage] = useState(1);
 
     const [showForm, setShowForm] = useState(false);
-    const [editingId, setEditingId] = useState<string | null>(
-        null
-    );
+    const [editingId, setEditingId] = useState<string | null>(null);
 
     const [teamName, setTeamName] = useState("");
     const [description, setDescription] = useState("");
 
-    const [selectedPersonnel, setSelectedPersonnel] =
-        useState("");
+    const [selectedPersonnel, setSelectedPersonnel] = useState("");
     const [memberError, setMemberError] = useState("");
-    const [memberSubmitting, setMemberSubmitting] =
-        useState(false);
+    const [memberSubmitting, setMemberSubmitting] = useState(false);
 
-    const [busyMemberId, setBusyMemberId] = useState<
-        string | null
-    >(null);
+    const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
 
     const loadTeams = useCallback(async () => {
         setLoading(true);
@@ -1270,20 +1648,16 @@ function TeamsWorkspace({
             }
 
             const response = await apiClient(
-                `/campaigns/${campaignId}/teams?${query.toString()}`
+                `/campaigns/${campaignId}/teams?${query.toString()}`,
             );
 
             if (!response.ok) {
                 throw new Error(
-                    await getApiError(
-                        response,
-                        "Unable to load teams."
-                    )
+                    await getApiError(response, "Unable to load teams."),
                 );
             }
 
-            const result: TeamListResponse =
-                await response.json();
+            const result: TeamListResponse = await response.json();
 
             setTeams(result.data ?? []);
 
@@ -1293,13 +1667,11 @@ function TeamsWorkspace({
                     limit: 25,
                     total: result.data?.length ?? 0,
                     totalPages: 1,
-                }
+                },
             );
         } catch (err) {
             setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to load teams."
+                err instanceof Error ? err.message : "Unable to load teams.",
             );
             setTeams([]);
         } finally {
@@ -1316,27 +1688,26 @@ function TeamsWorkspace({
             });
 
             const response = await apiClient(
-                `/campaigns/${campaignId}/personnel?${query.toString()}`
+                `/campaigns/${campaignId}/personnel?${query.toString()}`,
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to load available personnel."
-                    )
+                        "Unable to load available personnel.",
+                    ),
                 );
             }
 
-            const result: PersonnelListResponse =
-                await response.json();
+            const result: PersonnelListResponse = await response.json();
 
             setPersonnel(result.data ?? []);
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to load available personnel."
+                    : "Unable to load available personnel.",
             );
         }
     }, [campaignId]);
@@ -1355,15 +1726,15 @@ function TeamsWorkspace({
 
         try {
             const response = await apiClient(
-                `/campaigns/${campaignId}/teams/${teamId}`
+                `/campaigns/${campaignId}/teams/${teamId}`,
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to load team details."
-                    )
+                        "Unable to load team details.",
+                    ),
                 );
             }
 
@@ -1373,7 +1744,7 @@ function TeamsWorkspace({
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to load team details."
+                    : "Unable to load team details.",
             );
         } finally {
             setDetailLoading(false);
@@ -1401,16 +1772,12 @@ function TeamsWorkspace({
         setShowForm(true);
     };
 
-    const handleSubmit = async (
-        event: React.FormEvent<HTMLFormElement>
-    ) => {
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setFormError("");
 
         if (teamName.trim().length < 2) {
-            setFormError(
-                "Team name must contain at least two characters."
-            );
+            setFormError("Team name must contain at least two characters.");
             return;
         }
 
@@ -1433,10 +1800,7 @@ function TeamsWorkspace({
 
             if (!response.ok) {
                 throw new Error(
-                    await getApiError(
-                        response,
-                        "Unable to save team."
-                    )
+                    await getApiError(response, "Unable to save team."),
                 );
             }
 
@@ -1452,9 +1816,7 @@ function TeamsWorkspace({
             }
         } catch (err) {
             setFormError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to save team."
+                err instanceof Error ? err.message : "Unable to save team.",
             );
         } finally {
             setSubmitting(false);
@@ -1463,15 +1825,13 @@ function TeamsWorkspace({
 
     const updateTeamStatus = async (
         team: Team,
-        status: "ACTIVE" | "INACTIVE"
+        status: "ACTIVE" | "INACTIVE",
     ) => {
-        const action = status === "ACTIVE"
-            ? "activate"
-            : "deactivate";
+        const action = status === "ACTIVE" ? "activate" : "deactivate";
 
         if (
             !window.confirm(
-                `${status === "ACTIVE" ? "Reactivate" : "Deactivate"} ${team.name}?`
+                `${status === "ACTIVE" ? "Reactivate" : "Deactivate"} ${team.name}?`,
             )
         ) {
             return;
@@ -1483,15 +1843,12 @@ function TeamsWorkspace({
                 {
                     method: "PATCH",
                     body: JSON.stringify({ status }),
-                }
+                },
             );
 
             if (!response.ok) {
                 throw new Error(
-                    await getApiError(
-                        response,
-                        `Unable to ${action} team.`
-                    )
+                    await getApiError(response, `Unable to ${action} team.`),
                 );
             }
 
@@ -1504,21 +1861,21 @@ function TeamsWorkspace({
             setError(
                 err instanceof Error
                     ? err.message
-                    : `Unable to ${action} team.`
+                    : `Unable to ${action} team.`,
             );
         }
     };
 
     const deleteTeam = async (team: Team) => {
         const reason = window.prompt(
-            `Why are you removing ${team.name}? You may leave this blank.`
+            `Why are you removing ${team.name}? You may leave this blank.`,
         );
 
         if (reason === null) return;
 
         if (
             !window.confirm(
-                `Move ${team.name} out of the active teams register? Its membership history will be retained.`
+                `Move ${team.name} out of the active teams register? Its membership history will be retained.`,
             )
         ) {
             return;
@@ -1532,15 +1889,12 @@ function TeamsWorkspace({
                     body: JSON.stringify({
                         reason: reason.trim() || undefined,
                     }),
-                }
+                },
             );
 
             if (!response.ok) {
                 throw new Error(
-                    await getApiError(
-                        response,
-                        "Unable to remove team."
-                    )
+                    await getApiError(response, "Unable to remove team."),
                 );
             }
 
@@ -1551,16 +1905,12 @@ function TeamsWorkspace({
             await loadTeams();
         } catch (err) {
             setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to remove team."
+                err instanceof Error ? err.message : "Unable to remove team.",
             );
         }
     };
 
-    const addMember = async (
-        event: React.FormEvent<HTMLFormElement>
-    ) => {
+    const addMember = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         if (!selectedTeam || !selectedPersonnel) {
@@ -1578,15 +1928,15 @@ function TeamsWorkspace({
                     body: JSON.stringify({
                         personnelId: selectedPersonnel,
                     }),
-                }
+                },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to add team member."
-                    )
+                        "Unable to add team member.",
+                    ),
                 );
             }
 
@@ -1597,21 +1947,19 @@ function TeamsWorkspace({
             setMemberError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to add team member."
+                    : "Unable to add team member.",
             );
         } finally {
             setMemberSubmitting(false);
         }
     };
 
-    const removeMember = async (
-        member: TeamMember
-    ) => {
+    const removeMember = async (member: TeamMember) => {
         if (!selectedTeam) return;
 
         if (
             !window.confirm(
-                `Remove ${member.personnel.fullName} from ${selectedTeam.name}?`
+                `Remove ${member.personnel.fullName} from ${selectedTeam.name}?`,
             )
         ) {
             return;
@@ -1623,15 +1971,15 @@ function TeamsWorkspace({
         try {
             const response = await apiClient(
                 `/campaigns/${campaignId}/teams/${selectedTeam.id}/members/${member.personnelId}`,
-                { method: "DELETE" }
+                { method: "DELETE" },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to remove team member."
-                    )
+                        "Unable to remove team member.",
+                    ),
                 );
             }
 
@@ -1641,7 +1989,7 @@ function TeamsWorkspace({
             setMemberError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to remove team member."
+                    : "Unable to remove team member.",
             );
         } finally {
             setBusyMemberId(null);
@@ -1650,21 +1998,22 @@ function TeamsWorkspace({
 
     const changePage = (nextPage: number) => {
         setPage(
-            Math.max(
-                1,
-                Math.min(nextPage, pagination.totalPages || 1)
-            )
+            Math.max(1, Math.min(nextPage, pagination.totalPages || 1)),
         );
     };
 
-    const activeMemberIds = new Set(
-        selectedTeam?.memberships?.map(
-            (membership) => membership.personnelId
-        ) ?? []
+    const activeMemberIds = useMemo(
+        () =>
+            new Set(
+                selectedTeam?.memberships?.map(
+                    (membership) => membership.personnelId,
+                ) ?? [],
+            ),
+        [selectedTeam],
     );
 
     const availablePersonnel = personnel.filter(
-        (person) => !activeMemberIds.has(person.id)
+        (person) => !activeMemberIds.has(person.id),
     );
 
     return (
@@ -1680,13 +2029,9 @@ function TeamsWorkspace({
 
                 <button
                     type="button"
-                    onClick={() =>
-                        showForm ? resetForm() : startCreate()
-                    }
+                    onClick={() => (showForm ? resetForm() : startCreate())}
                     className={`btn ${
-                        showForm
-                            ? "btn-secondary"
-                            : "btn-primary"
+                        showForm ? "btn-secondary" : "btn-primary"
                     }`}
                 >
                     {showForm ? "Cancel" : "+ Create Team"}
@@ -1694,10 +2039,7 @@ function TeamsWorkspace({
             </div>
 
             {error && (
-                <div
-                    className="alert-error"
-                    style={{ marginBottom: 16 }}
-                >
+                <div className="alert-error" style={{ marginBottom: 16 }}>
                     {error}
                 </div>
             )}
@@ -1707,13 +2049,9 @@ function TeamsWorkspace({
                     <div className="teams-form-heading">
                         <div>
                             <h3>
-                                {editingId
-                                    ? "Edit Team"
-                                    : "Create Campaign Team"}
+                                {editingId ? "Edit Team" : "Create Campaign Team"}
                             </h3>
-                            <p>
-                                Define the team and its operational purpose.
-                            </p>
+                            <p>Define the team and its operational purpose.</p>
                         </div>
                     </div>
 
@@ -1726,14 +2064,9 @@ function TeamsWorkspace({
                         </div>
                     )}
 
-                    <form
-                        onSubmit={handleSubmit}
-                        className="teams-form"
-                    >
+                    <form onSubmit={handleSubmit} className="teams-form">
                         <div className="form-field">
-                            <label htmlFor="team-name">
-                                Team Name
-                            </label>
+                            <label htmlFor="team-name">Team Name</label>
                             <input
                                 id="team-name"
                                 type="text"
@@ -1810,26 +2143,21 @@ function TeamsWorkspace({
                         </div>
 
                         <div className="form-field">
-                            <label htmlFor="teams-status">
-                                Status
-                            </label>
+                            <label htmlFor="teams-status">Status</label>
                             <select
                                 id="teams-status"
                                 value={statusFilter}
                                 onChange={(event) => {
                                     setStatusFilter(
-                                        event.target.value as typeof statusFilter
+                                        event.target
+                                            .value as typeof statusFilter,
                                     );
                                     setPage(1);
                                 }}
                             >
-                                <option value="ALL">
-                                    All statuses
-                                </option>
+                                <option value="ALL">All statuses</option>
                                 <option value="ACTIVE">Active</option>
-                                <option value="INACTIVE">
-                                    Inactive
-                                </option>
+                                <option value="INACTIVE">Inactive</option>
                             </select>
                         </div>
                     </div>
@@ -1841,22 +2169,20 @@ function TeamsWorkspace({
                     ) : teams.length === 0 ? (
                         <div className="empty-state">
                             <p>
-                                {search.trim() ||
-                                statusFilter !== "ALL"
+                                {search.trim() || statusFilter !== "ALL"
                                     ? "No teams match your filters."
                                     : "No teams have been created for this campaign yet."}
                             </p>
 
-                            {!search.trim() &&
-                                statusFilter === "ALL" && (
-                                    <button
-                                        type="button"
-                                        className="btn btn-primary"
-                                        onClick={startCreate}
-                                    >
-                                        Create your first team
-                                    </button>
-                                )}
+                            {!search.trim() && statusFilter === "ALL" && (
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    onClick={startCreate}
+                                >
+                                    Create your first team
+                                </button>
+                            )}
                         </div>
                     ) : (
                         <div className="teams-card-list">
@@ -1909,9 +2235,7 @@ function TeamsWorkspace({
                                                     : "members"}
                                             </span>
 
-                                            <span>
-                                                View team details →
-                                            </span>
+                                            <span>View team details →</span>
                                         </div>
                                     </button>
                                 );
@@ -1919,42 +2243,34 @@ function TeamsWorkspace({
                         </div>
                     )}
 
-                    {!loading &&
-                        pagination.totalPages > 1 && (
-                            <div className="personnel-pagination">
-                                <span>
-                                    Page {pagination.page} of{" "}
-                                    {pagination.totalPages}
-                                </span>
+                    {!loading && pagination.totalPages > 1 && (
+                        <div className="personnel-pagination">
+                            <span>
+                                Page {pagination.page} of{" "}
+                                {pagination.totalPages}
+                            </span>
 
-                                <div>
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline btn-sm"
-                                        disabled={page <= 1}
-                                        onClick={() =>
-                                            changePage(page - 1)
-                                        }
-                                    >
-                                        Previous
-                                    </button>
+                            <div>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline btn-sm"
+                                    disabled={page <= 1}
+                                    onClick={() => changePage(page - 1)}
+                                >
+                                    Previous
+                                </button>
 
-                                    <button
-                                        type="button"
-                                        className="btn btn-outline btn-sm"
-                                        disabled={
-                                            page >=
-                                            pagination.totalPages
-                                        }
-                                        onClick={() =>
-                                            changePage(page + 1)
-                                        }
-                                    >
-                                        Next
-                                    </button>
-                                </div>
+                                <button
+                                    type="button"
+                                    className="btn btn-outline btn-sm"
+                                    disabled={page >= pagination.totalPages}
+                                    onClick={() => changePage(page + 1)}
+                                >
+                                    Next
+                                </button>
                             </div>
-                        )}
+                        </div>
+                    )}
                 </section>
 
                 <section className="teams-detail-panel">
@@ -1964,13 +2280,11 @@ function TeamsWorkspace({
                         </div>
                     ) : !selectedTeam ? (
                         <div className="teams-detail-placeholder">
-                            <div className="teams-placeholder-icon">
-                                ◫
-                            </div>
+                            <div className="teams-placeholder-icon">◫</div>
                             <h3>Select a team</h3>
                             <p>
-                                Choose a team from the list to view its
-                                members and manage its composition.
+                                Choose a team from the list to view its members
+                                and manage its composition.
                             </p>
                         </div>
                     ) : (
@@ -1984,9 +2298,7 @@ function TeamsWorkspace({
                                     <h3>{selectedTeam.name}</h3>
 
                                     {selectedTeam.description && (
-                                        <p>
-                                            {selectedTeam.description}
-                                        </p>
+                                        <p>{selectedTeam.description}</p>
                                     )}
                                 </div>
 
@@ -2006,7 +2318,8 @@ function TeamsWorkspace({
                                     <span>Current members</span>
                                     <strong>
                                         {selectedTeam.memberships?.length ??
-                                            selectedTeam._count?.memberships ??
+                                            selectedTeam._count
+                                                ?.memberships ??
                                             0}
                                     </strong>
                                 </div>
@@ -2015,7 +2328,7 @@ function TeamsWorkspace({
                                     <span>Created</span>
                                     <strong>
                                         {new Date(
-                                            selectedTeam.createdAt
+                                            selectedTeam.createdAt,
                                         ).toLocaleDateString()}
                                     </strong>
                                 </div>
@@ -2025,9 +2338,7 @@ function TeamsWorkspace({
                                 <button
                                     type="button"
                                     className="btn btn-outline btn-sm"
-                                    onClick={() =>
-                                        startEdit(selectedTeam)
-                                    }
+                                    onClick={() => startEdit(selectedTeam)}
                                 >
                                     Edit Team
                                 </button>
@@ -2039,7 +2350,7 @@ function TeamsWorkspace({
                                         onClick={() =>
                                             updateTeamStatus(
                                                 selectedTeam,
-                                                "INACTIVE"
+                                                "INACTIVE",
                                             )
                                         }
                                     >
@@ -2052,7 +2363,7 @@ function TeamsWorkspace({
                                         onClick={() =>
                                             updateTeamStatus(
                                                 selectedTeam,
-                                                "ACTIVE"
+                                                "ACTIVE",
                                             )
                                         }
                                     >
@@ -2063,9 +2374,7 @@ function TeamsWorkspace({
                                 <button
                                     type="button"
                                     className="btn-text-danger"
-                                    onClick={() =>
-                                        deleteTeam(selectedTeam)
-                                    }
+                                    onClick={() => deleteTeam(selectedTeam)}
                                 >
                                     Remove Team
                                 </button>
@@ -2076,23 +2385,20 @@ function TeamsWorkspace({
                                     <div>
                                         <h4>Team Members</h4>
                                         <p>
-                                            Manage the personnel assigned
-                                            to this team.
+                                            Manage the personnel assigned to
+                                            this team.
                                         </p>
                                     </div>
 
                                     <span className="teams-member-count">
-                                        {selectedTeam.memberships?.length ??
-                                            0}
+                                        {selectedTeam.memberships?.length ?? 0}
                                     </span>
                                 </div>
 
                                 {memberError && (
                                     <div
                                         className="alert-error"
-                                        style={{
-                                            marginBottom: 14,
-                                        }}
+                                        style={{ marginBottom: 14 }}
                                     >
                                         {memberError}
                                     </div>
@@ -2113,7 +2419,7 @@ function TeamsWorkspace({
                                                 value={selectedPersonnel}
                                                 onChange={(event) =>
                                                     setSelectedPersonnel(
-                                                        event.target.value
+                                                        event.target.value,
                                                     )
                                                 }
                                             >
@@ -2132,7 +2438,7 @@ function TeamsWorkspace({
                                                                 ? ` · ${person.phone}`
                                                                 : ""}
                                                         </option>
-                                                    )
+                                                    ),
                                                 )}
                                             </select>
                                         </div>
@@ -2178,8 +2484,7 @@ function TeamsWorkspace({
                                                         </strong>
 
                                                         <span>
-                                                            {membership
-                                                                .personnel
+                                                            {membership.personnel
                                                                 .phone ||
                                                                 "No phone number"}
                                                         </span>
@@ -2210,7 +2515,7 @@ function TeamsWorkspace({
                                                         }
                                                         onClick={() =>
                                                             void removeMember(
-                                                                membership
+                                                                membership,
                                                             )
                                                         }
                                                     >
@@ -2220,14 +2525,14 @@ function TeamsWorkspace({
                                                             : "Remove"}
                                                     </button>
                                                 </div>
-                                            )
+                                            ),
                                         )}
                                     </div>
                                 ) : (
                                     <div className="teams-no-members">
                                         <p>
-                                            This team does not have any
-                                            members yet.
+                                            This team does not have any members
+                                            yet.
                                         </p>
                                     </div>
                                 )}
@@ -2255,8 +2560,7 @@ function ActivitiesTab({
 
     const [activities, setActivities] = useState<Activity[]>([]);
     const [personnel, setPersonnel] = useState<Personnel[]>([]);
-    const [pollingCentres, setPollingCentres] =
-        useState<PollingCentre[]>([]);
+    const [pollingCentres, setPollingCentres] = useState<PollingCentre[]>([]);
 
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -2266,21 +2570,15 @@ function ActivitiesTab({
     const [startsAt, setStartsAt] = useState("");
     const [endsAt, setEndsAt] = useState("");
 
-    const [selectedWard, setSelectedWard] = useState(
-        campaign.wardId || ""
-    );
+    const [selectedWard, setSelectedWard] = useState(campaign.wardId || "");
     const [pollingCentreId, setPollingCentreId] = useState("");
 
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
 
-    const [assigningTo, setAssigningTo] = useState<string | null>(
-        null
-    );
+    const [assigningTo, setAssigningTo] = useState<string | null>(null);
     const [selectedPersonnel, setSelectedPersonnel] = useState("");
-    const [busyAssignment, setBusyAssignment] = useState<
-        string | null
-    >(null);
+    const [busyAssignment, setBusyAssignment] = useState<string | null>(null);
     const [assignError, setAssignError] = useState("");
 
     useEffect(() => {
@@ -2290,29 +2588,18 @@ function ActivitiesTab({
             try {
                 const [activityResponse, personnelResponse] =
                     await Promise.all([
-                        apiClient(
-                            `/campaigns/${campaignId}/activities`
-                        ),
-                        apiClient(
-                            `/campaigns/${campaignId}/personnel`
-                        ),
+                        apiClient(`/campaigns/${campaignId}/activities`),
+                        apiClient(`/campaigns/${campaignId}/personnel`),
                     ]);
 
                 if (activityResponse.ok) {
                     const result = await activityResponse.json();
-
-                    if (!cancelled) {
-                        setActivities(result);
-                    }
+                    if (!cancelled) setActivities(result);
                 }
 
                 if (personnelResponse.ok) {
-                    const result =
-                        await personnelResponse.json();
-
-                    if (!cancelled) {
-                        setPersonnel(result.data ?? []);
-                    }
+                    const result = await personnelResponse.json();
+                    if (!cancelled) setPersonnel(result.data ?? []);
                 }
             } catch (err) {
                 console.error("Unable to load activities:", err);
@@ -2320,9 +2607,7 @@ function ActivitiesTab({
                     setError("Unable to load campaign activities.");
                 }
             } finally {
-                if (!cancelled) {
-                    setLoading(false);
-                }
+                if (!cancelled) setLoading(false);
             }
         };
 
@@ -2344,29 +2629,19 @@ function ActivitiesTab({
 
             try {
                 const response = await apiClient(
-                    `/geography/wards/${selectedWard}/polling-centres`
+                    `/geography/wards/${selectedWard}/polling-centres`,
                 );
 
                 if (!response.ok) {
-                    throw new Error(
-                        "Unable to load polling centres."
-                    );
+                    throw new Error("Unable to load polling centres.");
                 }
 
                 const result = await response.json();
 
-                if (!cancelled) {
-                    setPollingCentres(result);
-                }
+                if (!cancelled) setPollingCentres(result);
             } catch (err) {
-                console.error(
-                    "Unable to load polling centres:",
-                    err
-                );
-
-                if (!cancelled) {
-                    setPollingCentres([]);
-                }
+                console.error("Unable to load polling centres:", err);
+                if (!cancelled) setPollingCentres([]);
             }
         };
 
@@ -2377,17 +2652,11 @@ function ActivitiesTab({
         };
     }, [selectedWard]);
 
-    const handleSubmit = async (
-        event: React.FormEvent<HTMLFormElement>
-    ) => {
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError("");
 
-        if (
-            startsAt &&
-            endsAt &&
-            new Date(endsAt) <= new Date(startsAt)
-        ) {
+        if (startsAt && endsAt && new Date(endsAt) <= new Date(startsAt)) {
             setError("End date must be after start date.");
             return;
         }
@@ -2414,15 +2683,11 @@ function ActivitiesTab({
             }
 
             if (startsAt) {
-                payload.startsAt = new Date(
-                    startsAt
-                ).toISOString();
+                payload.startsAt = new Date(startsAt).toISOString();
             }
 
             if (endsAt) {
-                payload.endsAt = new Date(
-                    endsAt
-                ).toISOString();
+                payload.endsAt = new Date(endsAt).toISOString();
             }
 
             const response = await apiClient(
@@ -2430,24 +2695,21 @@ function ActivitiesTab({
                 {
                     method: "POST",
                     body: JSON.stringify(payload),
-                }
+                },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to create activity."
-                    )
+                        "Unable to create activity.",
+                    ),
                 );
             }
 
             const created: Activity = await response.json();
 
-            setActivities((previous) => [
-                created,
-                ...previous,
-            ]);
+            setActivities((previous) => [created, ...previous]);
 
             setTitle("");
             setDescription("");
@@ -2460,32 +2722,29 @@ function ActivitiesTab({
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to create activity."
+                    : "Unable to create activity.",
             );
         } finally {
             setSubmitting(false);
         }
     };
 
-    const updateStatus = async (
-        id: string,
-        status: string
-    ) => {
+    const updateStatus = async (id: string, status: string) => {
         try {
             const response = await apiClient(
                 `/campaigns/${campaignId}/activities/${id}/status`,
                 {
                     method: "PATCH",
                     body: JSON.stringify({ status }),
-                }
+                },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to update activity status."
-                    )
+                        "Unable to update activity status.",
+                    ),
                 );
             }
 
@@ -2493,14 +2752,14 @@ function ActivitiesTab({
 
             setActivities((previous) =>
                 previous.map((activity) =>
-                    activity.id === id ? updated : activity
-                )
+                    activity.id === id ? updated : activity,
+                ),
             );
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to update activity."
+                    : "Unable to update activity.",
             );
         }
     };
@@ -2511,26 +2770,26 @@ function ActivitiesTab({
         try {
             const response = await apiClient(
                 `/campaigns/${campaignId}/activities/${id}`,
-                { method: "DELETE" }
+                { method: "DELETE" },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to delete activity."
-                    )
+                        "Unable to delete activity.",
+                    ),
                 );
             }
 
             setActivities((previous) =>
-                previous.filter((activity) => activity.id !== id)
+                previous.filter((activity) => activity.id !== id),
             );
         } catch (err) {
             setError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to delete activity."
+                    : "Unable to delete activity.",
             );
         }
     };
@@ -2549,15 +2808,15 @@ function ActivitiesTab({
             try {
                 const response = await apiClient(
                     `/campaigns/${campaignId}/activities/${activityId}/assign/${personnelId}`,
-                    { method: "POST" }
+                    { method: "POST" },
                 );
 
                 if (!response.ok) {
                     throw new Error(
                         await getApiError(
                             response,
-                            "Unable to assign personnel."
-                        )
+                            "Unable to assign personnel.",
+                        ),
                     );
                 }
 
@@ -2573,8 +2832,8 @@ function ActivitiesTab({
                                       assignment,
                                   ],
                               }
-                            : activity
-                    )
+                            : activity,
+                    ),
                 );
 
                 setAssigningTo(null);
@@ -2583,18 +2842,18 @@ function ActivitiesTab({
                 setAssignError(
                     err instanceof Error
                         ? err.message
-                        : "Unable to assign personnel."
+                        : "Unable to assign personnel.",
                 );
             } finally {
                 setBusyAssignment(null);
             }
         },
-        [campaignId, busyAssignment]
+        [campaignId, busyAssignment],
     );
 
     const unassignPersonnel = async (
         activityId: string,
-        personnelId: string
+        personnelId: string,
     ) => {
         const key = `${activityId}:${personnelId}`;
 
@@ -2605,15 +2864,15 @@ function ActivitiesTab({
         try {
             const response = await apiClient(
                 `/campaigns/${campaignId}/activities/${activityId}/assign/${personnelId}`,
-                { method: "DELETE" }
+                { method: "DELETE" },
             );
 
             if (!response.ok) {
                 throw new Error(
                     await getApiError(
                         response,
-                        "Unable to unassign personnel."
-                    )
+                        "Unable to unassign personnel.",
+                    ),
                 );
             }
 
@@ -2622,21 +2881,19 @@ function ActivitiesTab({
                     activity.id === activityId
                         ? {
                               ...activity,
-                              assignments:
-                                  activity.assignments.filter(
-                                      (assignment) =>
-                                          assignment.personnel.id !==
-                                          personnelId
-                                  ),
+                              assignments: activity.assignments.filter(
+                                  (assignment) =>
+                                      assignment.personnel.id !== personnelId,
+                              ),
                           }
-                        : activity
-                )
+                        : activity,
+                ),
             );
         } catch (err) {
             setAssignError(
                 err instanceof Error
                     ? err.message
-                    : "Unable to unassign personnel."
+                    : "Unable to unassign personnel.",
             );
         } finally {
             setBusyAssignment(null);
@@ -2656,12 +2913,7 @@ function ActivitiesTab({
 
     if (loading) {
         return (
-            <div
-                style={{
-                    color: "#6b7280",
-                    padding: 24,
-                }}
-            >
+            <div style={{ color: "#6b7280", padding: 24 }}>
                 Loading activities...
             </div>
         );
@@ -2685,9 +2937,7 @@ function ActivitiesTab({
                         setError("");
                     }}
                     className={`btn ${
-                        showForm
-                            ? "btn-secondary"
-                            : "btn-primary"
+                        showForm ? "btn-secondary" : "btn-primary"
                     }`}
                 >
                     {showForm ? "Cancel" : "+ Add Activity"}
@@ -2695,10 +2945,7 @@ function ActivitiesTab({
             </div>
 
             {error && (
-                <div
-                    className="alert-error"
-                    style={{ marginBottom: 16 }}
-                >
+                <div className="alert-error" style={{ marginBottom: 16 }}>
                     {error}
                 </div>
             )}
@@ -2708,9 +2955,7 @@ function ActivitiesTab({
                     <form onSubmit={handleSubmit}>
                         <div className="grid-form-2">
                             <div className="form-field">
-                                <label htmlFor="activity-title">
-                                    Title
-                                </label>
+                                <label htmlFor="activity-title">Title</label>
                                 <input
                                     id="activity-title"
                                     type="text"
@@ -2725,29 +2970,20 @@ function ActivitiesTab({
                             </div>
 
                             <div className="form-field">
-                                <label htmlFor="activity-ward">
-                                    Ward
-                                </label>
+                                <label htmlFor="activity-ward">Ward</label>
                                 <select
                                     id="activity-ward"
                                     value={selectedWard}
                                     onChange={(event) => {
-                                        setSelectedWard(
-                                            event.target.value
-                                        );
+                                        setSelectedWard(event.target.value);
                                         setPollingCentreId("");
                                     }}
                                     disabled={wards.length <= 1}
                                 >
-                                    <option value="">
-                                        Select Ward...
-                                    </option>
+                                    <option value="">Select Ward...</option>
 
                                     {wards.map((ward) => (
-                                        <option
-                                            key={ward.id}
-                                            value={ward.id}
-                                        >
+                                        <option key={ward.id} value={ward.id}>
                                             {ward.name}
                                         </option>
                                     ))}
@@ -2764,15 +3000,11 @@ function ActivitiesTab({
                                     id="activity-polling-centre"
                                     value={pollingCentreId}
                                     onChange={(event) =>
-                                        setPollingCentreId(
-                                            event.target.value
-                                        )
+                                        setPollingCentreId(event.target.value)
                                     }
                                     disabled={!selectedWard}
                                 >
-                                    <option value="">
-                                        Unassigned
-                                    </option>
+                                    <option value="">Unassigned</option>
 
                                     {pollingCentres.map((centre) => (
                                         <option
@@ -2800,9 +3032,7 @@ function ActivitiesTab({
                             </div>
 
                             <div className="form-field">
-                                <label htmlFor="activity-ends">
-                                    Ends At
-                                </label>
+                                <label htmlFor="activity-ends">Ends At</label>
                                 <input
                                     id="activity-ends"
                                     type="datetime-local"
@@ -2848,10 +3078,7 @@ function ActivitiesTab({
             )}
 
             {assignError && (
-                <div
-                    className="alert-error"
-                    style={{ marginBottom: 16 }}
-                >
+                <div className="alert-error" style={{ marginBottom: 16 }}>
                     {assignError}
                 </div>
             )}
@@ -2859,23 +3086,20 @@ function ActivitiesTab({
             {activities.length === 0 ? (
                 <div className="empty-state">
                     <p>
-                        No activities yet. Plan your first field event
-                        above.
+                        No activities yet. Plan your first field event above.
                     </p>
                 </div>
             ) : (
                 <div className="activity-list">
                     {activities.map((activity) => {
-                        const assignedIds =
-                            activity.assignments.map(
-                                (assignment) =>
-                                    assignment.personnel.id
-                            );
+                        const assignedIds = activity.assignments.map(
+                            (assignment) => assignment.personnel.id,
+                        );
 
                         const availablePersonnel = personnel.filter(
                             (person) =>
                                 person.status === "ACTIVE" &&
-                                !assignedIds.includes(person.id)
+                                !assignedIds.includes(person.id),
                         );
 
                         return (
@@ -2888,7 +3112,7 @@ function ActivitiesTab({
                                         <h3>{activity.title}</h3>
                                         <span
                                             className={`badge ${statusBadge(
-                                                activity.status
+                                                activity.status,
                                             )}`}
                                         >
                                             {activity.status}
@@ -2916,13 +3140,14 @@ function ActivitiesTab({
                                 <div className="activity-meta">
                                     {activity.pollingCentre && (
                                         <div className="meta-item">
-                                            <span className="meta-icon">
-                                                📍
-                                            </span>
+                                            <span className="meta-icon">📍</span>
                                             <span>
                                                 {activity.pollingCentre.name}
                                                 {" ("}
-                                                {activity.pollingCentre.ward.name}
+                                                {
+                                                    activity.pollingCentre.ward
+                                                        .name
+                                                }
                                                 {")"}
                                             </span>
                                         </div>
@@ -2930,19 +3155,14 @@ function ActivitiesTab({
 
                                     {activity.startsAt && (
                                         <div className="meta-item">
-                                            <span className="meta-icon">
-                                                🕒
-                                            </span>
+                                            <span className="meta-icon">🕒</span>
                                             <span>
                                                 {new Date(
-                                                    activity.startsAt
-                                                ).toLocaleString(
-                                                    undefined,
-                                                    {
-                                                        dateStyle: "medium",
-                                                        timeStyle: "short",
-                                                    }
-                                                )}
+                                                    activity.startsAt,
+                                                ).toLocaleString(undefined, {
+                                                    dateStyle: "medium",
+                                                    timeStyle: "short",
+                                                })}
                                             </span>
                                         </div>
                                     )}
@@ -2959,10 +3179,13 @@ function ActivitiesTab({
                                             {assigningTo === activity.id ? (
                                                 <>
                                                     <select
-                                                        value={selectedPersonnel}
+                                                        value={
+                                                            selectedPersonnel
+                                                        }
                                                         onChange={(event) =>
                                                             setSelectedPersonnel(
-                                                                event.target.value
+                                                                event.target
+                                                                    .value,
                                                             )
                                                         }
                                                         className="input-compact"
@@ -2974,12 +3197,18 @@ function ActivitiesTab({
                                                         {availablePersonnel.map(
                                                             (person) => (
                                                                 <option
-                                                                    key={person.id}
-                                                                    value={person.id}
+                                                                    key={
+                                                                        person.id
+                                                                    }
+                                                                    value={
+                                                                        person.id
+                                                                    }
                                                                 >
-                                                                    {person.fullName}
+                                                                    {
+                                                                        person.fullName
+                                                                    }
                                                                 </option>
-                                                            )
+                                                            ),
                                                         )}
                                                     </select>
 
@@ -2988,7 +3217,7 @@ function ActivitiesTab({
                                                         onClick={() =>
                                                             assignPersonnel(
                                                                 activity.id,
-                                                                selectedPersonnel
+                                                                selectedPersonnel,
                                                             )
                                                         }
                                                         disabled={
@@ -3008,7 +3237,9 @@ function ActivitiesTab({
                                                         type="button"
                                                         onClick={() => {
                                                             setAssigningTo(null);
-                                                            setSelectedPersonnel("");
+                                                            setSelectedPersonnel(
+                                                                "",
+                                                            );
                                                         }}
                                                         className="btn btn-secondary btn-sm"
                                                     >
@@ -3019,7 +3250,9 @@ function ActivitiesTab({
                                                 <button
                                                     type="button"
                                                     onClick={() => {
-                                                        setAssigningTo(activity.id);
+                                                        setAssigningTo(
+                                                            activity.id,
+                                                        );
                                                         setAssignError("");
                                                     }}
                                                     disabled={
@@ -3064,7 +3297,7 @@ function ActivitiesTab({
                                                                     activity.id,
                                                                     assignment
                                                                         .personnel
-                                                                        .id
+                                                                        .id,
                                                                 )
                                                             }
                                                             disabled={
@@ -3076,7 +3309,7 @@ function ActivitiesTab({
                                                             ×
                                                         </button>
                                                     </div>
-                                                )
+                                                ),
                                             )}
                                         </div>
                                     )}
@@ -3089,7 +3322,7 @@ function ActivitiesTab({
                                             onClick={() =>
                                                 updateStatus(
                                                     activity.id,
-                                                    "ACTIVE"
+                                                    "ACTIVE",
                                                 )
                                             }
                                             className="btn btn-primary btn-sm"
@@ -3104,7 +3337,7 @@ function ActivitiesTab({
                                             onClick={() =>
                                                 updateStatus(
                                                     activity.id,
-                                                    "COMPLETED"
+                                                    "COMPLETED",
                                                 )
                                             }
                                             className="btn btn-success btn-sm"
@@ -3120,7 +3353,7 @@ function ActivitiesTab({
                                             onClick={() =>
                                                 updateStatus(
                                                     activity.id,
-                                                    "CANCELLED"
+                                                    "CANCELLED",
                                                 )
                                             }
                                             className="btn btn-danger-ghost btn-sm"
