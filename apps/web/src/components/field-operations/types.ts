@@ -1,4 +1,5 @@
 // ─── Enums (mirror Prisma) ───────────────────────────────────────
+import type { GeoJSONPoint, GeoJSONMultiPolygon, TaskWardRef, TaskConstituencyRef } from "./map-types";
 
 export type TaskStatus =
   | "DRAFT"
@@ -68,12 +69,23 @@ export type Task = {
   status: TaskStatus;
   dueAt: string | null;
   createdById: string;
+  wardId: string | null;
+  constituencyId: string | null;
   deletedAt: string | null;
   deletedById: string | null;
   deletionReason: string | null;
   createdAt: string;
   updatedAt: string;
+
+  // Relations
   activity?: TaskActivityRef | null;
+  ward?: TaskWardRef | null;
+  constituency?: TaskConstituencyRef | null;
+
+  // Map location
+  locationPoint?: GeoJSONPoint | null;
+  locationArea?: GeoJSONMultiPolygon | null;
+
   assignments: TaskAssignment[];
 };
 

@@ -77,13 +77,25 @@ export default function CampaignLayout({
   );
 
   return (
-    <div className="campaign-workspace">
-      <nav className="campaign-tabs" aria-label="Campaign sections">
+    <div className="cd-page">
+      {/* <nav className="campaign-tabs" aria-label="Campaign sections">
         {visibleTabs.map((tab) => (
           <Link
             key={tab.path || "overview"}
             href={`${basePath}${tab.path}`}
             className={`campaign-tab ${isActive(tab.path) ? "active" : ""}`}
+            aria-current={isActive(tab.path) ? "page" : undefined}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </nav> */}
+      <nav className="cd-tabs" role="tablist" aria-label="Campaign sections">
+        {visibleTabs.map((tab) => (
+          <Link
+            key={tab.path || "overview"}
+            href={`${basePath}${tab.path}`}
+            className={isActive(tab.path) ? "cd-tab is-active" : "cd-tab"}
             aria-current={isActive(tab.path) ? "page" : undefined}
           >
             {tab.label}

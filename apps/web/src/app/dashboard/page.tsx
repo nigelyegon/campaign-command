@@ -195,7 +195,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Main split */}
-      <section className="ov-main-grid my-4">
+      <section className="ov-main-grid">
         {/* Left: workspace pulse */}
         <div className="overview-panel ov-pulse-panel">
           <div className="overview-panel-heading">

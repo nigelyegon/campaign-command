@@ -427,6 +427,7 @@ model Activity {
   constituencyId   String?   @db.Uuid
   locationPoint    Unsupported("geography(Point, 4326)")?
   locationArea     Unsupported("geometry(MultiPolygon, 4326)")?
+  locationPoints Json?   
 
   campaign      Campaign             @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   pollingCentre PollingCentre?       @relation(fields: [pollingCentreId], references: [id])
@@ -758,6 +759,7 @@ model Task {
   constituencyId   String?   @db.Uuid
   locationPoint    Unsupported("geography(Point, 4326)")?
   locationArea     Unsupported("geometry(MultiPolygon, 4326)")?
+  locationPoints Json?   
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

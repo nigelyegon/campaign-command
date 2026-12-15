@@ -7,12 +7,11 @@ import {
   LngLatBounds,
   NavigationControl,
   ScaleControl,
-  setWorkerUrl,
 } from "maplibre-gl";
+
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { MapData, MapWard } from "./map-types";
-
-setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+import "@/lib/maplibre-worker";
 
 type Props = { data: MapData };
 

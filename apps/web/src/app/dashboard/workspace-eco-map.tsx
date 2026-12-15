@@ -6,13 +6,14 @@ import {
   Map as MlMap,
   LngLatBounds,
   NavigationControl,
-  setWorkerUrl,
+  
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { apiClient } from "@/lib/api-client";
 import type { MapData, MapWard } from "@/components/field-operations/map-types";
 
-setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+import * as maplibregl from "maplibre-gl";
+import "@/lib/maplibre-worker";
 
 const BASEMAP_STYLE = {
   version: 8 as const,
@@ -617,7 +618,7 @@ export function WorkspaceEcoMap() {
       <div className="eco-map-header">
         <div>
           <span className="overview-eyebrow">WORKSPACE GEOGRAPHY</span>
-          <h2>Ecosystem map</h2>
+          <h2>Campaign Overview</h2>
         </div>
         <div className="eco-map-stats">
           <span><strong>{merged.campaignCount}</strong> campaigns</span>

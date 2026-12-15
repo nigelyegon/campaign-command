@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   Map as MlMap,
   Marker,
   NavigationControl,
   LngLatBounds,
-  setWorkerUrl,
+  
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Task } from "./map-types";
-
-setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+import type { Task } from "./types";
+import "@/lib/maplibre-worker";
 
 const BASEMAP_STYLE = {
   version: 8 as const,
@@ -49,30 +48,32 @@ function formatDate(value: string | null): string {
 function statusClass(status: Task["status"]): string {
   switch (status) {
     case "VERIFIED":
-      return "campaign-status-active";
+      return "td-status td-status-active";
     case "SUBMITTED":
-      return "campaign-status-warning";
+      return "td-status td-status-warning";
     case "CANCELLED":
-      return "campaign-status-inactive";
+      return "td-status td-status-muted";
     case "IN_PROGRESS":
-      return "campaign-status-info";
+      return "td-status td-status-info";
+    case "DRAFT":
+      return "td-status td-status-draft";
     default:
-      return "campaign-status-inactive";
+      return "td-status td-status-muted";
   }
 }
 
 type Props = {
   task: Task;
   campaignId: string;
+  actions?: ReactNode;
 };
 
-export function TaskDetailHeader({ task }: Props) {
+export function TaskDetailHeader({ task, actions }: Props) {
   const mapRef = useRef<MlMap | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const hasLocation = !!(task.locationPoint || task.locationArea);
 
-  // Compute bounds for the mini map
   const bounds = useMemo(() => {
     const b = new LngLatBounds();
     if (task.locationPoint) b.extend(task.locationPoint.coordinates);
@@ -98,6 +99,7 @@ export function TaskDetailHeader({ task }: Props) {
       style: BASEMAP_STYLE,
       bounds,
       fitBoundsOptions: { padding: 20, maxZoom: 15 },
+      attributionControl: false,
     });
 
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");
@@ -105,7 +107,6 @@ export function TaskDetailHeader({ task }: Props) {
     map.on("load", () => {
       if (cancelled) return;
 
-      // Render area if present
       if (task.locationArea) {
         map.addSource("area", {
           type: "geojson",
@@ -120,10 +121,7 @@ export function TaskDetailHeader({ task }: Props) {
           id: "area-fill",
           type: "fill",
           source: "area",
-          paint: {
-            "fill-color": "rgba(40, 99, 71, 0.25)",
-            "fill-opacity": 1,
-          },
+          paint: { "fill-color": "rgba(40, 99, 71, 0.25)", "fill-opacity": 1 },
         });
 
         map.addLayer({
@@ -134,7 +132,6 @@ export function TaskDetailHeader({ task }: Props) {
         });
       }
 
-      // Render point if present
       if (task.locationPoint) {
         new Marker({ color: "#1d4b37" })
           .setLngLat(task.locationPoint.coordinates)
@@ -152,44 +149,50 @@ export function TaskDetailHeader({ task }: Props) {
   }, [hasLocation, bounds, task.locationPoint, task.locationArea]);
 
   return (
-    <header className="task-detail-hero">
-      <div className="task-detail-hero-main">
-        <div className="task-detail-hero-top">
-          <span className={`campaign-status ${statusClass(task.status)}`}>
-            <span />
+    <header className="td-hero">
+      <div className="td-hero-main">
+        <div className="td-hero-meta">
+          <span className={statusClass(task.status)}>
+            <span className="td-status-dot" />
             {STATUS_LABELS[task.status]}
           </span>
+
           {task.dueAt && (
-            <span className="task-detail-due">
-              Due {formatDate(task.dueAt)}
+            <span className="td-meta-chip">
+              <span className="td-meta-chip-label">Due</span>
+              {formatDate(task.dueAt)}
             </span>
           )}
+
           {task.ward && (
-            <span className="task-detail-due">
-              · {task.ward.name}
+            <span className="td-meta-chip">
+              <span className="td-meta-chip-label">Ward</span>
+              {task.ward.name}
             </span>
           )}
         </div>
 
-        <h1 className="task-detail-hero-title">{task.title}</h1>
+        <h1 className="td-hero-title">{task.title}</h1>
 
         {task.description && (
-          <p className="task-detail-hero-description">{task.description}</p>
+          <p className="td-hero-description">{task.description}</p>
         )}
 
         {task.activity && (
-          <div className="task-detail-hero-activity">
-            <span className="task-detail-hero-activity-label">Activity</span>
-            <span className="task-detail-hero-activity-title">
+          <div className="td-hero-activity">
+            <span className="td-hero-activity-label">Linked activity</span>
+            <span className="td-hero-activity-title">
               {task.activity.title}
             </span>
           </div>
         )}
+
+        {actions && <div className="td-hero-actions">{actions}</div>}
       </div>
 
       {hasLocation && (
-        <div className="task-detail-hero-map">
-          <div ref={containerRef} className="task-detail-hero-map-canvas" />
+        <div className="td-hero-map">
+          <div ref={containerRef} className="td-hero-map-canvas" />
         </div>
       )}
     </header>

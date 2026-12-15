@@ -38,10 +38,18 @@ export class LocationDto {
   @IsUUID()
   constituencyId?: string;
 
+  /** Legacy single point — still accepted */
   @IsOptional()
   @ValidateNested()
   @Type(() => GeoPointDto)
   point?: GeoPointDto;
+
+  /** New — multiple pins. Each item is a validated GeoPointDto. */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => GeoPointDto)
+  points?: GeoPointDto[];
 
   @IsOptional()
   @ValidateNested()

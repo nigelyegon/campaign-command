@@ -13,11 +13,13 @@ import { CampaignAccessModule } from './campaign-access/campaign-access.module';
 import { OrganizationModule } from './organization/organization.module';
 import { TeamsModule } from './teams/teams.module';
 import { FieldOperationsModule } from './field-operations/field-operations.module';
+import { CalendarModule } from "./calendar/calendar.module";
 
 @Module({
   imports: [
     PrismaModule,
     CampaignAccessModule,
+    CalendarModule,
     AuthModule,
     OrganizationModule,
     CampaignModule,

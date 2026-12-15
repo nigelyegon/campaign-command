@@ -782,7 +782,9 @@ export default function DashboardPage() {
       <header className="campaign-overview-header">
         <div className="campaign-overview-heading">
           <div className="campaign-breadcrumb">
-            <span>Workspace</span>
+            <span className="td-breadcrumb-current" aria-current="page">
+        Workspace
+      </span>
             <span className="campaign-breadcrumb-divider">/</span>
             <strong>Campaigns</strong>
           </div>

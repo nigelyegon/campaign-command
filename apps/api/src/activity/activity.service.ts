@@ -44,11 +44,11 @@ export class ActivityService {
       SELECT
         id,
         CASE WHEN "locationPoint" IS NOT NULL
-          THEN ST_AsGeoJSON("locationPoint"::geometry)::json
+          THEN ST_AsGeoJSON(ST_Transform("locationPoint"::geometry, 4326))::json
           ELSE NULL
         END AS point,
         CASE WHEN "locationArea" IS NOT NULL
-          THEN ST_AsGeoJSON("locationArea")::json
+          THEN ST_AsGeoJSON(ST_Transform("locationArea"::geometry, 4326))::json
           ELSE NULL
         END AS area
       FROM "Activity"
@@ -90,6 +90,9 @@ export class ActivityService {
 
   /**
    * Apply location fields via raw SQL (Prisma can't write geography/geometry).
+   *
+   * Semantics: `location === undefined` means "leave location untouched".
+   * A `location` object with no point/area clears the respective field.
    */
   private async applyLocation(
     activityId: string,
@@ -97,8 +100,12 @@ export class ActivityService {
   ): Promise<void> {
     if (location === undefined) return;
 
+    // ── Point ──────────────────────────────────────────────
     if (location && location.point) {
       const [lng, lat] = location.point.coordinates;
+      if (!Number.isFinite(lng) || !Number.isFinite(lat)) {
+        throw new BadRequestException('Invalid point coordinates.');
+      }
       await this.prisma.$executeRaw`
         UPDATE "Activity"
         SET "locationPoint" = ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography
@@ -110,17 +117,40 @@ export class ActivityService {
       `;
     }
 
+    // ── Area ───────────────────────────────────────────────
     if (location && location.area) {
+      this.assertValidArea(location.area);
+      // Accept Polygon OR MultiPolygon, force SRID 4326, normalize to MultiPolygon.
       const json = JSON.stringify(location.area);
       await this.prisma.$executeRaw`
         UPDATE "Activity"
-        SET "locationArea" = ST_GeomFromGeoJSON(${json})::geometry(MultiPolygon, 4326)
+        SET "locationArea" = ST_Multi(
+          ST_SetSRID(ST_GeomFromGeoJSON(${json}), 4326)
+        )::geometry(MultiPolygon, 4326)
         WHERE id = ${activityId}::uuid
       `;
     } else {
       await this.prisma.$executeRaw`
         UPDATE "Activity" SET "locationArea" = NULL WHERE id = ${activityId}::uuid
       `;
+    }
+  }
+
+  /**
+   * Reject degenerate/non-polygon areas before hitting Postgres so the
+   * client gets a clean 400 instead of a raw DB error.
+   */
+  private assertValidArea(area: unknown): void {
+    const geom = area as { type?: string; coordinates?: unknown };
+    const type = geom?.type;
+    if (type !== 'Polygon' && type !== 'MultiPolygon') {
+      throw new BadRequestException(
+        'Area must be a GeoJSON Polygon or MultiPolygon.',
+      );
+    }
+    const coords = geom.coordinates;
+    if (!Array.isArray(coords) || coords.length === 0) {
+      throw new BadRequestException('Area has no coordinates.');
     }
   }
 

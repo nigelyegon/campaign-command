@@ -20,7 +20,7 @@ if (!jwtSecret) {
     JwtModule.register({
       secret: jwtSecret,
       signOptions: {
-        expiresIn: 900
+        expiresIn: '30m'
       }
     })
   ],

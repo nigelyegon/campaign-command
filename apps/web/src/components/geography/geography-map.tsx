@@ -16,13 +16,8 @@ import type {
 
 import { apiClient } from "@/lib/api-client";
 import { useGeographySelection } from "./geography-selection-provider";
+import "@/lib/maplibre-worker";
 
-maplibregl.setWorkerUrl(
-  new URL(
-    "maplibre-gl/dist/maplibre-gl-worker.mjs",
-    import.meta.url,
-  ).toString(),
-);
 
 // -----------------------------------------------------------------------------
 // Types

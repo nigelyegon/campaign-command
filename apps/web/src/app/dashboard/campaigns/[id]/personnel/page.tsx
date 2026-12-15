@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { CampaignPersonnelPage } from "@/components/field-operations/campaign-personnel-page";
+import { CampaignPersonnelPage } from "@/components/campaigns/campaign-personnel-page";
 
 export default function CampaignPersonnelRoute() {
   const params = useParams<{ id: string }>();

@@ -9,7 +9,10 @@ type Props = {
 };
 
 const NEXT_ACTIONS: Partial<
-  Record<TaskStatus, Array<{ label: string; status: TaskStatus; primary?: boolean }>>
+  Record<
+    TaskStatus,
+    Array<{ label: string; status: TaskStatus; primary?: boolean }>
+  >
 > = {
   DRAFT: [
     { label: "Publish (open)", status: "OPEN", primary: true },
@@ -20,11 +23,11 @@ const NEXT_ACTIONS: Partial<
     { label: "Cancel", status: "CANCELLED" },
   ],
   IN_PROGRESS: [
-    { label: "Mark as submitted", status: "SUBMITTED", primary: true },
+    { label: "Mark submitted", status: "SUBMITTED", primary: true },
     { label: "Cancel", status: "CANCELLED" },
   ],
   SUBMITTED: [
-    { label: "Mark as verified", status: "VERIFIED", primary: true },
+    { label: "Mark verified", status: "VERIFIED", primary: true },
     { label: "Reopen", status: "IN_PROGRESS" },
   ],
   VERIFIED: [],
@@ -33,29 +36,25 @@ const NEXT_ACTIONS: Partial<
 
 export function TaskDetailStatusActions({ task, updating, onUpdate }: Props) {
   const actions = NEXT_ACTIONS[task.status] ?? [];
-
   if (actions.length === 0) return null;
 
   return (
-    <section className="task-status-actions">
-      <span className="task-status-actions-label">Actions</span>
-      <div className="task-status-actions-buttons">
-        {actions.map((action) => (
-          <button
-            key={action.status}
-            type="button"
-            className={
-              action.primary
-                ? "campaign-primary-button"
-                : "campaign-secondary-button"
-            }
-            onClick={() => onUpdate(action.status)}
-            disabled={updating}
-          >
-            {updating ? "Updating..." : action.label}
-          </button>
-        ))}
-      </div>
-    </section>
+    <div className="td-actions">
+      {actions.map((action) => (
+        <button
+          key={action.status}
+          type="button"
+          className={
+            action.primary
+              ? "campaign-primary-button"
+              : "campaign-secondary-button"
+          }
+          onClick={() => onUpdate(action.status)}
+          disabled={updating}
+        >
+          {updating ? "Updating..." : action.label}
+        </button>
+      ))}
+    </div>
   );
 }

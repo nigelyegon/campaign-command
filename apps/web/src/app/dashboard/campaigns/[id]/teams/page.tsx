@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { CampaignTeamsPage } from "@/components/field-operations/campaign-teams-page";
+import { CampaignTeamsPage } from "@/components/campaigns/campaign-teams-page";
 
 export default function CampaignTeamsRoute() {
   const params = useParams<{ id: string }>();

@@ -8,11 +8,6 @@ import { TaskDetailHeader } from "./task-detail-header";
 import { TaskDetailStatusActions } from "./task-detail-status-actions";
 import { TaskDetailAssignments } from "./task-detail-assignments";
 import { TaskDetailFieldReports } from "./task-detail-field-reports";
-import type { Task as MapTask } from "./map-types";
-
-// NOTE: `Task` here is the API/domain type. `TaskDetailHeader` must accept
-// this type (or a structural subset of it) — do NOT import a different
-// `Task` from `./map-types` inside this page or its children.
 import type {
   CampaignPermissionsResponse,
   Task,
@@ -194,17 +189,29 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
   // ─── Page ─────────────────────────────────────────────────────
 
   return (
-    <main className="dashboard-overview">
-      <nav className="overview-breadcrumb">
-        <Link href={`/dashboard/campaigns/${campaignId}`}>CAMPAIGN</Link>
-        <span className="overview-breadcrumb-sep">/</span>
-        <Link href={`/dashboard/campaigns/${campaignId}/tasks`}>TASKS</Link>
-        <span className="overview-breadcrumb-sep">/</span>
-        <span className="overview-breadcrumb-current">
-          {task.title.slice(0, 40)}
-          {task.title.length > 40 ? "…" : ""}
-        </span>
-      </nav>
+    <main className="dashboard-overview td-page">
+     <nav className="td-breadcrumb" aria-label="Breadcrumb">
+  <ol className="td-breadcrumb-list">
+    <li className="td-breadcrumb-item">
+      <Link href={`/dashboard/campaigns/${campaignId}`} className="td-breadcrumb-link">
+        <span className="td-breadcrumb-icon" aria-hidden="true">▦</span>
+        Campaign
+      </Link>
+    </li>
+    <li className="td-breadcrumb-sep" aria-hidden="true">›</li>
+    <li className="td-breadcrumb-item">
+      <Link href={`/dashboard/campaigns/${campaignId}/tasks`} className="td-breadcrumb-link">
+        Tasks
+      </Link>
+    </li>
+    <li className="td-breadcrumb-sep" aria-hidden="true">›</li>
+    <li className="td-breadcrumb-item">
+      <span className="td-breadcrumb-current" aria-current="page">
+        {task.title}
+      </span>
+    </li>
+  </ol>
+</nav>
 
       {error && (
         <div className="overview-error" role="alert">
@@ -224,18 +231,22 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
         </div>
       )}
 
-      <TaskDetailHeader task={task as unknown as MapTask} campaignId={campaignId} />
+      <TaskDetailHeader
+        task={task}
+        campaignId={campaignId}
+        actions={
+          can("tasks.update") ? (
+            <TaskDetailStatusActions
+              task={task}
+              updating={updatingStatus}
+              onUpdate={updateStatus}
+            />
+          ) : null
+        }
+      />
 
-      {can("tasks.update") && (
-        <TaskDetailStatusActions
-          task={task}
-          updating={updatingStatus}
-          onUpdate={updateStatus}
-        />
-      )}
-
-      <div className="task-detail-grid">
-        <div className="task-detail-main">
+      <div className="td-grid">
+        <div className="td-main">
           <TaskDetailFieldReports
             task={task}
             campaignId={campaignId}
@@ -245,7 +256,7 @@ export function TaskDetailPage({ campaignId, taskId }: Props) {
           />
         </div>
 
-        <aside className="task-detail-sidebar">
+        <aside className="td-side">
           <TaskDetailAssignments
             task={task}
             campaignId={campaignId}

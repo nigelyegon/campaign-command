@@ -9,7 +9,11 @@ import {
 } from "react";
 import { apiClient } from "@/lib/api-client";
 import { useAuth } from "@/providers/auth-provider";
-import type { CampaignPermissionsResponse } from "./types";
+
+type CampaignPermissionsResponse = {
+  campaignId: string;
+  permissions: string[];
+};
 
 type Activity = {
   id: string;

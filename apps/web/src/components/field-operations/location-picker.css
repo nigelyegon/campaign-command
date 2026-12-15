@@ -1,36 +1,18 @@
-/* ─── Theme tokens (use existing globals if you have them; this is a fallback) ─── */
-:root {
-  --cc-green-950: #102d22;
-  --cc-green-900: #153b2c;
-  --cc-green-800: #1d4b37;
-  --cc-green-700: #286347;
-  --cc-green-600: #348456;
-  --cc-green-100: #e6f1e9;
-  --cc-ink: #192a22;
-  --cc-muted: #748078;
-  --cc-border: #e6ebe7;
-  --cc-page: #f4f7f4;
-  --cc-white: #ffffff;
+/* =========================================================
+   LOCATION PICKER — modal overlay
+   z-index 1100 — sits above calendar create modal (1000)
+   ========================================================= */
 
-  --lp-radius-lg: 16px;
-  --lp-radius-md: 10px;
-  --lp-radius-sm: 8px;
-  --lp-shadow-lg: 0 24px 60px -20px rgba(16, 45, 34, 0.45),
-                  0 8px 24px -8px rgba(16, 45, 34, 0.25);
-  --lp-shadow-sm: 0 1px 2px rgba(16, 45, 34, 0.06),
-                  0 2px 6px rgba(16, 45, 34, 0.04);
-  --lp-focus: 0 0 0 3px rgba(52, 132, 86, 0.28);
-}
+/* ── Overlay ─────────────────────────────────────────────────── */
 
-/* ─── Overlay ─────────────────────────────────────────────────── */
 .location-picker-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1100;
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(16, 45, 34, 0.55);
+  background: rgba(16, 45, 34, 0.6);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   animation: lp-fade-in 160ms ease-out;
@@ -41,37 +23,40 @@
   to   { opacity: 1; }
 }
 
-/* ─── Dialog shell ────────────────────────────────────────────── */
+/* ── Dialog shell ────────────────────────────────────────────── */
+
 .location-picker {
   width: min(1120px, 100%);
+  min-height: 560px;          /* ← ADD: forces the picker to be tall */
   max-height: min(860px, calc(100dvh - 48px));
   display: flex;
   flex-direction: column;
-  background: var(--cc-white);
-  border: 1px solid var(--cc-border);
-  border-radius: var(--lp-radius-lg);
-  box-shadow: var(--lp-shadow-lg);
+  background: var(--cc-white, #fff);
+  border: 1px solid var(--cc-border, #e6ebe7);
+  border-radius: 16px;
+  box-shadow: …;
   overflow: hidden;
   animation: lp-pop-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes lp-pop-in {
-  from { transform: translateY(8px) scale(0.99); opacity: 0; }
-  to   { transform: translateY(0)   scale(1);    opacity: 1; }
+  from { transform: translateY(10px) scale(0.98); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* ─── Header ──────────────────────────────────────────────────── */
+/* ── Header ──────────────────────────────────────────────────── */
+
 .location-picker-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   padding: 20px 24px;
-  border-bottom: 1px solid var(--cc-border);
+  border-bottom: 1px solid var(--cc-border, #e6ebe7);
   background: linear-gradient(
     180deg,
-    var(--cc-green-100) 0%,
-    var(--cc-white) 100%
+    var(--cc-green-100, #e6f1e9) 0%,
+    var(--cc-white, #fff) 100%
   );
 }
 
@@ -83,48 +68,49 @@
 }
 
 .location-picker-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  color: var(--cc-green-700, #286347);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--cc-green-700);
 }
 
 .location-picker-header h2 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 700;
+  color: var(--cc-green-950, #102d22);
+  font-size: 19px;
+  font-weight: 760;
+  letter-spacing: -0.025em;
   line-height: 1.2;
-  color: var(--cc-green-950);
 }
 
 .location-picker-header p {
   margin: 0;
-  font-size: 13px;
-  color: var(--cc-muted);
+  color: var(--cc-muted, #748078);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .location-picker-close {
-  flex-shrink: 0;
   width: 36px;
   height: 36px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   font-size: 22px;
   line-height: 1;
-  color: var(--cc-green-800);
-  background: var(--cc-white);
-  border: 1px solid var(--cc-border);
+  color: var(--cc-green-800, #1d4b37);
+  background: #fff;
+  border: 1px solid var(--cc-border, #e6ebe7);
   border-radius: 999px;
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease,
-              border-color 120ms ease, transform 120ms ease;
+              transform 120ms ease;
 }
 
 .location-picker-close:hover {
-  background: var(--cc-green-100);
-  color: var(--cc-green-950);
-  border-color: var(--cc-green-100);
+  background: var(--cc-green-100, #e6f1e9);
+  color: var(--cc-green-950, #102d22);
 }
 
 .location-picker-close:active {
@@ -133,39 +119,43 @@
 
 .location-picker-close:focus-visible {
   outline: none;
-  box-shadow: var(--lp-focus);
+  box-shadow: 0 0 0 3px rgba(52, 132, 86, 0.28);
 }
 
-/* ─── Body (two-column) ───────────────────────────────────────── */
+/* ── Body (two-column) ───────────────────────────────────────── */
+
 .location-picker-body {
   display: grid;
   grid-template-columns: minmax(280px, 340px) 1fr;
+  grid-template-rows: minmax(380px, auto);   /* ← min 380px for the row */
   min-height: 0;
   flex: 1;
+  overflow: hidden;
 }
 
-/* ─── Controls column ─────────────────────────────────────────── */
+/* ── Controls column ─────────────────────────────────────────── */
+
 .location-picker-controls {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 20px 24px 24px;
+  padding: 20px 22px 22px;
   overflow-y: auto;
-  background: var(--cc-page);
-  border-right: 1px solid var(--cc-border);
+  background: var(--cc-page, #f4f7f4);
+  border-right: 1px solid var(--cc-border, #e6ebe7);
 }
 
 .form-row {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .form-row > label {
-  font-size: 12px;
-  font-weight: 600;
+  color: #45564b;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.02em;
-  color: var(--cc-green-900);
 }
 
 .form-row select,
@@ -175,18 +165,17 @@
   height: 40px;
   padding: 0 12px;
   font: inherit;
-  font-size: 14px;
-  color: var(--cc-ink);
-  background: var(--cc-white);
-  border: 1px solid var(--cc-border);
-  border-radius: var(--lp-radius-md);
-  box-shadow: var(--lp-shadow-sm);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  font-size: 13px;
+  color: var(--cc-ink, #192a22);
+  background: #fff;
+  border: 1px solid #dce4dd;
+  border-radius: 8px;
+  outline: none;
   appearance: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 .form-row select {
-  /* subtle chevron in theme green */
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' fill='none' stroke='%23286347' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
   background-repeat: no-repeat;
   background-position: right 12px center;
@@ -197,66 +186,66 @@
 
 .form-row select:hover,
 .form-row input:hover {
-  border-color: #d5ddd6;
+  border-color: #c8d3cb;
 }
 
 .form-row select:focus,
 .form-row input:focus {
-  outline: none;
-  border-color: var(--cc-green-600);
-  box-shadow: var(--lp-focus);
+  border-color: var(--cc-green-600, #348456);
+  box-shadow: 0 0 0 3px rgba(52, 132, 86, 0.11);
 }
 
-/* ─── Segmented mode control ──────────────────────────────────── */
-.segmented {
+/* ── Segmented mode control ──────────────────────────────────── */
+
+.location-picker-controls .segmented {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 4px;
   padding: 4px;
-  background: var(--cc-white);
-  border: 1px solid var(--cc-border);
-  border-radius: var(--lp-radius-md);
-  box-shadow: var(--lp-shadow-sm);
+  background: #fff;
+  border: 1px solid var(--cc-border, #e6ebe7);
+  border-radius: 10px;
 }
 
-.segmented-item {
+.location-picker-controls .segmented-item {
   appearance: none;
   border: 0;
   background: transparent;
   padding: 8px 10px;
   font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--cc-muted);
-  border-radius: calc(var(--lp-radius-md) - 4px);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cc-muted, #748078);
+  border-radius: 6px;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease,
-              box-shadow 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
   white-space: nowrap;
 }
 
-.segmented-item:hover {
-  color: var(--cc-green-900);
-  background: var(--cc-green-100);
+.location-picker-controls .segmented-item:hover {
+  color: var(--cc-green-800, #1d4b37);
+  background: var(--cc-green-100, #e6f1e9);
 }
 
-.segmented-item.active {
-  color: var(--cc-white);
+.location-picker-controls .segmented-item.active {
+  color: #fff;
   background: linear-gradient(
     180deg,
-    var(--cc-green-700) 0%,
-    var(--cc-green-800) 100%
+    var(--cc-green-700, #286347) 0%,
+    var(--cc-green-800, #1d4b37) 100%
   );
-  box-shadow: 0 1px 2px rgba(16, 45, 34, 0.25),
-              0 4px 10px -4px rgba(16, 45, 34, 0.35);
+  box-shadow:
+    0 1px 2px rgba(16, 45, 34, 0.2),
+    0 4px 10px -4px rgba(16, 45, 34, 0.35);
 }
 
-.segmented-item:focus-visible {
+.location-picker-controls .segmented-item:focus-visible {
   outline: none;
-  box-shadow: var(--lp-focus);
+  box-shadow: 0 0 0 3px rgba(52, 132, 86, 0.28);
 }
 
-/* ─── Search results ──────────────────────────────────────────── */
+/* ── Search results ──────────────────────────────────────────── */
+
 .location-search-results {
   list-style: none;
   margin: 0;
@@ -266,10 +255,9 @@
   gap: 2px;
   max-height: 220px;
   overflow-y: auto;
-  background: var(--cc-white);
-  border: 1px solid var(--cc-border);
-  border-radius: var(--lp-radius-md);
-  box-shadow: var(--lp-shadow-sm);
+  background: #fff;
+  border: 1px solid var(--cc-border, #e6ebe7);
+  border-radius: 10px;
 }
 
 .location-search-results li {
@@ -286,47 +274,50 @@
   text-align: left;
   background: transparent;
   border: 0;
-  border-radius: var(--lp-radius-sm);
+  border-radius: 6px;
   cursor: pointer;
   font: inherit;
   transition: background-color 100ms ease;
 }
 
 .location-search-results button:hover {
-  background: var(--cc-green-100);
+  background: var(--cc-green-100, #e6f1e9);
 }
 
 .location-search-results button strong {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--cc-green-950);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cc-green-950, #102d22);
 }
 
 .location-search-results button span {
-  font-size: 12px;
-  color: var(--cc-muted);
+  font-size: 11px;
+  color: var(--cc-muted, #748078);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
 }
 
-/* ─── Hints ───────────────────────────────────────────────────── */
+/* ── Hints ───────────────────────────────────────────────────── */
+
 .location-picker-hint {
   margin: 0;
   padding: 10px 12px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--cc-green-800);
-  background: var(--cc-green-100);
-  border-left: 3px solid var(--cc-green-600);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--cc-green-800, #1d4b37);
+  background: var(--cc-green-100, #e6f1e9);
+  border-left: 3px solid var(--cc-green-600, #348456);
   border-radius: 6px;
 }
 
-/* ─── Map column ──────────────────────────────────────────────── */
+/* ── Map column ──────────────────────────────────────────────── */
+
 .location-picker-map-wrapper {
   position: relative;
   min-height: 380px;
+  height: 100%;               /* ← ADD: fills the grid row */
   background:
     repeating-linear-gradient(
       45deg,
@@ -342,19 +333,22 @@
   height: 100%;
 }
 
-/* Mapbox Draw + Maplibre polish */
+/* Maplibre chrome inside the picker */
+
 .location-picker-map .maplibregl-ctrl-top-left,
 .location-picker-map .maplibregl-ctrl-top-right {
   top: 12px;
 }
 
-.location-picker-map .maplibregl-ctrl-top-left { left: 12px; }
+.location-picker-map .maplibregl-ctrl-top-left  { left: 12px; }
 .location-picker-map .maplibregl-ctrl-top-right { right: 12px; }
 
 .location-picker-map .maplibregl-ctrl-group {
-  background: var(--cc-white);
-  border-radius: var(--lp-radius-sm);
-  box-shadow: var(--lp-shadow-sm);
+  background: #fff;
+  border-radius: 8px;
+  box-shadow:
+    0 1px 2px rgba(16, 45, 34, 0.06),
+    0 2px 6px rgba(16, 45, 34, 0.04);
   overflow: hidden;
 }
 
@@ -364,45 +358,58 @@
 }
 
 .location-picker-map .maplibregl-ctrl-group button + button {
-  border-top: 1px solid var(--cc-border);
+  border-top: 1px solid var(--cc-border, #e6ebe7);
 }
 
 .location-picker-map .maplibregl-ctrl button .maplibregl-ctrl-icon {
   filter: none;
 }
 
-/* Loading / error overlays */
+/* MapboxDraw control polish */
+
+.location-picker-map .mapbox-gl-draw_ctrl-draw-btn {
+  background: #fff;
+  border: 0;
+  border-radius: 0;
+}
+
+.location-picker-map .mapbox-gl-draw_ctrl-draw-btn:hover {
+  background: var(--cc-green-100, #e6f1e9);
+}
+
+/* ── Loading / error overlays ────────────────────────────────── */
+
 .location-picker-loading,
 .location-picker-error {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: grid;
   place-items: center;
   gap: 10px;
   background: rgba(244, 247, 244, 0.85);
   backdrop-filter: blur(2px);
-  color: var(--cc-green-900);
-  font-size: 13px;
-  z-index: 2;
+  -webkit-backdrop-filter: blur(2px);
+  color: var(--cc-green-900, #153b2c);
+  font-size: 12.5px;
 }
 
 .location-picker-loading p { margin: 0; }
 
 .location-picker-error {
   padding: 24px;
-  color: #7a1f1f;
   background: #fbecec;
-  text-align: center;
+  color: #7a1f1f;
   font-weight: 600;
+  text-align: center;
 }
 
-/* Spinner (reuse existing .loading-spinner if you have it; fallback here) */
 .location-picker-loading .loading-spinner {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 3px solid var(--cc-green-100);
-  border-top-color: var(--cc-green-600);
+  border: 3px solid var(--cc-green-100, #e6f1e9);
+  border-top-color: var(--cc-green-600, #348456);
   animation: lp-spin 0.8s linear infinite;
 }
 
@@ -410,68 +417,83 @@
   to { transform: rotate(360deg); }
 }
 
-/* ─── Footer ──────────────────────────────────────────────────── */
+/* ── Footer ──────────────────────────────────────────────────── */
+
 .location-picker-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   padding: 14px 24px;
-  border-top: 1px solid var(--cc-border);
-  background: var(--cc-white);
+  border-top: 1px solid var(--cc-border, #e6ebe7);
+  background: #fbfcfb;
 }
 
 .location-picker-actions .btn {
   height: 40px;
-  padding: 0 16px;
+  padding: 0 18px;
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  border-radius: var(--lp-radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 9px;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease,
-              border-color 120ms ease, box-shadow 120ms ease,
-              transform 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
 }
 
-.location-picker-actions .btn:active { transform: translateY(1px); }
-.location-picker-actions .btn:focus-visible { outline: none; box-shadow: var(--lp-focus); }
+.location-picker-actions .btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.location-picker-actions .btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(52, 132, 86, 0.28);
+}
 
 .location-picker-actions .btn-outline {
-  color: var(--cc-green-800);
-  background: var(--cc-white);
-  border: 1px solid var(--cc-border);
+  color: var(--cc-green-800, #1d4b37);
+  background: #fff;
+  border: 1px solid var(--cc-border, #e6ebe7);
 }
+
 .location-picker-actions .btn-outline:hover {
-  background: var(--cc-green-100);
-  border-color: var(--cc-green-100);
-  color: var(--cc-green-950);
+  background: var(--cc-green-100, #e6f1e9);
+  border-color: var(--cc-green-100, #e6f1e9);
+  color: var(--cc-green-950, #102d22);
 }
 
 .location-picker-actions .btn-primary {
-  color: var(--cc-white);
+  color: #fff;
   background: linear-gradient(
     180deg,
-    var(--cc-green-700) 0%,
-    var(--cc-green-800) 100%
+    var(--cc-green-700, #286347) 0%,
+    var(--cc-green-800, #1d4b37) 100%
   );
-  border: 1px solid var(--cc-green-800);
-  box-shadow: 0 1px 2px rgba(16, 45, 34, 0.2),
-              0 6px 14px -6px rgba(16, 45, 34, 0.4);
+  border: 1px solid var(--cc-green-800, #1d4b37);
+  box-shadow:
+    0 1px 2px rgba(16, 45, 34, 0.2),
+    0 6px 14px -6px rgba(16, 45, 34, 0.4);
 }
-.location-picker-actions .btn-primary:hover {
+
+.location-picker-actions .btn-primary:hover:not(:disabled) {
   background: linear-gradient(
     180deg,
-    var(--cc-green-600) 0%,
-    var(--cc-green-700) 100%
+    var(--cc-green-600, #348456) 0%,
+    var(--cc-green-700, #286347) 100%
   );
 }
+
 .location-picker-actions .btn-primary:disabled {
   cursor: not-allowed;
   opacity: 0.55;
   box-shadow: none;
 }
 
-/* ─── Responsive ──────────────────────────────────────────────── */
+/* ── Responsive ──────────────────────────────────────────────── */
+
 @media (max-width: 860px) {
   .location-picker-overlay { padding: 12px; }
 
@@ -488,32 +510,187 @@
 
   .location-picker-controls {
     border-right: 0;
-    border-bottom: 1px solid var(--cc-border);
+    border-bottom: 1px solid var(--cc-border, #e6ebe7);
+    padding: 18px 18px 16px;
   }
 
   .location-picker-map-wrapper {
-    min-height: 300px;
+    min-height: 320px;
   }
 
   .location-picker-actions {
     flex-direction: column-reverse;
+    padding: 14px 18px 18px;
   }
 
   .location-picker-actions .btn {
     width: 100%;
   }
+
+  .location-picker-header {
+    padding: 16px 18px;
+  }
+
+  .location-picker-header h2 {
+    font-size: 17px;
+  }
 }
 
-/* ─── Reduced motion ──────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .location-picker-map-wrapper {
+    min-height: 260px;
+  }
+
+  .location-picker-controls {
+    gap: 14px;
+    padding: 14px 14px 14px;
+  }
+
+  .location-picker-controls .segmented {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .location-picker-controls .segmented-item {
+    font-size: 11px;
+    padding: 7px 6px;
+  }
+
+  .location-search-results {
+    max-height: 160px;
+  }
+}
+
+/* ── Reduced motion ──────────────────────────────────────────── */
+
 @media (prefers-reduced-motion: reduce) {
   .location-picker-overlay,
   .location-picker,
   .location-picker-loading .loading-spinner {
     animation: none !important;
   }
+
   .location-picker-close,
   .location-picker-actions .btn,
-  .segmented-item {
-    transition: none;
+  .location-picker-controls .segmented-item {
+    transition: none !important;
   }
+}
+/* Picker card needs a min-height so the flex column has something to distribute */
+.location-picker {
+  min-height: 560px;
+}
+
+/* Map wrapper should fill the grid row */
+.location-picker-map-wrapper {
+  height: 100%;
+}
+/* ── Multiple pins list ───────────────────────────────────── */
+
+.location-picker-points {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--cc-border, #e6ebe7);
+  border-radius: 8px;
+  background: #fbfcfb;
+}
+
+.location-picker-points-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cc-green-800, #1d4b37);
+}
+
+.location-picker-points-clear {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #a94c40;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.location-picker-points-clear:hover {
+  text-decoration: underline;
+}
+
+.location-picker-points-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.location-picker-points-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid var(--cc-border, #e6ebe7);
+  font-size: 11px;
+}
+
+.location-picker-points-index {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--cc-green-700, #286347);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.location-picker-points-coords {
+  flex: 1;
+  color: var(--cc-ink, #192a22);
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 10.5px;
+}
+
+.location-picker-points-remove {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #fbecec;
+  color: #a94c40;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.location-picker-points-remove:hover {
+  background: #f5d5d5;
+}
+.location-picker-draw-controls { display: flex; flex-direction: column; gap: 8px; }
+.location-picker-area-actions { display: flex; flex-direction: column; gap: 8px; }
+.location-picker-pin {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #1d4b37; color: #fff; font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  cursor: pointer;
+}
+.location-picker-pin.hovered { transform: scale(1.15); transition: transform .15s; }
+.location-picker-points-item.hovered { background: rgba(29, 75, 55, .06); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
