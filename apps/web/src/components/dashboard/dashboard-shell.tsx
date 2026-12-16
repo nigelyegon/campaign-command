@@ -107,7 +107,7 @@ function pageTitle(pathname: string): string {
   if (pathname.startsWith("/dashboard/geography")) {
     return "Geographic Intelligence";
   }
-  if (pathname.startsWith("/dasboard/reports")){
+  if (pathname.startsWith("/dasboard/reports")) {
     return "Reports & Analytics"
   }
 
@@ -172,8 +172,6 @@ export function DashboardShell({
 
     try {
       await logout();
-      router.replace("/login");
-      router.refresh();
     } catch (error) {
       console.error("Logout failed:", error);
       setLoggingOut(false);
@@ -291,9 +289,8 @@ export function DashboardShell({
                 <Link
                   key={child.href}
                   href={child.href}
-                  className={`nav-link nav-sublink ${
-                    isActive(child.href) ? "active" : ""
-                  }`}
+                  className={`nav-link nav-sublink ${isActive(child.href) ? "active" : ""
+                    }`}
                   aria-current={isActive(child.href) ? "page" : undefined}
                   onClick={closeMobileMenu}
                 >
@@ -316,9 +313,8 @@ export function DashboardShell({
         <div className="nav-item-group" key={item.label}>
           <button
             type="button"
-            className={`nav-link nav-group-toggle ${
-              childActive ? "active" : ""
-            }`}
+            className={`nav-link nav-group-toggle ${childActive ? "active" : ""
+              }`}
             onClick={() => toggleGroup(item.label)}
             aria-expanded={expanded}
           >
@@ -337,9 +333,8 @@ export function DashboardShell({
                 <Link
                   key={child.href}
                   href={child.href}
-                  className={`nav-link nav-sublink ${
-                    isActive(child.href) ? "active" : ""
-                  }`}
+                  className={`nav-link nav-sublink ${isActive(child.href) ? "active" : ""
+                    }`}
                   aria-current={isActive(child.href) ? "page" : undefined}
                   onClick={closeMobileMenu}
                 >
@@ -385,11 +380,11 @@ export function DashboardShell({
     ...(settingsNavigation.children ?? []),
     ...(isSuperAdmin
       ? [
-          {
-            label: "Platform Users",
-            href: "/dashboard/settings/platform",
-          },
-        ]
+        {
+          label: "Platform Users",
+          href: "/dashboard/settings/platform",
+        },
+      ]
       : []),
   ];
 

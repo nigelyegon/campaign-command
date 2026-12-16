@@ -43,7 +43,13 @@ export const apiClient = async (endpoint: string, options: RequestInit = {}) => 
   const fetchOptions: RequestInit = { ...options, headers, credentials: 'include' };
   let response = await fetch(url, fetchOptions);
 
-  if (response.status === 401 && !endpoint.includes('/auth/web/login') && !endpoint.includes('/auth/web/register')) {
+  const isAuthEndpoint =
+    endpoint.includes("/auth/web/login") ||
+    endpoint.includes("/auth/web/register") ||
+    endpoint.includes("/auth/web/logout") ||
+    endpoint.includes("/auth/web/refresh");
+
+  if (response.status === 401 && !isAuthEndpoint) {
     if (!refreshPromise) refreshPromise = attemptTokenRefresh();
     const newToken = await refreshPromise;
     refreshPromise = null;

@@ -66,11 +66,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    await apiClient("/auth/web/logout", { method: "POST" });
+  try {
+    await apiClient("/auth/web/logout", {
+      method: "POST",
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (error) {
+    console.warn(
+      "Server logout failed or timed out. Clearing local session.",
+      error
+    );
+  } finally {
     setAccessToken(null);
     setUser(null);
-    router.push("/login");
-  };
+    router.replace("/login");
+  }
+};
 
   return <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>{children}</AuthContext.Provider>;
 }

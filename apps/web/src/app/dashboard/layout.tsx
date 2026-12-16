@@ -22,13 +22,17 @@ export default function DashboardLayout({
     }
   }, [isLoading, user, router]);
 
-  if (isLoading || !user) {
+  if (isLoading) {
     return (
       <div className="workspace-loading">
         <span className="loading-mark">C</span>
         <p>Preparing your workspace...</p>
       </div>
     );
+  }
+
+  if (!user) {
+    return null;
   }
 
   return (
