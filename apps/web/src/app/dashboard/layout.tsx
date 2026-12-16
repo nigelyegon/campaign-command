@@ -1,9 +1,12 @@
+
 "use client";
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { useAuth } from "@/providers/auth-provider";
+import { CampaignWorkspaceProvider } from "@/providers/campaign-workspace-provider";
 
 export default function DashboardLayout({
   children,
@@ -28,5 +31,9 @@ export default function DashboardLayout({
     );
   }
 
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <CampaignWorkspaceProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </CampaignWorkspaceProvider>
+  );
 }

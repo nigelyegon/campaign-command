@@ -10,12 +10,14 @@ import { CreateActivityDto } from './dto/create-activity.dto';
 import { UpdateActivityDto } from './dto/update-activity.dto';
 import { LocationDto } from '../field-operations/tasks/dto/location.dto';
 import { CampaignPermissionsService } from '../campaign-access/campaign-permissions.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class ActivityService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly permissions: CampaignPermissionsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private async assertCampaignPermission(

@@ -14,12 +14,14 @@ import { CampaignPermissionsService } from '../../campaign-access/campaign-permi
 import { SubmitFieldReportDto } from './dto/submit-field-report.dto';
 import { VerifyFieldReportDto } from './dto/verify-field-report.dto';
 import { ListFieldReportsDto } from './dto/list-field-reports.dto';
+import { NotificationsService } from '../../notifications/notifications.service';
 
 @Injectable()
 export class FieldReportsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: CampaignPermissionsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async submit(

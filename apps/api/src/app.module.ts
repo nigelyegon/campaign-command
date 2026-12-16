@@ -16,11 +16,14 @@ import { FieldOperationsModule } from './field-operations/field-operations.modul
 import { CalendarModule } from "./calendar/calendar.module";
 import { ProfileModule } from './profile/profile.module';
 import { SettingsModule } from './settings/settings.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
     PrismaModule,
     CampaignAccessModule,
+    AnalyticsModule,
     CalendarModule,
     AuthModule,
     OrganizationModule,
@@ -32,6 +35,7 @@ import { SettingsModule } from './settings/settings.module';
     ActivityModule,
     ProfileModule,
     SettingsModule,
+    NotificationsModule,
     ThrottlerModule.forRoot([
       { name: "default", ttl: 60_000, limit: 100 }
     ])

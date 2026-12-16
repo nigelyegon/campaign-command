@@ -14,7 +14,7 @@ type CampaignPermissionsResponse = {
 type TabItem = {
   label: string;
   path: string;
-  permission: string | null;
+  permission: string | string[] | null;
 };
 
 // Only include sub-routes that exist today. Add more as each page is built.
@@ -25,6 +25,15 @@ const TABS: TabItem[] = [
   { label: "Activities", path: "/activities", permission: "activities.view" },
   { label: "Tasks", path: "/tasks", permission: "tasks.view" },
   { label: "Field Reports", path: "/field-reports", permission: "field_reports.view" },
+  {
+    label: "Settings",
+    path: "/settings",
+    permission: [
+      "access.roles.view",
+      "access.memberships.view",
+      "access.roles.assign",
+    ],
+  },
 ];
 
 export default function CampaignLayout({
@@ -72,9 +81,17 @@ export default function CampaignLayout({
     return pathname === fullPath || pathname.startsWith(`${fullPath}/`);
   };
 
-  const visibleTabs = TABS.filter(
-    (tab) => !tab.permission || permissions.has(tab.permission),
-  );
+  const visibleTabs = TABS.filter((tab) => {
+    if (!tab.permission) return true;
+
+    const requiredPermissions = Array.isArray(tab.permission)
+      ? tab.permission
+      : [tab.permission];
+
+    return requiredPermissions.some((permission) =>
+      permissions.has(permission),
+    );
+  });
 
   return (
     <div className="cd-page">

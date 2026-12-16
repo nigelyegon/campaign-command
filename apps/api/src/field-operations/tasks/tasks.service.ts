@@ -14,12 +14,14 @@ import {
   Prisma,
   TaskStatus,
 } from '@prisma/client';
+import { NotificationsService } from '../../notifications/notifications.service';
 
 @Injectable()
 export class TasksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: CampaignPermissionsService,
+    private readonly notifications: NotificationsService, 
   ) {}
 
   // ─── Read ────────────────────────────────────────────────────────

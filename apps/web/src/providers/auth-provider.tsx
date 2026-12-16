@@ -5,7 +5,14 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { apiClient, setAccessToken } from "@/lib/api-client";
 import { useRouter } from "next/navigation";
 
-type User = { id: string; name: string; email: string };
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  profile?: {
+    avatarUrl: string | null;
+  } | null;
+};
 
 type AuthContextType = {
   user: User | null;

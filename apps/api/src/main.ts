@@ -12,7 +12,7 @@ async function bootstrap() {
   app.setGlobalPrefix("api/v1");
 
   app.enableCors({
-    origin: process.env.WEB_ORIGIN ?? "http://localhost:3100",
+    origin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]

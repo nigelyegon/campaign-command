@@ -24,7 +24,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService
-  ) {}
+  ) { }
 
   private hashToken(token: string): string {
     return createHash("sha256").update(token).digest("hex");
@@ -39,6 +39,7 @@ export class AuthService {
       Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000
     );
   }
+
 
   private async createSession(user: User) {
     const refreshToken = this.createRefreshToken();
@@ -58,6 +59,11 @@ export class AuthService {
       email: user.email
     });
 
+    const profile = await this.prisma.profile.findUnique({
+      where: { userId: user.id },
+      select: { avatarUrl: true }
+    });
+
     return {
       accessToken,
       refreshToken,
@@ -66,10 +72,14 @@ export class AuthService {
       user: {
         id: user.id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        profile: {
+          avatarUrl: profile?.avatarUrl ?? null
+        }
       }
     };
   }
+
 
   async register(dto: RegisterDto) {
     const email = dto.email.trim().toLowerCase();
@@ -131,7 +141,15 @@ export class AuthService {
       const stored = await tx.refreshToken.findUnique({
         where: { tokenHash },
         include: {
-          user: true
+          user: {
+            include: {
+              profile: {
+                select: {
+                  avatarUrl: true
+                }
+              }
+            }
+          }
         }
       });
 
@@ -222,7 +240,10 @@ export class AuthService {
       user: {
         id: result.user.id,
         name: result.user.name,
-        email: result.user.email
+        email: result.user.email,
+        profile: {
+          avatarUrl: result.user.profile?.avatarUrl ?? null
+        }
       }
     };
   }
