@@ -14,6 +14,8 @@ import { OrganizationModule } from './organization/organization.module';
 import { TeamsModule } from './teams/teams.module';
 import { FieldOperationsModule } from './field-operations/field-operations.module';
 import { CalendarModule } from "./calendar/calendar.module";
+import { ProfileModule } from './profile/profile.module';
+import { SettingsModule } from './settings/settings.module';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { CalendarModule } from "./calendar/calendar.module";
     TeamsModule,
     FieldOperationsModule,
     ActivityModule,
+    ProfileModule,
+    SettingsModule,
     ThrottlerModule.forRoot([
       { name: "default", ttl: 60_000, limit: 100 }
     ])
