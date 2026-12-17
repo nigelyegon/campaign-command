@@ -410,7 +410,7 @@ export function DashboardShell({
         >
           <span className="brand-mark">CC</span>
           <span>
-            <strong>WORKSPACE</strong>
+            <strong>CAMPAIGN <br/>COMMAND</strong>
           </span>
         </Link>
 

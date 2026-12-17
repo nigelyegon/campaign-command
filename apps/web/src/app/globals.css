@@ -1602,14 +1602,14 @@ textarea {
 }
 
 .campaign-primary-button {
-  color: white;
+  color: #102d22;
   background: var(--cc-green-800);
   border: 1px solid var(--cc-green-900);
   box-shadow: 0 2px 5px rgba(16, 45, 34, 0.12);
 }
 
 .campaign-primary-button:hover:not(:disabled) {
-  color: white;
+  color: #102d22;
   background: var(--cc-green-800);
   border-color: var(--cc-green-800);
   box-shadow: 0 4px 10px rgba(16, 45, 34, 0.15);
@@ -2196,12 +2196,6 @@ textarea {
     color 160ms ease,
     transform 160ms ease,
     box-shadow 160ms ease;
-}
-
-.campaign-primary-button {
-  color: #ffffff;
-  background: var(--campaign-green-800);
-  box-shadow: 0 3px 8px rgb(16 45 34 / 12%);
 }
 
 .campaign-primary-button:hover:not(:disabled) {
@@ -2800,11 +2794,19 @@ textarea {
   cursor: pointer;
   transition: 160ms ease;
 }
+.campaign-overview-header, .campaign-primary-button {
+  color: #fff !important;
+  }
+
+.campaign-button-muted {
+  color:#102f27 !important;
+} 
 
 .campaign-primary-button {
-  color: #fff;
+  color: #102d22;
   background: var(--campaign-green-800);
   box-shadow: 0 3px 8px rgb(16 45 34 / 10%);
+  border:1px solid #102d22;
 }
 
 .campaign-primary-button:hover:not(:disabled) {
