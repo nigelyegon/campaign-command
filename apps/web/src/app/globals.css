@@ -2794,7 +2794,7 @@ textarea {
   cursor: pointer;
   transition: 160ms ease;
 }
-.campaign-overview-header, .campaign-primary-button {
+.campaign-overview-header .campaign-primary-button {
   color: #fff !important;
   }
 
